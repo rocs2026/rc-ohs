@@ -8,7 +8,7 @@ import java.sql.SQLException;
 /**
  * Utility class for managing database connections.
  */
-public final class ConnectionHelper extends MySqlConnectionHelper {
+public final class ConnectionHelper {
 
     /** The Database Driver. */
     private static final String DB_DRIVER =  AppConfig.getProperty("db.driver");
