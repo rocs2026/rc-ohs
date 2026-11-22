@@ -1,9 +1,10 @@
+
 package com.rocs.rc.ohs.app.facade.medicine;
 
 import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
-
 import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests the MedicineStockFacadeImpl class.
  */
 public class MedicineStockFacadeImplTest {
-    /** The facade being tested. */
+
     private MedicineStockFacadeImpl facade;
 
     @BeforeEach
@@ -26,9 +27,8 @@ public class MedicineStockFacadeImplTest {
         facade = new MedicineStockFacadeImpl(
                 new MedicineStockDaoImpl());
     }
-    /**
-     * RCISD-5-TC1.
-     */
+
+    // RCISD-5-TC1
     @Test
     void listAll() {
         List<MedicineStock> stocks = facade.getAllStock();
@@ -37,9 +37,7 @@ public class MedicineStockFacadeImplTest {
         assertFalse(stocks.isEmpty());
     }
 
-    /**
-     * RCISD-5-TC2.
-     */
+    // RCISD-5-TC2
     @Test
     void listDetails() {
         List<MedicineStock> stocks = facade.getAllStock();
@@ -59,9 +57,7 @@ public class MedicineStockFacadeImplTest {
                 paracetamol.getMedicine().getCategory().getCategoryName());
     }
 
-    /**
-     * RCISD-5-TC3.
-     */
+    // RCISD-5-TC3
     @Test
     void stockDetails() {
         List<MedicineStock> stocks = facade.searchStock("Paracetamol");
@@ -75,9 +71,7 @@ public class MedicineStockFacadeImplTest {
         assertEquals("Enough", stock.getStatus());
     }
 
-    /**
-     * RCISD-5-TC4.
-     */
+    // RCISD-5-TC4
     @Test
     void listMultiple() {
         List<MedicineStock> stocks = facade.getAllStock();
@@ -101,9 +95,7 @@ public class MedicineStockFacadeImplTest {
         assertTrue(hasAmoxicillin);
     }
 
-    /**
-     * RCISD-5-TC5 & RCISD-5-TC6.
-     */
+    // RCISD-5-TC5 & RCISD-5-TC6
     @Test
     void searchKeyword() {
         List<MedicineStock> all = facade.getAllStock();
@@ -125,9 +117,7 @@ public class MedicineStockFacadeImplTest {
         assertEquals(all.size(), byBlank.size());
     }
 
-    /**
-     * RCISD-5-TC7.
-     */
+    // RCISD-5-TC7
     @Test
     void searchNoMatch() {
         List<MedicineStock> stocks = facade.searchStock("zzzxxyy");
@@ -136,9 +126,7 @@ public class MedicineStockFacadeImplTest {
         assertTrue(stocks.isEmpty());
     }
 
-    /**
-     * Remaining Stock.
-     */
+    // Remaining Stock
     @Test
     void remainingStock() {
         int remaining = facade.getRemainingStock(
@@ -147,4 +135,3 @@ public class MedicineStockFacadeImplTest {
         assertEquals(49, remaining);
     }
 }
-
