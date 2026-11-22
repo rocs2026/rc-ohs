@@ -91,8 +91,8 @@ public final class ClinicApp {
         }
 
         System.out.println("Login successful");
-//// Medicine Inventory section
-//
+// Medicine Inventory section
+
 //        MedicineStockFacade medicineStockFacade =
 //                new MedicineStockFacadeImpl(
 //                        new MedicineStockDaoImpl());
@@ -125,8 +125,8 @@ public final class ClinicApp {
 //            }
 //
 //        } while (choice != 0);
-//    }
     }
+
 
     /**
      * Resets a forgotten password after
@@ -193,7 +193,7 @@ public final class ClinicApp {
 //            displayStock(stock, remaining);
 //        }
 //    }
-//
+
 //    public static void searchMedicineStock(
 //            Scanner scanner, MedicineStockFacade facade) {
 //
@@ -213,13 +213,13 @@ public final class ClinicApp {
 //            displayStock(stock, remaining);
 //        }
 //    }
-//    /**
-//     * Resolves the stock status label based on remaining quantity.
-//     *
-//     * @param remaining the remaining stock quantity
-//     * @param currentStatus the fallback status from the record
-//     * @return the computed status label
-//     */
+    /**
+     * Resolves the stock status label based on remaining quantity.
+     *
+     * @param remaining the remaining stock quantity
+     * @param currentStatus the fallback status from the record
+     * @return the computed status label
+     */
 //    private static String resolveStockStatus(int remaining, String currentStatus) {
 //        if (remaining <= 0) {
 //            return "Out of Stock";
@@ -231,13 +231,13 @@ public final class ClinicApp {
 //
 //        return "Enough";
 //    }
-//
-//    /**
-//     * Displays the details of a medicine stock record.
-//     *
-//     * @param stock the medicine stock record
-//     * @param remaining the remaining quantity
-//     */
+
+    /**
+     * Displays the details of a medicine stock record.
+     *
+     * @param stock the medicine stock record
+     * @param remaining the remaining quantity
+     */
 //    private static void displayStock(
 //            MedicineStock stock, int remaining) {
 //
@@ -330,3 +330,4 @@ public final class ClinicApp {
     //         System.out.println("Invalid input: " + ex.getMessage());
     //     }
 }
+

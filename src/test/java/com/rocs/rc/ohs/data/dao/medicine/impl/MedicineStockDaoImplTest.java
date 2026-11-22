@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.data.dao.medicine.impl;
 
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
@@ -17,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class MedicineStockDaoImplTest {
 
-    /** The DAO being tested. */
     private MedicineStockDaoImpl stockDao;
 
     @BeforeEach
@@ -25,9 +25,7 @@ public class MedicineStockDaoImplTest {
         stockDao = new MedicineStockDaoImpl();
     }
 
-    /**
-     * RCISD-5-TC1.
-     */
+    // RCISD-5-TC1
     @Test
     void listStock() {
         List<MedicineStock> stocks = stockDao.getAllStock();
@@ -36,9 +34,7 @@ public class MedicineStockDaoImplTest {
         assertFalse(stocks.isEmpty());
     }
 
-    /**
-     * RCISD-5-TC3.
-     */
+    // RCISD-5-TC3
     @Test
     void stockDetails() {
         List<MedicineStock> stocks = stockDao.searchStock("Paracetamol");
@@ -52,9 +48,7 @@ public class MedicineStockDaoImplTest {
         assertEquals("Enough", stock.getStatus());
     }
 
-    /**
-     * RCISD-5-TC5 & RCISD-5-TC6.
-     */
+    // RCISD-5-TC5 & RCISD-5-TC6
     @Test
     void searchKeyword() {
         List<MedicineStock> stocks = stockDao.searchStock("amox");
@@ -64,9 +58,7 @@ public class MedicineStockDaoImplTest {
                 stocks.get(0).getMedicine().getMedicineName());
     }
 
-    /**
-     * RCISD-5-TC7.
-     */
+    // RCISD-5-TC7
     @Test
     void searchNoMatch() {
         List<MedicineStock> stocks = stockDao.searchStock("zzzxxyy");
@@ -75,10 +67,7 @@ public class MedicineStockDaoImplTest {
         assertTrue(stocks.isEmpty());
     }
 
-    /**
-     * Testing Remaining Stock.
-     */
-
+    // Testing Remaining Stock
     @Test
     void remainingStock() {
         int remaining = stockDao.getRemainingStock(

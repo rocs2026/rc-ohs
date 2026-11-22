@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.data.dao.medicine.impl;
 
 import com.rocs.rc.ohs.app.model.medicine.Medicine;
@@ -17,21 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class MedicineDaoImplTest {
 
-    /**
-     * ID of the Paracetamol medicine record.
-     */
     private static final String PARACETAMOL_ID =
             "ebb3209c-50ea-4fbd-8b7e-be4540ab5b57";
 
-    /**
-     * ID of the Amoxicillin medicine record.
-     */
     private static final String AMOXICILLIN_ID =
             "36c00788-fcfd-485e-8ad3-de08fd49cb76";
 
-    /**
-     * DAO used for medicine tests.
-     */
     private MedicineDaoImpl medicineDao;
 
     @BeforeEach
@@ -39,9 +31,7 @@ public class MedicineDaoImplTest {
         medicineDao = new MedicineDaoImpl();
     }
 
-    /**
-     * RCISD-5-TC1.
-     */
+    // RCISD-5-TC1
     @Test
     void listAll() {
         List<Medicine> medicines = medicineDao.getAllMedicine();
@@ -50,9 +40,7 @@ public class MedicineDaoImplTest {
         assertFalse(medicines.isEmpty());
     }
 
-    /**
-     * RCISD-5-TC2.
-     */
+    // RCISD-5-TC2
     @Test
     void listDetails() {
         List<Medicine> medicines = medicineDao.getAllMedicine();
@@ -72,9 +60,7 @@ public class MedicineDaoImplTest {
                 paracetamol.getCategory().getCategoryName());
     }
 
-    /**
-     * RCISD-5-TC3.
-     */
+    // RCISD-5-TC3
     @Test
     void findById() {
         Medicine result = medicineDao.getMedicineById(PARACETAMOL_ID);
@@ -85,9 +71,7 @@ public class MedicineDaoImplTest {
         assertEquals("Analgesic", result.getCategory().getCategoryName());
     }
 
-    /**
-     * RCISD-5-TC4.
-     */
+    // RCISD-5-TC4
     @Test
     void listMultiple() {
         List<Medicine> medicines = medicineDao.getAllMedicine();
@@ -109,9 +93,7 @@ public class MedicineDaoImplTest {
         assertTrue(hasAmoxicillin);
     }
 
-    /**
-     * RCISD-5-TC5 & RCISD-5-TC6.
-     */
+    // RCISD-5-TC5 & RCISD-5-TC6
     @Test
     void searchByKeyword() {
         List<Medicine> byName = medicineDao.searchMedicine("Paracetamol");
@@ -124,9 +106,7 @@ public class MedicineDaoImplTest {
         assertEquals(AMOXICILLIN_ID, byKeyword.get(0).getId());
     }
 
-    /**
-     * RCISD-5-TC7.
-     */
+    // RCISD-5-TC7
     @Test
     void searchNoMatch() {
         List<Medicine> result = medicineDao.searchMedicine("zzzxxyy");
