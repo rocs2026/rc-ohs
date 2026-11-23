@@ -8,8 +8,6 @@ import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import com.rocs.rc.ohs.data.dao.consultation.ConsultationDao;
 import com.rocs.rc.ohs.data.dao.consultation.impl.ConsultationDaoImpl;
-import com.rocs.rc.ohs.data.dao.prescription.PrescriptionDao;
-import com.rocs.rc.ohs.data.dao.prescription.impl.PrescriptionDaoImpl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,25 +21,20 @@ public class ConsultationFacadeImpl implements ConsultationFacade {
 
     private final ConsultationDao consultationDao;
 
-    private final PrescriptionDao prescriptionDao;
-
     /**
-     * Creates a facade that uses the default data access objects.
+     * Creates a facade that uses the default data access object.
      */
     public ConsultationFacadeImpl() {
-        this(new ConsultationDaoImpl(), new PrescriptionDaoImpl());
+        this(new ConsultationDaoImpl());
     }
 
     /**
-     * Creates a facade that uses the given data access objects.
+     * Creates a facade that uses the given data access object.
      *
      * @param newConsultationDao The DAO of the consultations.
-     * @param newPrescriptionDao The DAO of the prescriptions.
      */
-    public ConsultationFacadeImpl(ConsultationDao newConsultationDao,
-                                  PrescriptionDao newPrescriptionDao) {
+    public ConsultationFacadeImpl(ConsultationDao newConsultationDao) {
         this.consultationDao = newConsultationDao;
-        this.prescriptionDao = newPrescriptionDao;
     }
 
     @Override
@@ -62,32 +55,13 @@ public class ConsultationFacadeImpl implements ConsultationFacade {
                 prescription.setId(newId());
                 prescription.setConsultation(consultation);
                 prescription.setPersonnel(consultation.getStaff());
-                prescriptionDao.add(prescription);
+                consultationDao.addPrescription(prescription);
             }
             saved = consultation;
         } catch (IllegalArgumentException ex) {
             System.out.println("Save consultation failed: " + ex.getMessage());
         }
         return saved;
-    }
-
-    @Override
-    public List<Consultation> getConsultationsByPatient(String patientId)
-            throws IllegalArgumentException {
-        if (patientId == null || patientId.isBlank()) {
-            throw new IllegalArgumentException("The patient ID is required.");
-        }
-        return consultationDao.findByPatientId(patientId);
-    }
-
-    @Override
-    public List<Prescription> getPrescriptionsByConsultation(
-            String consultationId) throws IllegalArgumentException {
-        if (consultationId == null || consultationId.isBlank()) {
-            throw new IllegalArgumentException(
-                    "The consultation ID is required.");
-        }
-        return prescriptionDao.findByConsultationId(consultationId);
     }
 
     @Override
@@ -145,7 +119,7 @@ public class ConsultationFacadeImpl implements ConsultationFacade {
         if (isBlank(medicineName)) {
             throw new IllegalArgumentException("Medicine name is required.");
         }
-        List<MedicineStock> stocks = prescriptionDao
+        List<MedicineStock> stocks = consultationDao
                 .findStocksByMedicineName(medicineName.trim());
         if (stocks.isEmpty()) {
             throw new IllegalArgumentException("No medicine has that name.");

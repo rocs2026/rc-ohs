@@ -1,9 +1,11 @@
 package com.rocs.rc.ohs.data.dao.consultation.impl;
 
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
-import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
+import com.rocs.rc.ohs.app.model.medicine.Medicine;
+import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
+import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.consultation.ConsultationDao;
 import com.rocs.rc.ohs.data.utils.QueryConstants;
@@ -50,27 +52,31 @@ public class ConsultationDaoImpl implements ConsultationDao {
     }
 
     @Override
-    public List<Consultation> findByPatientId(String patientId) {
-        List<Consultation> consultations = new ArrayList<>();
+    public Prescription addPrescription(Prescription prescription) {
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     QueryConstants.GET_CONSULTATIONS_BY_PATIENT_STATEMENT)) {
-            statement.setString(1, patientId);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    consultations.add(toConsultation(resultSet, patientId));
-                }
+                     QueryConstants.ADD_PRESCRIPTION_STATEMENT)) {
+            statement.setString(1, prescription.getId());
+            statement.setString(2, prescription.getConsultation().getId());
+            statement.setString(3, prescription.getMedicineStock().getId());
+            statement.setString(4, prescription.getPersonnel().getId());
+            statement.setInt(5, prescription.getQuantityToDispense());
+            statement.setString(6, prescription.getDose());
+            statement.setString(7, prescription.getFrequency());
+            statement.setString(8, prescription.getInstructions());
+            int rows = statement.executeUpdate();
+            if (rows < 1) {
+                System.out.println("No prescription row was saved.");
             }
-        } catch (SQLException | IllegalStateException ex) {
+        } catch (SQLException ex) {
             System.out.println(
-                    "Could not read consultations: " + ex.getMessage());
+                    "Could not save prescription: " + ex.getMessage());
         }
-        return consultations;
+        return prescription;
     }
 
     @Override
-    public List<Person> findPatientsByName(String firstName,
-                                           String lastName) {
+    public List<Person> findPatientsByName(String firstName, String lastName) {
         List<Person> persons = new ArrayList<>();
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -115,35 +121,31 @@ public class ConsultationDaoImpl implements ConsultationDao {
         return staff;
     }
 
-    private Consultation toConsultation(ResultSet resultSet, String patientId)
-            throws SQLException, IllegalStateException {
-        Person patient = new Person();
-        patient.setId(patientId);
-        Personnel staff = new Personnel();
-        staff.setId(resultSet.getString("staff_id"));
-        Consultation consultation = new Consultation();
-        consultation.setId(resultSet.getString("id"));
-        consultation.setPatient(patient);
-        consultation.setStaff(staff);
-        consultation.setRecordType(
-                toRecordType(resultSet.getString("record_type")));
-        consultation.setConsultationDate(resultSet
-                .getTimestamp("consultation_date").toLocalDateTime());
-        consultation.setComplaint(resultSet.getString("complaint"));
-        consultation.setDiagnosis(resultSet.getString("diagnosis"));
-        consultation.setTreatment(resultSet.getString("treatment"));
-        consultation.setActionTaken(resultSet.getString("action_taken"));
-        consultation.setRemarks(resultSet.getString("remarks"));
-        return consultation;
-    }
-
-    private RecordType toRecordType(String value)
-            throws IllegalStateException {
-        for (RecordType type : RecordType.values()) {
-            if (type.getValue().equals(value)) {
-                return type;
+    @Override
+    public List<MedicineStock> findStocksByMedicineName(String medicineName) {
+        List<MedicineStock> stocks = new ArrayList<>();
+        try (Connection connection = ConnectionHelper.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     QueryConstants
+                             .FIND_STOCK_BY_MEDICINE_NAME_STATEMENT)) {
+            statement.setString(1, medicineName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    Medicine medicine = new Medicine();
+                    medicine.setMedicineName(
+                            resultSet.getString("medicine_name"));
+                    medicine.setUnit(resultSet.getString("unit"));
+                    MedicineStock stock = new MedicineStock();
+                    stock.setId(resultSet.getString("id"));
+                    stock.setBatchNumber(resultSet.getString("batch_number"));
+                    stock.setMedicine(medicine);
+                    stocks.add(stock);
+                }
             }
+        } catch (SQLException ex) {
+            System.out.println(
+                    "Could not find the medicine: " + ex.getMessage());
         }
-        throw new IllegalStateException("Unknown record type: " + value);
+        return stocks;
     }
 }

@@ -1,19 +1,21 @@
 package com.rocs.rc.ohs.data.dao.consultation;
 
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
+import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
+import com.rocs.rc.ohs.app.model.prescription.Prescription;
 
 import java.util.List;
 
 /**
- * Defines the data access operations for consultations.
+ * Defines the data access operations for consultations and their
+ * prescriptions.
  */
 public interface ConsultationDao {
 
     /**
-     * Saves a new consultation so the clinic staff can find it later in
-     * the patient's medical records.
+     * Saves a new consultation.
      *
      * @param consultation The consultation to save. Its ID must be set.
      * @return The saved {@link Consultation}.
@@ -21,13 +23,12 @@ public interface ConsultationDao {
     Consultation add(Consultation consultation);
 
     /**
-     * Retrieves the consultations of a patient, latest first, so they
-     * can be shown in the patient's medical records.
+     * Saves a new prescription of a consultation.
      *
-     * @param patientId The UUID of the patient.
-     * @return A list of consultations of the patient.
+     * @param prescription The prescription to save. Its ID must be set.
+     * @return The saved {@link Prescription}.
      */
-    List<Consultation> findByPatientId(String patientId);
+    Prescription addPrescription(Prescription prescription);
 
     /**
      * Finds the persons with the given first and last name, so the staff
@@ -46,4 +47,13 @@ public interface ConsultationDao {
      * @return A list with the personnel of the account.
      */
     List<Personnel> findStaffByUsername(String username);
+
+    /**
+     * Finds the stocks of the medicine with the given name, the one that
+     * expires first coming first, so it can be prescribed by name.
+     *
+     * @param medicineName The name of the medicine.
+     * @return A list of the stocks of the medicine.
+     */
+    List<MedicineStock> findStocksByMedicineName(String medicineName);
 }

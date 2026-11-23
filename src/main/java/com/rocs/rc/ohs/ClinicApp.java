@@ -9,7 +9,6 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
 // import com.rocs.rc.ohs.app.model.consultation.Consultation;
 // import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
-// import com.rocs.rc.ohs.app.model.person.Person;
 // import com.rocs.rc.ohs.app.model.prescription.Prescription;
 // import java.time.LocalDateTime;
 // import java.time.format.DateTimeFormatter;
@@ -145,37 +144,12 @@ public final class ClinicApp {
 //         ConsultationFacade facade = new ConsultationFacadeImpl();
 //         String choice = "";
 //         while (!"0".equals(choice)) {
-//             System.out.println("1. Record a consultation");
-//             System.out.println("2. View patient medical records");
-//             System.out.println("0. Exit");
+//             System.out.println("[1] Record a consultation");
+//             System.out.println("[0] Exit");
 //             choice = ask(sc, "Choose");
 //             if ("1".equals(choice)) {
 //                 recordConsultation(sc, facade, username);
-//             } else if ("2".equals(choice)) {
-//                 viewConsultations(sc, facade);
 //             }
-//         }
-//     }
-//
-//     private static void viewConsultations(Scanner sc,
-//                                           ConsultationFacade facade) {
-//         try {
-//             Person patient = facade
-//                     .findPatientByName(ask(sc, "Patient name"));
-//             for (Consultation c
-//                     : facade.getConsultationsByPatient(patient.getId())) {
-//                 System.out.println(c.getConsultationDate() + " | "
-//                         + c.getDiagnosis() + " | " + c.getTreatment());
-//                 for (Prescription p
-//                         : facade.getPrescriptionsByConsultation(c.getId())) {
-//                     System.out.println("    " + p.getMedicineStock()
-//                             .getMedicine().getMedicineName() + " | "
-//                             + p.getDose() + " | " + p.getFrequency()
-//                             + " | qty " + p.getQuantityToDispense());
-//                 }
-//             }
-//         } catch (IllegalArgumentException ex) {
-//             System.out.println("Cannot show records: " + ex.getMessage());
 //         }
 //     }
 //
@@ -187,12 +161,12 @@ public final class ClinicApp {
 //             consultation.setStaff(facade.findStaffByUsername(username));
 //             consultation.setPatient(
 //                     facade.findPatientByName(ask(sc, "Patient name")));
-//             consultation.setRecordType(RecordType.CHECK_UP);
+//             consultation.setRecordType(askRecordType(sc));
 //             consultation.setConsultationDate(askDate(sc));
 //             consultation.setDiagnosis(ask(sc, "Diagnosis"));
 //             consultation.setTreatment(ask(sc, "Treatment plan"));
 //             while ("y".equalsIgnoreCase(
-//                     ask(sc, "Add a prescription? (y/n)"))) {
+//                     ask(sc, "\nAdd a prescription? (y/n)"))) {
 //                 Prescription prescription = new Prescription();
 //                 prescription.setMedicineStock(facade.findMedicineStockByName(
 //                         ask(sc, "Medicine name")));
@@ -213,11 +187,22 @@ public final class ClinicApp {
 //         }
 //     }
 //
-//     private static LocalDateTime askDate(Scanner sc) {
-//         String text = ask(sc, "Date (yyyy-MM-dd HH:mm:ss, Enter = now)");
-//         if (text.isBlank()) {
-//             return LocalDateTime.now();
+//     private static RecordType askRecordType(Scanner sc)
+//             throws IllegalArgumentException {
+//         String choice = ask(sc,
+//                 "Record type ([1] = Check-up, [2] = Follow-up)").trim();
+//         if ("1".equals(choice)) {
+//             return RecordType.CHECK_UP;
 //         }
+//         if ("2".equals(choice)) {
+//             return RecordType.FOLLOW_UP;
+//         }
+//         throw new IllegalArgumentException(
+//                 "Record type must be 1 (Check-up) or 2 (Follow-up).");
+//     }
+//
+//     private static LocalDateTime askDate(Scanner sc) {
+//         String text = ask(sc, "Date (yyyy-MM-dd HH:mm:ss)");
 //         return LocalDateTime.parse(text.trim(), DateTimeFormatter
 //                 .ofPattern("yyyy-MM-dd HH:mm[:ss]"));
 //     }
