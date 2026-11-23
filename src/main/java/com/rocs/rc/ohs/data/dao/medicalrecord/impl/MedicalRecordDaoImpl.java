@@ -54,13 +54,15 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
                 QueryConstants.SEARCH_MEDICAL_RECORD)) {
 
             final int totalParams = 6;
+
             for (int i = 1; i <= totalParams; i++) {
                 ps.setString(i, queryPattern);
             }
 
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                records.add(mapToDTO(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    records.add(mapToDTO(rs));
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException(

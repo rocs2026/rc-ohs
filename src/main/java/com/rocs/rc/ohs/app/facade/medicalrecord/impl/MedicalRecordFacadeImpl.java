@@ -29,10 +29,10 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
      * Creates the facade using the provided DAO.
      * This constructor is mainly used for testing.
      *
-     * @param dao the DAO that handles medical record database operations
+     * @param medicalRecordDao the DAO that handles medical record database operations
      */
-    public MedicalRecordFacadeImpl(MedicalRecordDao dao) {
-        this.dao = dao;
+    public MedicalRecordFacadeImpl(MedicalRecordDao medicalRecordDao) {
+        this.dao = medicalRecordDao;
     }
 
     /**

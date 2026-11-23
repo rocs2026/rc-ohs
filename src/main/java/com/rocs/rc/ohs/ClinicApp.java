@@ -261,7 +261,7 @@ public final class ClinicApp {
         for (MedicalRecordDTO record : records) {
             System.out.println("Name: " + record.getFirstName()
                     + " " + (record.getMiddleName() == null
-                    ? "" : record.getMiddleName() + " ")
+                    ? " " : record.getMiddleName() + " ")
                     + record.getLastName());
 
             System.out.println("Medical Conditions: "
