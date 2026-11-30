@@ -3,7 +3,7 @@ package com.rocs.rc.ohs.data.dao.medicalrecord;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 
 /**
- * Dao for clinic medical records
+ * Dao for clinic medical records.
  */
 public interface MedicalRecordDao {
     /**
