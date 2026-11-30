@@ -14,6 +14,7 @@ public interface MedicalRecordFacade {
      * @return true if updated, false if id not found.
      * @throws IllegalArgumentException if the record or id is missing.
      */
-    boolean updateMedicalRecord(MedicalRecord medicalRecord);
+    boolean updateMedicalRecord(MedicalRecord medicalRecord)
+            throws IllegalArgumentException;
 
 }

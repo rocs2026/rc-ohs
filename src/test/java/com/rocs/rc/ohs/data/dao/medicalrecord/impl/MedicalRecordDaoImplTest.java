@@ -37,8 +37,7 @@ public class MedicalRecordDaoImplTest {
      * @throws SQLException if the statement cannot be prepared.
      */
     @BeforeEach
-    void setUp()
-            throws SQLException {
+    void setUp() throws SQLException {
         when(connection.prepareStatement(anyString())).thenReturn(statement);
         medicalRecordDao = new MedicalRecordDaoImpl(connection);
     }

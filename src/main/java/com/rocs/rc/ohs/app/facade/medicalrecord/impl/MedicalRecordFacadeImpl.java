@@ -10,7 +10,6 @@ import com.rocs.rc.ohs.data.dao.medicalrecord.impl.MedicalRecordDaoImpl;
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
-    /** The DAO of Medical records. */
     private final MedicalRecordDao medicalRecordDao;
 
     /**
@@ -27,9 +26,10 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
     public MedicalRecordFacadeImpl(MedicalRecordDao newMedicalRecordDao) {
         this.medicalRecordDao = newMedicalRecordDao;
     }
-    /** {@inheritDoc}*/
+
     @Override
-    public boolean updateMedicalRecord(MedicalRecord medicalRecord) {
+    public boolean updateMedicalRecord(MedicalRecord medicalRecord)
+            throws IllegalArgumentException {
         if (medicalRecord == null
             || medicalRecord.getId() == null
             || medicalRecord.getId().isBlank()) {
