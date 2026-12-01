@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.data.dao.medicine.impl;
 
 import com.rocs.rc.ohs.app.model.medicine.Medicine;
@@ -14,12 +15,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * it is the implementation of medicine data access.
+ * Provides database operations for retrieving medicine records.
  */
 public class MedicineDaoImpl implements MedicineDao {
 
     /**
-     * it is the method to get all medicines.
+     * Retrieves all medicines.
      *
      * @return a list of medicines
      */
@@ -45,10 +46,10 @@ public class MedicineDaoImpl implements MedicineDao {
     }
 
     /**
-     * it is the method to find medicine by id.
+     * Retrieves a medicine by its ID.
      *
-     * @param id the medicine id
-     * @return the medicine object
+     * @param id the medicine ID
+     * @return the medicine object, or null if not found
      */
     @Override
     public Medicine getMedicineById(String id) {
@@ -75,9 +76,9 @@ public class MedicineDaoImpl implements MedicineDao {
     }
 
     /**
-     * it is the method to search medicine.
+     * Searches for medicines matching the given keyword.
      *
-     * @param keyword the keyword
+     * @param keyword the search keyword
      * @return a list of matching medicines
      */
     @Override
@@ -111,12 +112,11 @@ public class MedicineDaoImpl implements MedicineDao {
     }
 
     /**
-     * it is the helper method to map result set.
+     * Maps the current result set row to a Medicine object.
      *
-     * @experimental
-     * @param resultSet the result set
-     * @return the mapped medicine
-     * @throws SQLException if sql error occurs
+     * @param resultSet the result set containing medicine data
+     * @return the mapped medicine object
+     * @throws SQLException if a database access error occurs
      */
     private Medicine mapToMedicine(ResultSet resultSet)
             throws SQLException {
