@@ -1,5 +1,5 @@
-package com.rocs.rc.ohs;
 
+package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-
 /**
  * The main entry point of the clinic application.
  */
@@ -42,25 +41,27 @@ public final class ClinicApp {
      */
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
-        LoginFacade loginFacade = new LoginFacadeImpl();
+        // Scanner automatically closes when main finishes.
+        try (Scanner sc = new Scanner(System.in)) {
+            LoginFacade loginFacade = new LoginFacadeImpl();
 
-        System.out.println("Welcome to Clinic IS");
-        System.out.println("[1] Login");
-        System.out.println("[2] Forgot password");
-        System.out.print("Choose: ");
-        String choice = sc.nextLine().trim();
+            System.out.println("Welcome to Clinic IS");
+            System.out.println("[1] Login");
+            System.out.println("[2] Forgot password");
+            System.out.print("Choose: ");
+            String choice = sc.nextLine().trim();
 
-        switch (choice) {
-            case "1":
-                login(sc, loginFacade);
-                break;
-            case "2":
-                forgotPassword(sc, loginFacade);
-                break;
-            default:
-                System.out.println("Invalid choice");
-                break;
+            switch (choice) {
+                case "1":
+                    login(sc, loginFacade);
+                    break;
+                case "2":
+                    forgotPassword(sc, loginFacade);
+                    break;
+                default:
+                    System.out.println("Invalid choice");
+                    break;
+            }
         }
     }
 
@@ -231,7 +232,6 @@ public final class ClinicApp {
         System.out.print(label + ": ");
         return sc.nextLine();
     }
-
 
     /**
      * Searches for a patient's medical record using their name or ID.

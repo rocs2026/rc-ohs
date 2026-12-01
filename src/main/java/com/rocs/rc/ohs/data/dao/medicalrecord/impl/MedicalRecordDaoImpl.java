@@ -93,7 +93,9 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
     }
 
     /**
-     * grabs a connection using the connection helper class.
+     * Opens a connection to the database.
+     *
+     * @return the database connection
      */
     private static Connection openConnection() {
         try {
@@ -105,10 +107,11 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
     }
 
     /**
-     * maps the current resultset row into a medical record dto.
+     * Converts a result set row into a medical record DTO.
      *
-     * @param rs active result set
-     * @throws SQLException if column lookup fails
+     * @param rs the result set containing the patient record
+     * @return the medical record DTO
+     * @throws SQLException if an error occurs while reading the result set
      */
     private MedicalRecordDTO mapToDTO(ResultSet rs)
             throws SQLException {

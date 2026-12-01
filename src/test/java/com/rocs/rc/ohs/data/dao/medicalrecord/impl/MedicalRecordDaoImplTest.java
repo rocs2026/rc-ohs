@@ -94,7 +94,7 @@ class MedicalRecordDaoImplTest {
      *
      * @param id the identifier assigned to the medical record
      * @param conditions the medical conditions to store in the record
-     * @return a MedicalRecord object populated with the supplied values
+     * @return MedicalRecord object populated with the supplied values
      */
     private MedicalRecord createMedicalRecord(String id, String conditions) {
         MedicalRecord record = new MedicalRecord();
@@ -121,7 +121,6 @@ class MedicalRecordDaoImplTest {
         when(resultSet.getString("mr_id")).thenReturn("mr1");
         when(resultSet.getString("medical_conditions")).thenReturn("Asthma");
         when(resultSet.getString("allergies")).thenReturn("Peanut allergy");
-        when(resultSet.getString("c_id")).thenReturn("c1");
         when(resultSet.getTimestamp("consultation_date"))
                 .thenReturn(Timestamp.valueOf(date));
         when(resultSet.getString("complaint")).thenReturn("Cough");
@@ -135,6 +134,7 @@ class MedicalRecordDaoImplTest {
         MedicalRecordDTO dto = searchResults.get(0);
         assertEquals("p1", dto.getPatientId());
         assertEquals("Jowan", dto.getFirstName());
+        assertEquals("A", dto.getMiddleName());
         assertEquals("Quirona", dto.getLastName());
         assertEquals("mr1", dto.getMedicalRecordId());
         assertEquals("Asthma", dto.getMedicalConditions());
@@ -175,7 +175,6 @@ class MedicalRecordDaoImplTest {
         when(resultSet.next()).thenReturn(true, false);
         when(resultSet.getString("p_id")).thenReturn("p1");
         when(resultSet.getString("mr_id")).thenReturn("mr1");
-        when(resultSet.getString("c_id")).thenReturn(null);
 
         List<MedicalRecordDTO> recordsWithoutConsultation =
                 dao.search("Jowan");
@@ -278,15 +277,11 @@ class MedicalRecordDaoImplTest {
      * produce empty results without preparing a database query.
      */
     @Test
-    void testSearchBlankInput() {
+    void testSearchBlankInput() throws SQLException {
         assertTrue(dao.search(null).isEmpty());
         assertTrue(dao.search("   ").isEmpty());
 
-        try {
-            verify(connection, never()).prepareStatement(anyString());
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        verify(connection, never()).prepareStatement(anyString());
     }
 
     /**
