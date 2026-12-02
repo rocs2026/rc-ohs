@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.app.facade.medicine.impl;
 
 import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
@@ -23,6 +24,7 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
     public MedicineStockFacadeImpl() {
         this.medicineStockDao = new MedicineStockDaoImpl();
     }
+
     /**
      * Constructs a new MedicineStockFacadeImpl with a specified DAO.
      *
@@ -31,21 +33,35 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
     public MedicineStockFacadeImpl(MedicineStockDao dao) {
         this.medicineStockDao = dao;
     }
+
+    /**
+     * Retrieves all medicine stock records.
+     *
+     * @return a list of all medicine stock records
+     */
     @Override
     public List<MedicineStock> getAllStock() {
-        return medicineStockDao.getAllStock();
+        return medicineStockDao.getAllMedicineStock();
     }
 
+    /**
+     * Searches medicine stock records using a keyword.
+     * Returns all records if the keyword is blank.
+     *
+     * @param keyword the medicine name or category keyword
+     * @return a list of matching medicine stock records
+     */
     @Override
     public List<MedicineStock> searchStock(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
             return getAllStock();
         }
-        return medicineStockDao.searchStock(keyword.trim());
+
+        return medicineStockDao.searchMedicineStock(keyword.trim());
     }
 
     /**
-     * Retrieves the remaining quantity using the medicine stock DAO.
+     * Retrieves the remaining quantity of a medicine stock.
      *
      * @param medicineStockId the ID of the medicine stock
      * @return the remaining quantity of the medicine stock

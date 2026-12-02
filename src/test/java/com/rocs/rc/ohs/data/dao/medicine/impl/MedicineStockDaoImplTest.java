@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.data.dao.medicine.impl;
 
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
@@ -28,7 +27,7 @@ public class MedicineStockDaoImplTest {
     // RCISD-5-TC1
     @Test
     void listStock() {
-        List<MedicineStock> stocks = stockDao.getAllStock();
+        List<MedicineStock> stocks = stockDao.getAllMedicineStock();
 
         assertNotNull(stocks);
         assertFalse(stocks.isEmpty());
@@ -37,7 +36,8 @@ public class MedicineStockDaoImplTest {
     // RCISD-5-TC3
     @Test
     void stockDetails() {
-        List<MedicineStock> stocks = stockDao.searchStock("Paracetamol");
+        List<MedicineStock> stocks =
+                stockDao.searchMedicineStock("Paracetamol");
 
         assertEquals(1, stocks.size());
 
@@ -51,7 +51,8 @@ public class MedicineStockDaoImplTest {
     // RCISD-5-TC5 & RCISD-5-TC6
     @Test
     void searchKeyword() {
-        List<MedicineStock> stocks = stockDao.searchStock("amox");
+        List<MedicineStock> stocks =
+                stockDao.searchMedicineStock("amox");
 
         assertEquals(1, stocks.size());
         assertEquals("Amoxicillin 500mg",
@@ -61,7 +62,8 @@ public class MedicineStockDaoImplTest {
     // RCISD-5-TC7
     @Test
     void searchNoMatch() {
-        List<MedicineStock> stocks = stockDao.searchStock("zzzxxyy");
+        List<MedicineStock> stocks =
+                stockDao.searchMedicineStock("zzzxxyy");
 
         assertNotNull(stocks);
         assertTrue(stocks.isEmpty());

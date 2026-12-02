@@ -11,7 +11,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,13 +20,13 @@ import java.util.List;
 public class MedicineStockDaoImpl implements MedicineStockDao {
 
     /**
-     * it is the method to get all medicine stocks.
+     * Retrieves all medicine stock records.
      *
-     * @return a list of medicine stocks
+     * @return a list of medicine stock records
      */
     @Override
-    public List<MedicineStock> getAllStock() {
-        List<MedicineStock> stocks = new ArrayList<>();
+    public List<MedicineStock> getAllMedicineStock() {
+        List<MedicineStock> stockList = new ArrayList<>();
 
         try (Connection con = ConnectionHelper.getConnection();
              PreparedStatement statement = con.prepareStatement(
@@ -35,29 +34,29 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
              ResultSet resultSet = statement.executeQuery()) {
 
             while (resultSet.next()) {
-                stocks.add(mapToStock(resultSet));
+                stockList.add(mapToMedicineStock(resultSet));
             }
 
-        } catch (SQLException ex) {
+        } catch (SQLException e) {
             throw new RuntimeException(
-                    "Error retrieving all stock records", ex);
+                    "Failed to retrieve medicine stock records", e);
         }
 
-        return stocks;
+        return stockList;
     }
 
     /**
-     * it is the method to search medicine stock.
+     * Searches medicine stock records using a keyword.
      *
-     * @param keyword the keyword
-     * @return a list of matching stocks
+     * @param keyword the medicine name or category keyword
+     * @return a list of matching medicine stock records
      */
     @Override
-    public List<MedicineStock> searchStock(String keyword) {
-        List<MedicineStock> stocks = new ArrayList<>();
+    public List<MedicineStock> searchMedicineStock(String keyword) {
+        List<MedicineStock> searchResults = new ArrayList<>();
 
         if (keyword == null || keyword.trim().isEmpty()) {
-            return stocks;
+            return searchResults;
         }
 
         String pattern = "%" + keyword.trim() + "%";
@@ -71,66 +70,60 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    stocks.add(mapToStock(resultSet));
+                    searchResults.add(mapToMedicineStock(resultSet));
                 }
             }
 
-        } catch (SQLException ex) {
+        } catch (SQLException e) {
             throw new RuntimeException(
-                    "Error searching stock records", ex);
+                    "Failed to search medicine stock records", e);
         }
 
-        return stocks;
+        return searchResults;
     }
 
     /**
-     * it is the helper method to map result set to stock.
+     * Maps a result set row to a MedicineStock object.
      *
-     * @param resultSet the result set
-     * @return the mapped medicine stock
-     * @throws SQLException if sql error occurs
+     * @param resultSet the result set containing stock information
+     * @return the mapped medicine stock object
+     * @throws SQLException if a database access error occurs
      */
-    private MedicineStock mapToStock(ResultSet resultSet)
+    private MedicineStock mapToMedicineStock(ResultSet resultSet)
             throws SQLException {
 
-        MedicineCategory category = new MedicineCategory();
-        category.setCategoryName(
-                resultSet.getString("category_name"));
+        MedicineStock medicineStock = new MedicineStock();
+
+        medicineStock.setId(resultSet.getString("medicine_stock_id"));
+        medicineStock.setBatchNumber(
+                resultSet.getString("batch_number"));
+        medicineStock.setQuantityReceived(
+                resultSet.getInt("quantity_received"));
+        medicineStock.setStatus(resultSet.getString("status"));
+
+        if (resultSet.getDate("expiration_date") != null) {
+            medicineStock.setExpirationDate(
+                    resultSet.getDate("expiration_date")
+                            .toLocalDate().atStartOfDay());
+        }
 
         Medicine medicine = new Medicine();
         medicine.setId(resultSet.getString("medicine_id"));
         medicine.setMedicineName(
                 resultSet.getString("medicine_name"));
         medicine.setUnit(resultSet.getString("unit"));
+
+        MedicineCategory category = new MedicineCategory();
+        category.setId(resultSet.getString("category_id"));
+        category.setCategoryName(
+                resultSet.getString("category_name"));
+
         medicine.setCategory(category);
+        medicineStock.setMedicine(medicine);
 
-        MedicineStock stock = new MedicineStock();
-        stock.setId(resultSet.getString("medicine_stock_id"));
-        stock.setMedicine(medicine);
-        stock.setBatchNumber(
-                resultSet.getString("batch_number"));
-        stock.setQuantityReceived(
-                resultSet.getInt("quantity_received"));
-        stock.setStatus(resultSet.getString("status"));
-
-        Timestamp expiration =
-                resultSet.getTimestamp("expiration_date");
-
-        if (expiration != null) {
-            stock.setExpirationDate(
-                    expiration.toLocalDateTime());
-        }
-
-        return stock;
+        return medicineStock;
     }
-    /**
-     * Retrieves the remaining quantity of a medicine stock
-     * using the database function.
-     *
-     * @param medicineStockId the ID of the medicine stock
-     * @return the remaining quantity of the medicine stock
-     * @throws RuntimeException if an SQL error occurs
-     */
+
     @Override
     public int getRemainingStock(String medicineStockId) {
 
@@ -159,3 +152,4 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
         return 0;
     }
 }
+

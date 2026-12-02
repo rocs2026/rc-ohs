@@ -21,42 +21,6 @@ public final class QueryConstants {
                     + "SET medical_conditions = ?, allergies = ? "
                     + "WHERE id = ?";
 
-    /**
-     * Selects all medicine.
-     */
-    public static final String SELECT_ALL_MEDICINE =
-            "SELECT medicine.id, medicine.medicine_name, "
-                    + "medicine.unit, medicine.category_id, "
-                    + "medicine_category.category_name "
-                    + "FROM medicine "
-                    + "LEFT JOIN medicine_category "
-                    + "ON medicine.category_id = medicine_category.id "
-                    + "ORDER BY medicine.medicine_name";
-
-    /**
-     * Selects medicine by ID.
-     */
-    public static final String SELECT_MEDICINE_BY_ID =
-            "SELECT medicine.id, medicine.medicine_name, "
-                    + "medicine.unit, medicine.category_id, "
-                    + "medicine_category.category_name "
-                    + "FROM medicine "
-                    + "LEFT JOIN medicine_category "
-                    + "ON medicine.category_id = medicine_category.id "
-                    + "WHERE medicine.id = ?";
-
-    /**
-     * Searches medicine by name.
-     */
-    public static final String SEARCH_MEDICINE =
-            "SELECT medicine.id, medicine.medicine_name, "
-                    + "medicine.unit, medicine.category_id, "
-                    + "medicine_category.category_name "
-                    + "FROM medicine "
-                    + "LEFT JOIN medicine_category "
-                    + "ON medicine.category_id = medicine_category.id "
-                    + "WHERE LOWER(medicine.medicine_name) LIKE LOWER(?) "
-                    + "ORDER BY medicine.medicine_name";
 
     /**
      * Retrieves all medicine stocks and their remaining quantities
@@ -64,7 +28,7 @@ public final class QueryConstants {
      */
     public static final String SELECT_ALL_MEDICINE_STOCK =
             "SELECT ms.id AS medicine_stock_id, m.id AS medicine_id, "
-                    + "m.medicine_name, mc.category_name, m.unit, "
+                    + "m.medicine_name, m.category_id, mc.category_name, m.unit, "
                     + "ms.batch_number, ms.quantity_received, "
                     + "fn_remaining_stock(ms.id) AS remaining_quantity, "
                     + "ms.expiration_date, ms.status "
@@ -79,7 +43,7 @@ public final class QueryConstants {
      */
     public static final String SEARCH_MEDICINE_STOCK =
             "SELECT ms.id AS medicine_stock_id, m.id AS medicine_id, "
-                    + "m.medicine_name, mc.category_name, m.unit, "
+                    + "m.medicine_name, m.category_id, mc.category_name, m.unit, "
                     + "ms.batch_number, ms.quantity_received, "
                     + "fn_remaining_stock(ms.id) AS remaining_quantity, "
                     + "ms.expiration_date, ms.status "
