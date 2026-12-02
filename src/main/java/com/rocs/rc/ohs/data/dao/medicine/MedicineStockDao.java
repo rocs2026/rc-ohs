@@ -4,28 +4,31 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 
 import java.util.List;
 
+/**
+ * Defines database operations for medicine stock records.
+ */
 public interface MedicineStockDao {
+
     /**
      * Retrieves all medicine stock records.
      *
-     * @return A {@link List} of all {@link MedicineStock} records.
+     * @return A list of medicine stock records.
      */
-    List<MedicineStock> getAllStock();
+    List<MedicineStock> getAllMedicineStock();
 
     /**
-     * Searches for medicine stock records that match the given keyword.
+     * Finds medicine stock records matching the given keyword.
      *
-     * @param keyword The keyword to search for in medicine
-     * names or categories.
-     * @return A {@link List} of matching {@link MedicineStock} records.
+     * @param keyword The medicine name or category to search for.
+     * @return A list of matching medicine stock records.
      */
-    List<MedicineStock> searchStock(String keyword);
+    List<MedicineStock> searchMedicineStock(String keyword);
 
     /**
-     * Retrieves the remaining quantity of a medicine stock.
+     * Calculates the remaining quantity of a medicine stock record.
      *
-     * @param medicineStockId the medicine stock ID
-     * @return the remaining quantity
+     * @param medicineStockId The ID of the medicine stock record.
+     * @return The remaining stock quantity.
      */
     int getRemainingStock(String medicineStockId);
 }
