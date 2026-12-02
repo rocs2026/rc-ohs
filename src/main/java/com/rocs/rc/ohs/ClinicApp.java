@@ -3,7 +3,11 @@ package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
+import com.rocs.rc.ohs.app.facade.referral.ReferralFacade;
+import com.rocs.rc.ohs.app.facade.referral.impl.ReferralFacadeImpl;
 import com.rocs.rc.ohs.app.model.login.Login;
+import com.rocs.rc.ohs.app.model.referral.Referral;
+import com.rocs.rc.ohs.app.model.student.Student;
 
 // import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
 // import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
@@ -18,6 +22,7 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import java.time.format.DateTimeParseException;
 // import java.util.ArrayList;
 // import java.util.List;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -96,6 +101,7 @@ public final class ClinicApp {
         System.out.println("Login successful");
 
         // consultationMenu(sc);
+//        referralMenu(sc);
 
     }
 
@@ -224,4 +230,125 @@ public final class ClinicApp {
     //     System.out.print(label + ": ");
     //     return sc.nextLine();
     // }
+
+//    private static void referralMenu(Scanner sc) {
+//        ReferralFacade facade = new ReferralFacadeImpl();
+//        String staffId = ask(sc, "Staff ID ");
+//        String choice = "";
+//        while (!"0".equals(choice)) {
+//            System.out.println("1. Issue a referral");
+//            System.out.println("2. View referrals");
+//            System.out.println("0. Exit");
+//            choice = ask(sc, "Choice");
+//            if ("1".equals(choice)) {
+//                issueReferral(sc, facade, staffId);
+//            } else if ("2".equals(choice)) {
+//                viewReferrals(sc, facade);
+//            }
+//        }
+//    }
+//
+//    private static void issueReferral(Scanner sc, ReferralFacade facade,
+//                                      String staffId) {
+//        System.out.println();
+//        String studentNumber = ask(sc,
+//                "Student number (leave blank for pre-enrollment)");
+//        String patientId = null;
+//        String referredTo = null;
+//        try {
+//            if (studentNumber.isEmpty()) {
+//                System.out.println("Student number : null");
+//                System.out.println("Name           : null");
+//                System.out.println("Referred to    : null");
+//                System.out.println("Staff ID       : " + staffId);
+//            } else {
+//                Student student =
+//                        facade.findStudentByStudentNumber(studentNumber);
+//                if (student == null) {
+//                    System.out.println("Student number not found.");
+//                    return;
+//                }
+//                showStudent(student);
+//                patientId = student.getPerson().getId();
+//                referredTo = ask(sc,
+//                        "Referred to (leave blank if none)");
+//            }
+//            String reasonFor = ask(sc, "Reason for referral");
+//            facade.issueReferral(patientId, null,
+//                    staffId, referredTo, reasonFor);
+//            System.out.println("Referral issued successfully.");
+//        } catch (IllegalArgumentException ex) {
+//            System.out.println("Cannot issue referral: " + ex.getMessage());
+//        } catch (RuntimeException ex) {
+//            System.out.println("Could not save referral.");
+//        }
+//
+//    }
+//
+//    private static void viewReferrals(Scanner sc, ReferralFacade facade) {
+//        System.out.println();
+//        String studentNumber = ask(sc,
+//                "Student number (leave blank for pre-enrollment)");
+//        try {
+//            List<Referral> referrals;
+//            if (studentNumber.trim().isEmpty()) {
+//                referrals = facade.findWithoutPatient();
+//            } else {
+//                Student student =
+//                        facade.findStudentByStudentNumber(studentNumber);
+//                if (student == null) {
+//                    System.out.println("Student number not found.");
+//                    return;
+//                }
+//                showStudent(student);
+//                referrals = facade.findByStudentNumber(studentNumber);
+//            }
+//            if (referrals.isEmpty()) {
+//                System.out.println("No referrals found.");
+//                return;
+//            }
+//
+//            int number = 1;
+//            for (Referral referral : referrals) {
+//                System.out.println();
+//                System.out.println("Referral " + number);
+//                if (referral.getConsultation() == null) {
+//                    System.out.println("Consultation: (none)");
+//                } else {
+//                    System.out.println("Consultation: linked");
+//                }
+//                if (referral.getReferredTo() == null) {
+//                    System.out.println("Referred to: (not specified)");
+//                } else {
+//                    System.out.println("Referred to: "
+//                                        + referral.getReferredTo());
+//                }
+//                System.out.println("Reason: " + referral.getReasonFor());
+//                number++;
+//            }
+//            System.out.println();
+//            System.out.println("Total referrals: " + referrals.size());
+//        } catch (IllegalArgumentException ex) {
+//            System.out.println("Cannot show referrals: " + ex.getMessage());
+//        } catch (RuntimeException ex) {
+//            System.out.println("Could not read referrals.");
+//        }
+//
+//    }
+//
+//    private static void showStudent(Student student) {
+//        String name = student.getPerson().getFirstName();
+//        if (student.getPerson().getMiddleName() != null) {
+//            name = name + " " + student.getPerson().getMiddleName();
+//        }
+//
+//        name = name + " " + student.getPerson().getLastName();
+//        System.out.println("Student number : " + student.getStudentNumber());
+//        System.out.println("Name           : " + name);
+//    }
+//
+//    private static String ask(Scanner sc, String label) {
+//        System.out.print(label + ": ");
+//        return sc.nextLine();
+//    }
 }
