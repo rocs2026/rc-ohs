@@ -15,8 +15,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,13 +27,14 @@ import static org.mockito.Mockito.when;
  */
 class ConsultationFacadeImplTest {
 
-    private static final String JOWAN_ID = "f04cac48-889d-4a62-9a2b-a274406ece20";
+    private static final String JOWAN_ID =
+            "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    private static final String LOGIN_STAFF_ID = "b74de6ca-b83f-4c55-b896-9f517bbeac2f";
+    private static final String STAFF_ID =
+            "64ffaffe-79b5-4690-bbd4-587507b6859c";
 
-    private static final String STAFF_ID = "64ffaffe-79b5-4690-bbd4-587507b6859c";
-
-    private static final String STOCK_ID = "70aaf305-a7f5-41f1-bd0a-6ad73c042be9";
+    private static final String STOCK_ID =
+            "70aaf305-a7f5-41f1-bd0a-6ad73c042be9";
 
     private static final LocalDateTime DATE =
             LocalDateTime.of(2026, 10, 20, 9, 30);
@@ -44,9 +47,17 @@ class ConsultationFacadeImplTest {
 
     private ConsultationFacadeImpl facade;
 
+    private Person patient;
+
+    private Personnel staff;
+
     @BeforeEach
     void setUp() {
         consultationDao = mock(ConsultationDao.class);
+        patient = new Person();
+        patient.setId(JOWAN_ID);
+        staff = new Personnel();
+        staff.setId(STAFF_ID);
 
         facade = new ConsultationFacadeImpl(consultationDao);
     }
@@ -56,16 +67,19 @@ class ConsultationFacadeImplTest {
      */
     @Test
     void testSaveConsultation() {
-        Consultation consultation = newConsultation(null, DIAGNOSIS, TREATMENT);
-        Prescription prescription = newPrescription("500mg", "3 times a day", 2);
+        Prescription prescription =
+                newPrescription("500mg", "3 times a day", 2);
 
-        Consultation saved = facade.saveConsultation(consultation, List.of(prescription));
+        Consultation saved = facade.saveConsultation(staff, patient,
+                RecordType.CHECK_UP, DATE, DIAGNOSIS, TREATMENT,
+                List.of(prescription));
 
-        verify(consultationDao).add(consultation);
+        verify(consultationDao).add(saved);
         verify(consultationDao).addPrescription(prescription);
         assertNotNull(saved.getId());
         assertEquals(JOWAN_ID, saved.getPatient().getId());
         assertEquals(STAFF_ID, saved.getStaff().getId());
+        assertEquals(RecordType.CHECK_UP, saved.getRecordType());
         assertEquals(DATE, saved.getConsultationDate());
         assertEquals(DIAGNOSIS, saved.getDiagnosis());
         assertEquals(TREATMENT, saved.getTreatment());
@@ -80,42 +94,15 @@ class ConsultationFacadeImplTest {
     }
 
     /**
-     * Test find patient by full name.
+     * Test nothing is saved when the diagnosis is missing.
      */
     @Test
-    void testFindPatient() {
-        when(consultationDao.findPatientsByName("Jowan", "Quirona"))
-                .thenReturn(List.of(newPerson(JOWAN_ID, "Jowan", "Carl", "Quirona")));
+    void testSaveWithoutDiagnosis() {
+        Consultation saved = facade.saveConsultation(staff, patient,
+                RecordType.CHECK_UP, DATE, " ", TREATMENT, List.of());
 
-        Person patient = facade.findPatientByName("Jowan Carl Quirona");
-
-        assertEquals(JOWAN_ID, patient.getId());
-    }
-
-    /**
-     * Test find patient with an unknown name.
-     */
-    @Test
-    void testFindUnknown() {
-        when(consultationDao.findPatientsByName("Maria", "Santos"))
-                .thenReturn(List.of());
-
-        assertThrows(IllegalArgumentException.class,
-                () -> facade.findPatientByName("Maria Santos"));
-    }
-
-    /**
-     * Test find staff by username.
-     */
-    @Test
-    void testFindStaff() {
-        Personnel staff = new Personnel();
-        staff.setId(LOGIN_STAFF_ID);
-        when(consultationDao.findStaffByUsername("staff"))
-                .thenReturn(List.of(staff));
-
-        assertEquals(LOGIN_STAFF_ID,
-                facade.findStaffByUsername("staff").getId());
+        assertNull(saved);
+        verify(consultationDao, never()).add(any());
     }
 
     /**
@@ -132,32 +119,8 @@ class ConsultationFacadeImplTest {
                 facade.findMedicineStockByName("Amoxicillin 500mg").getId());
     }
 
-    private Person newPerson(String id, String firstName, String middleName, String lastName) {
-        Person person = new Person();
-        person.setId(id);
-        person.setFirstName(firstName);
-        person.setMiddleName(middleName);
-        person.setLastName(lastName);
-        return person;
-    }
-
-    private Consultation newConsultation(String id, String diagnosis, String treatment) {
-        Person patient = new Person();
-        patient.setId(JOWAN_ID);
-        Personnel staff = new Personnel();
-        staff.setId(STAFF_ID);
-        Consultation consultation = new Consultation();
-        consultation.setId(id);
-        consultation.setPatient(patient);
-        consultation.setStaff(staff);
-        consultation.setRecordType(RecordType.CHECK_UP);
-        consultation.setConsultationDate(DATE);
-        consultation.setDiagnosis(diagnosis);
-        consultation.setTreatment(treatment);
-        return consultation;
-    }
-
-    private Prescription newPrescription(String dose, String frequency, int quantity) {
+    private Prescription newPrescription(String dose, String frequency,
+                                         int quantity) {
         MedicineStock stock = new MedicineStock();
         stock.setId(STOCK_ID);
         Prescription prescription = new Prescription();

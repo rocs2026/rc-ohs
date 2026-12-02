@@ -3,8 +3,6 @@ package com.rocs.rc.ohs.data.dao.consultation.impl;
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.medicine.Medicine;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
-import com.rocs.rc.ohs.app.model.person.Person;
-import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.consultation.ConsultationDao;
@@ -73,52 +71,6 @@ public class ConsultationDaoImpl implements ConsultationDao {
                     "Could not save prescription: " + ex.getMessage());
         }
         return prescription;
-    }
-
-    @Override
-    public List<Person> findPatientsByName(String firstName, String lastName) {
-        List<Person> persons = new ArrayList<>();
-        try (Connection connection = ConnectionHelper.getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     QueryConstants.FIND_PERSON_BY_NAME_STATEMENT)) {
-            statement.setString(1, firstName);
-            statement.setString(2, lastName);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    Person person = new Person();
-                    person.setId(resultSet.getString("id"));
-                    person.setFirstName(resultSet.getString("first_name"));
-                    person.setMiddleName(resultSet.getString("middle_name"));
-                    person.setLastName(resultSet.getString("last_name"));
-                    persons.add(person);
-                }
-            }
-        } catch (SQLException ex) {
-            System.out.println(
-                    "Could not find the patient: " + ex.getMessage());
-        }
-        return persons;
-    }
-
-    @Override
-    public List<Personnel> findStaffByUsername(String username) {
-        List<Personnel> staff = new ArrayList<>();
-        try (Connection connection = ConnectionHelper.getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     QueryConstants.FIND_PERSONNEL_BY_USERNAME_STATEMENT)) {
-            statement.setString(1, username);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    Personnel personnel = new Personnel();
-                    personnel.setId(resultSet.getString("id"));
-                    staff.add(personnel);
-                }
-            }
-        } catch (SQLException ex) {
-            System.out.println(
-                    "Could not find the staff: " + ex.getMessage());
-        }
-        return staff;
     }
 
     @Override

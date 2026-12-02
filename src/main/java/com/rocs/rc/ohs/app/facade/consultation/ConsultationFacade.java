@@ -1,11 +1,13 @@
 package com.rocs.rc.ohs.app.facade.consultation;
 
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
+import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -14,41 +16,26 @@ import java.util.List;
 public interface ConsultationFacade {
 
     /**
-     * Saves a consultation together with its prescriptions. Everything is
-     * checked first, so nothing is saved when a required value is missing.
+     * Builds a consultation from the given values and saves it together
+     * with its prescriptions. Everything is checked first, so nothing is
+     * saved when a required value is missing.
      *
-     * @param consultation The consultation to save.
+     * @param staff The staff who handles the consultation.
+     * @param patient The patient of the consultation.
+     * @param recordType The record type, check-up or follow-up.
+     * @param consultationDate The date of the consultation.
+     * @param diagnosis The diagnosis of the patient.
+     * @param treatment The treatment plan of the patient.
      * @param prescriptions The prescriptions of the consultation.
      * @return The saved {@link Consultation} with its generated ID, or
-     *         null if a required value is missing, or it could not be
+     *         null if a required value is missing or it could not be
      *         saved.
      */
-    Consultation saveConsultation(Consultation consultation,
+    Consultation saveConsultation(Personnel staff, Person patient,
+                                  RecordType recordType,
+                                  LocalDateTime consultationDate,
+                                  String diagnosis, String treatment,
                                   List<Prescription> prescriptions);
-
-    /**
-     * Finds the patient with the given full name, so the staff can type
-     * the name of the patient instead of an ID.
-     *
-     * @param fullName The first, middle (optional) and last name.
-     * @return The {@link Person} with that name.
-     * @throws IllegalArgumentException If the name is missing, no patient
-     *         has it, or more than one patient has it.
-     */
-    Person findPatientByName(String fullName)
-            throws IllegalArgumentException;
-
-    /**
-     * Finds the clinic staff of the account that logged in, so the staff
-     * who logged in is the one who handles the consultation.
-     *
-     * @param username The username of the account that logged in.
-     * @return The {@link Personnel} of the account.
-     * @throws IllegalArgumentException If the username is missing or the
-     *         account is not a personnel.
-     */
-    Personnel findStaffByUsername(String username)
-            throws IllegalArgumentException;
 
     /**
      * Finds the stock of the medicine with the given name, the one that

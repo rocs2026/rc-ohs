@@ -30,17 +30,22 @@ import static org.mockito.Mockito.when;
 /**
  * Tests the {@link ConsultationDaoImpl} class without a real database.
  */
-public class ConsultationDaoImplTest {
+class ConsultationDaoImplTest {
 
-    private static final String JOWAN_ID = "f04cac48-889d-4a62-9a2b-a274406ece20";
+    private static final String JOWAN_ID =
+            "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    private static final String ANTONIO_ID = "6e00132d-76c0-4c86-82c2-53ba0211aaf0";
+    private static final String ANTONIO_ID =
+            "6e00132d-76c0-4c86-82c2-53ba0211aaf0";
 
-    private static final String STAFF_ID = "64ffaffe-79b5-4690-bbd4-587507b6859c";
+    private static final String STAFF_ID =
+            "64ffaffe-79b5-4690-bbd4-587507b6859c";
 
-    private static final String STOCK_ID = "70aaf305-a7f5-41f1-bd0a-6ad73c042be9";
+    private static final String STOCK_ID =
+            "70aaf305-a7f5-41f1-bd0a-6ad73c042be9";
 
-    private static final String NEW_ID = "0bd75b66-0afb-4901-88d6-c1e851432727";
+    private static final String NEW_ID =
+            "0bd75b66-0afb-4901-88d6-c1e851432727";
 
     private static final LocalDateTime DATE =
             LocalDateTime.of(2026, 10, 20, 9, 30);
@@ -103,7 +108,8 @@ public class ConsultationDaoImplTest {
      */
     @Test
     void testSaveWithDetails() throws SQLException {
-        Consultation saved = dao.add(newConsultation(JOWAN_ID, DIAGNOSIS, TREATMENT));
+        Consultation saved = dao.add(
+                newConsultation(JOWAN_ID, DIAGNOSIS, TREATMENT));
 
         assertEquals(NEW_ID, saved.getId());
         verify(statement).setString(1, NEW_ID);
@@ -153,39 +159,6 @@ public class ConsultationDaoImplTest {
         assertEquals(STOCK_ID, result.get(0).getId());
     }
 
-    /**
-     * Test find patient by name.
-     * @throws SQLException
-     */
-    @Test
-    void testFindPatient() throws SQLException {
-        when(resultSet.next()).thenReturn(true, false);
-        when(resultSet.getString("id")).thenReturn(JOWAN_ID);
-        when(resultSet.getString("first_name")).thenReturn("Jowan");
-        when(resultSet.getString("last_name")).thenReturn("Quirona");
-
-        List<Person> result = dao.findPatientsByName("Jowan", "Quirona");
-
-        verify(statement).setString(1, "Jowan");
-        verify(statement).setString(2, "Quirona");
-        assertEquals(JOWAN_ID, result.get(0).getId());
-    }
-
-    /**
-     * Test find staff by username.
-     * @throws SQLException
-     */
-    @Test
-    void testFindStaff() throws SQLException {
-        when(resultSet.next()).thenReturn(true, false);
-        when(resultSet.getString("id")).thenReturn(STAFF_ID);
-
-        List<Personnel> result = dao.findStaffByUsername("staff");
-
-        verify(statement).setString(1, "staff");
-        assertEquals(STAFF_ID, result.get(0).getId());
-    }
-
     private Prescription newPrescription() {
         Consultation consultation = new Consultation();
         consultation.setId(NEW_ID);
@@ -204,7 +177,8 @@ public class ConsultationDaoImplTest {
         return prescription;
     }
 
-    private Consultation newConsultation(String patientId, String diagnosis, String treatment) {
+    private Consultation newConsultation(String patientId, String diagnosis,
+                                         String treatment) {
         Person patient = new Person();
         patient.setId(patientId);
         Personnel staff = new Personnel();

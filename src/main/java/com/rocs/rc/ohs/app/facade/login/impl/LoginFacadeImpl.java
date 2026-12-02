@@ -2,8 +2,11 @@ package com.rocs.rc.ohs.app.facade.login.impl;
 
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.model.login.Login;
+import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.data.dao.login.LoginDao;
 import com.rocs.rc.ohs.data.dao.login.impl.LoginDaoImpl;
+
+import java.util.List;
 
 /**
  * Implements the login
@@ -66,6 +69,21 @@ public class LoginFacadeImpl implements LoginFacade {
         return success;
     }
 
+    @Override
+    public Personnel findStaffByUsername(String username)
+            throws IllegalArgumentException {
+        if (isBlank(username)) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        List<Personnel> staff =
+                loginDao.findStaffByUsername(username.trim());
+        if (staff.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "This account is not a clinic staff.");
+        }
+        return staff.get(0);
+    }
+
     /**
      * Checks that every value needed to reset a password is present.
      *
@@ -98,4 +116,3 @@ public class LoginFacadeImpl implements LoginFacade {
         return text == null || text.isBlank();
     }
 }
-
