@@ -33,12 +33,26 @@ public class MedicalRecordFacadeImplTest {
     private MedicalRecordFacadeImpl medicalRecordFacade;
 
     /**
+     * Wires the facade to its DAO.
+     *
+     * @param newMedicalRecordDao the medical record DAO
+     * @param newPersonDao the person DAO
+     */
+    public void MedicalRecordFacadeImpl(
+            MedicalRecordDao newMedicalRecordDao,
+            PersonDao newPersonDao) {
+
+        this.medicalRecordDao = newMedicalRecordDao;
+        this.personDao = newPersonDao;
+    }
+
+    /**
      * Prepares the facade with mock dao before each
      * test.
      */
     @BeforeEach
     void setUp() {
-        medicalRecordFacade = new MedicalRecordFacadeImpl(medicalRecordDao);
+        medicalRecordFacade = new MedicalRecordFacadeImpl(medicalRecordDao, personDao);
     }
 
     private MedicalRecord buildRecord(String id, String conditions) {
@@ -158,7 +172,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     /**
-     * Verifies trimmed patient name.
+     * Verifies patient name.
      */
     @Test
     void findPatientsSearchesUsingTrimmedKeyword() {
@@ -170,7 +184,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     /**
-     * No search on blank keyword.
+     * Skips blank keywords.
      */
     @Test
     void findPatientsReturnsEmptyListWhenKeywordIsBlank() {
@@ -229,7 +243,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     /**
-     * Finds records by patient full name.
+     * Finds by patient full name.
      */
     @Test
     void findRecordsSearchesUsingFullName() {

@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class MedicalRecordDaoImplTest {
 
-    /** Test medical record ID. */
+    /** Tests record ID. */
     private static final String RECORD_ID =
             "4e49eb71-3481-476b-b6ba-5662a48df1e5";
 
@@ -269,7 +269,7 @@ class MedicalRecordDaoImplTest {
     }
 
     /**
-     * Creates a record with patient and optional consultation details.
+     * Creates a patient record with optional consultation.
      *
      * @param id             the record ID.
      * @param consultationId the consultation ID, if available.
@@ -295,7 +295,7 @@ class MedicalRecordDaoImplTest {
     }
 
     /**
-     * Sets up the values returned by the mocked result set.
+     * Sets mock result set values.
      *
      * @param consultationId the consultation ID.
      * @throws SQLException if a database value cannot be read.

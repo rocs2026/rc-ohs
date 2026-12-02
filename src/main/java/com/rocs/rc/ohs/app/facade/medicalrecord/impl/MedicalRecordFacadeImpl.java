@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
@@ -15,25 +16,31 @@ import java.util.List;
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
-    private final MedicalRecordDao medicalRecordDao;
+    private MedicalRecordDao medicalRecordDao;
 
     /** Data access operations for persons. */
-    private PersonDao personDao;
-
+    private final PersonDao personDao;
 
     /**
-     * Initialize the facade with dao.
-     */
-    public MedicalRecordFacadeImpl() {
-        this(new MedicalRecordDaoImpl());
-    }
-    /**
-     * Initializes the facade with a DAO.
+     * Initialize the facade with a person DAO.
      *
-     * @param newMedicalRecordDao the medical record DAO.
+     * @param newPersonDao the person DAO
      */
-    public MedicalRecordFacadeImpl(MedicalRecordDao newMedicalRecordDao) {
+    public MedicalRecordFacadeImpl(PersonDao newPersonDao) {
+        this(new MedicalRecordDaoImpl(), newPersonDao);
+    }
+
+    /**
+     * Initializes the facade with the required DAOs.
+     *
+     * @param newMedicalRecordDao the medical record DAO
+     * @param newPersonDao the person DAO
+     */
+    public MedicalRecordFacadeImpl(
+            MedicalRecordDao newMedicalRecordDao,
+            PersonDao newPersonDao) {
         this.medicalRecordDao = newMedicalRecordDao;
+        this.personDao = newPersonDao;
     }
 
     @Override
@@ -46,8 +53,8 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
                     "A medical record with an Id is required.");
         }
         return medicalRecordDao.updateMedicalRecord(medicalRecord);
-
     }
+
     /**
      * Finds patients using their full or partial names.
      *
@@ -119,4 +126,3 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
         return text == null || text.trim().isEmpty();
     }
 }
-
