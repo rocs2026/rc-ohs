@@ -22,7 +22,7 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import java.time.format.DateTimeParseException;
 // import java.util.ArrayList;
 // import java.util.List;
-import java.util.List;
+
 import java.util.Scanner;
 
 /**
@@ -328,8 +328,6 @@ public final class ClinicApp {
 //            }
 //            System.out.println();
 //            System.out.println("Total referrals: " + referrals.size());
-//        } catch (IllegalArgumentException ex) {
-//            System.out.println("Cannot show referrals: " + ex.getMessage());
 //        } catch (RuntimeException ex) {
 //            System.out.println("Could not read referrals.");
 //        }
