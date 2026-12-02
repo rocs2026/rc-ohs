@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.data.dao.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
@@ -8,19 +7,30 @@ import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.MockedStatic;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
- * test the {@link MedicalRecordDaoImpl}.
+ * Tests {@link MedicalRecordDaoImpl}.
  */
 class MedicalRecordDaoImplTest {
 
@@ -32,13 +42,11 @@ class MedicalRecordDaoImplTest {
     /**
      * Represents the database connection used during DAO operations.
      */
-    @Mock
     private Connection connection;
 
     /**
      * Simulates the prepared SQL statement sent to the database.
      */
-    @Mock
     private PreparedStatement statement;
 
     /**
@@ -103,7 +111,7 @@ class MedicalRecordDaoImplTest {
     }
 
     /**
-     * Should return false if no ID exists.
+     * Verifies that searching with a valid keyword maps all record fields.
      *
      * @throws SQLException if a mocked result set operation fails
      */
@@ -144,67 +152,44 @@ class MedicalRecordDaoImplTest {
     }
 
     /**
-     * Ensures that updating a medical record returns false
-     * when the database reports that no row was changed.
+     * Confirms that a medical record can still be retrieved
+     * when its patient does not have an associated consultation.
      *
-     * @throws SQLException if the mocked update operation fails
+     * @throws SQLException if reading the mocked query result fails
      */
     @Test
-    void testUpdateNoId()
-            throws SQLException {
-        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc90";
-        String jowanConditions = "Hypertension";
+    void testSearchWithoutConsultation() throws SQLException {
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getString("p_id")).thenReturn("p1");
+        when(resultSet.getString("mr_id")).thenReturn("mr1");
 
-        when(statement.executeUpdate()).thenReturn(0);
+        List<MedicalRecordDTO> recordsWithoutConsultation =
+                dao.search("Jowan");
 
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(allisonId, jowanConditions));
-
-        assertFalse(result);
+        assertEquals(1, recordsWithoutConsultation.size());
+        assertNull(recordsWithoutConsultation.get(0).getConsultationDate());
     }
 
     /**
-     * Returns false if name has no match.
+     * Checks whether leading and trailing spaces are removed
+     * before the search keyword is used in the SQL parameters.
      *
-     * @throws SQLException if executing the mocked update fails
+     * @throws SQLException if the mocked SQL parameter operation fails
      */
     @Test
-    void testUpdateNoName()
-            throws SQLException {
-        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
-        String jowanConditions = "Hypertension";
+    void testSearchTrimsKeyword() throws SQLException {
+        when(resultSet.next()).thenReturn(false);
 
-        when(statement.executeUpdate()).thenReturn(0);
+        dao.search("  Quirona  ");
 
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(allisonId, jowanConditions));
-
-        for (int i = 1; i <= 6; i++) {
+        final int totalParams = 6;
+        for (int i = 1; i <= totalParams; i++) {
             verify(statement).setString(i, "%Quirona%");
         }
     }
 
     /**
-     * Returns true when update is successful for single ID.
-     *
-     * @throws SQLException if the mocked update statement fails
-     */
-    @Test
-    void testUpdateIdSucceed()
-            throws SQLException {
-        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
-        String jowanConditions = "Hypertension";
-
-        when(statement.executeUpdate()).thenReturn(1);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(jowanId, jowanConditions));
-
-        assertTrue(updateResultSingle);
-    }
-
-    /**
-     * Check if update returns true using  name parameter.
+     * Verifies that searching returns an empty list when no rows match.
      *
      * @throws SQLException if the mocked query execution fails
      */
@@ -218,27 +203,20 @@ class MedicalRecordDaoImplTest {
     }
 
     /**
-     * Checks that a medical record can be updated using
-     * the supplied patient record identifier.
+     * Verifies that blank or null keywords return an empty list without querying.
      *
-     * @throws SQLException if the database update simulation fails
+     * @throws SQLException if preparing the statement fails
      */
     @Test
-    void testUpdateNameSucceed()
-            throws SQLException {
-        String antonioId = "669ce09d-4086-4497-a76e-8cb9afe2b635";
-        String antonioConditions = "Asthma";
+    void testSearchBlankKeyword() throws SQLException {
+        List<MedicalRecordDTO> blankResults = dao.search("   ");
 
-        when(statement.executeUpdate()).thenReturn(1);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(antonioId, antonioConditions));
-
+        assertTrue(blankResults.isEmpty());
         verify(connection, never()).prepareStatement(anyString());
     }
 
     /**
-     * Update should work even if chosen from multiple search results.
+     * Verifies that a SQLException is wrapped in a RuntimeException.
      *
      * @throws SQLException if configuring the mocked exception fails
      */
@@ -247,45 +225,120 @@ class MedicalRecordDaoImplTest {
         when(statement.executeQuery())
                 .thenThrow(new SQLException("Database error"));
 
-        assertThrows(RuntimeException.class,
-                () -> dao.search("Jowan"));
+        assertThrows(RuntimeException.class, () -> dao.search("Jowan"));
     }
 
     /**
-     * Tests the update method when the mocked database confirms
-     * that the requested record modification was successful.
+     * Ensures that updating a medical record returns false
+     * when the database reports that no row was changed.
      *
-     * @throws SQLException if the simulated update encounters an error
+     * @throws SQLException if the mocked update operation fails
      */
     @Test
-    void testUpdateMultipleResults()
-            throws SQLException {
-        String jowanId = "4e49b71-3481-476b-b6ba-5662a48df1e5";
+    void testUpdateNoId() throws SQLException {
+        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
+        String jowanConditions = "Hypertension";
+
+        when(statement.executeUpdate()).thenReturn(0);
+
+        boolean updateResultNoId = medicalRecordDao.updateMedicalRecord(
+                createMedicalRecord(allisonId, jowanConditions));
+
+        assertFalse(updateResultNoId);
+    }
+
+    /**
+     * Returns false if name has no match.
+     *
+     * @throws SQLException if executing the mocked update fails
+     */
+    @Test
+    void testUpdateNoName() throws SQLException {
+        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
+        String jowanConditions = "Hypertension";
+
+        when(statement.executeUpdate()).thenReturn(0);
+
+        boolean updateResultNoName = medicalRecordDao.updateMedicalRecord(
+                createMedicalRecord(allisonId, jowanConditions));
+
+        assertFalse(updateResultNoName);
+    }
+
+    /**
+     * Returns true when update is successful for single ID.
+     *
+     * @throws SQLException if the mocked update statement fails
+     */
+    @Test
+    void testUpdateIdSucceed() throws SQLException {
+        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
         String jowanConditions = "Hypertension";
 
         when(statement.executeUpdate()).thenReturn(1);
 
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(jowanId, jowanConditions));
+        boolean updateResultSingle = medicalRecordDao.updateMedicalRecord(
+                createMedicalRecord(jowanId, jowanConditions));
 
-        assertTrue(updateResultMultiple);
+        assertTrue(updateResultSingle);
     }
 
     /**
-     * Verify that corrects values are actually passed to the statement.
+     * Checks that a medical record can be updated using
+     * the supplied patient record identifier.
      *
-     * @throws SQLException if verification failed or drop
+     * @throws SQLException if the database update simulation fails
      */
     @Test
-    void testUpdateStatementParameters()
-            throws SQLException {
+    void testUpdateNameSucceed() throws SQLException {
+        String antonioId = "669ce09d-4086-4497-a76e-8cb9afe2b635";
+        String antonioConditions = "Asthma";
+        when(statement.executeUpdate()).thenReturn(1);
+        boolean updateResultName = medicalRecordDao.updateMedicalRecord(
+                createMedicalRecord(antonioId, antonioConditions));
+        assertTrue(updateResultName);
+    }
+    /**
+     * Update should work even if chosen from multiple search results.
+     *
+     * @throws SQLException if the database update simulation fails
+     */
+    @Test
+    void testUpdateMultipleResults() throws SQLException {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
         String jowanConditions = "Hypertension";
         when(statement.executeUpdate()).thenReturn(1);
-
+        boolean updateResultMultiple = medicalRecordDao.updateMedicalRecord(
+                createMedicalRecord(jowanId, jowanConditions));
+        assertTrue(updateResultMultiple);
+    }
+    /**
+     * Verifies that update returns false when a SQLException occurs.
+     *
+     * @throws SQLException if configuring the mocked exception fails
+     */
+    @Test
+    void testUpdateSqlException() throws SQLException {
+        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
+        String jowanConditions = "Hypertension";
+        when(statement.executeUpdate())
+                .thenThrow(new SQLException("Update failed"));
+        boolean updateResultError = medicalRecordDao.updateMedicalRecord(
+                createMedicalRecord(jowanId, jowanConditions));
+        assertFalse(updateResultError);
+    }
+    /**
+     * Verify that correct values are actually passed to the statement.
+     *
+     * @throws SQLException if verification failed or dropped
+     */
+    @Test
+    void testUpdateStatementParameters() throws SQLException {
+        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
+        String jowanConditions = "Hypertension";
+        when(statement.executeUpdate()).thenReturn(1);
         medicalRecordDao.updateMedicalRecord(
-                buildRecord(jowanId, jowanConditions));
-
+                createMedicalRecord(jowanId, jowanConditions));
         verify(statement).setString(1, jowanConditions);
         verify(statement).setString(2, null);
         verify(statement).setString(3, jowanId);

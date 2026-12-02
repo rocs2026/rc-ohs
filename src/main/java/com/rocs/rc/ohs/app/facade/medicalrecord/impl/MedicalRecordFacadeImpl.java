@@ -57,14 +57,4 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
         }
         return medicalRecordDao.updateMedicalRecord(medicalRecord);
     }
-
-    /**
-     * @param medicalRecord the medical record containing updated values
-     * @return
-     * @throws IllegalArgumentException
-     */
-    @Override
-    public boolean updateMedicalRecord(MedicalRecord medicalRecord) throws IllegalArgumentException {
-        return false;
-    }
 }
