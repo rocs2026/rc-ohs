@@ -76,7 +76,7 @@ public class AddItemFacadeImpl implements AddItemFacade {
             throw new IllegalArgumentException("Personnel isi required.");
         }
 
-        if (item.getQuantityReceived() <1) {
+        if (item.getQuantityReceived() < 1) {
             throw new IllegalArgumentException(
                     "Quantity must be whole number of 1 or more.");
         }
