@@ -13,6 +13,7 @@ public interface AddItemFacade {
      *
      * @param item The medicine to add.
      * @return The saved {@link MedicineStock}, null if the required values
+     *         is missing or it will not be saved.
      *         is missing, or it will not be saved.
      */
     MedicineStock addItem(MedicineStock item);

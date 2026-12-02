@@ -61,17 +61,6 @@ class AddItemFacadeImplTest {
         verify(dao).addItem(item);
     }
 
-    //When DAO can't be saved, it returns null.
-    @Test
-    void addItemReturnsNullWhenDaoDoesNotSave() {
-        MedicineStock item = validItem();
-        doReturn(null).when(dao).addItem(item);
-
-        assertNull(facade.addItem(item));
-        verify(dao).addItem(item);
-    }
-
-    //No item given
     @Test
     void addItemRejectsNullItem() {
         assertRejected(null);
@@ -84,6 +73,7 @@ class AddItemFacadeImplTest {
         noMedicine.setMedicine(null);
         assertRejected(noMedicine);
 
+        assertRejected(item);
         MedicineStock nullName = validItem();
         nullName.getMedicine().setMedicineName(null);
         assertRejected(nullName);
@@ -110,6 +100,7 @@ class AddItemFacadeImplTest {
     void addItemRejectsMissingPersonnel() {
         MedicineStock item = validItem();
         item.setPersonnel(null);
+
         assertRejected(item);
     }
 
@@ -122,6 +113,8 @@ class AddItemFacadeImplTest {
 
         MedicineStock negative = validItem();
         negative.setQuantityReceived(-5);
+
+        assertRejected(zero);
         assertRejected(negative);
     }
 
@@ -130,12 +123,15 @@ class AddItemFacadeImplTest {
     void addItemRejectsMissingExpirationDate() {
         MedicineStock item = validItem();
         item.setExpirationDate(null);
+
         assertRejected(item);
     }
 
     //Expiration date is today or already past.
     @Test
     void addItemRejectsExpirationDateThatIsNotAfterToday() {
+        MedicineStock today = validItem();
+        today.setExpirationDate(LocalDateTime.now());
         MedicineStock past = validItem();
         past.setExpirationDate(LocalDateTime.now().minusDays(1));
         assertRejected(past);
@@ -143,5 +139,15 @@ class AddItemFacadeImplTest {
         MedicineStock today = validItem();
         today.setExpirationDate(LocalDateTime.now().minusDays(1));
         assertRejected(today);
+        assertRejected(past);
+    }
+
+    //The DAO that cannot save the item.
+    @Test
+    void addItemReturnsNullWhenTheDaoReturnsNull() {
+        MedicineStock item = validItem();
+        when(dao.addItem(item)).thenReturn(null);
+
+        assertNull(facade.addItem(item));
     }
 }
