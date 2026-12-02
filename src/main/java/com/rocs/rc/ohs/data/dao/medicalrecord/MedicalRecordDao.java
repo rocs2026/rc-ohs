@@ -6,6 +6,7 @@ import java.util.List;
 
 /**
  * Defines the data access operations for medical records.
+ * Dao for clinic medical records.
  */
 public interface MedicalRecordDao {
 
