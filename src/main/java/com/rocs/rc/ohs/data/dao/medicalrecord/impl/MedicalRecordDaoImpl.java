@@ -61,7 +61,7 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    records.add(mapToDTO(rs));
+                    records.add(toDTO(rs));
                 }
             }
         } catch (SQLException e) {
@@ -113,7 +113,7 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
      * @return the medical record DTO
      * @throws SQLException if an error occurs while reading the result set
      */
-    private MedicalRecordDTO mapToDTO(ResultSet rs)
+    private MedicalRecordDTO toDTO(ResultSet rs)
             throws SQLException {
         MedicalRecordDTO dto = new MedicalRecordDTO();
         dto.setPatientId(rs.getString("p_id"));
