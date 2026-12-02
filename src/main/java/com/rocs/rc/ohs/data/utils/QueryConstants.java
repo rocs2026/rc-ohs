@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.data.utils;
 
 /**
@@ -19,6 +20,45 @@ public final class QueryConstants {
             "UPDATE medical_record "
                     + "SET medical_conditions = ?, allergies = ? "
                     + "WHERE id = ?";
+
+
+    /**
+     * Retrieves all medicine stocks and their remaining quantities
+     * using Wyne's database function.
+     */
+    public static final String SELECT_ALL_MEDICINE_STOCK =
+            "SELECT ms.id AS medicine_stock_id, m.id AS medicine_id, "
+                    + "m.medicine_name, m.category_id, mc.category_name, m.unit, "
+                    + "ms.batch_number, ms.quantity_received, "
+                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
+                    + "ms.expiration_date, ms.status "
+                    + "FROM medicine_stock ms "
+                    + "JOIN medicine m ON m.id = ms.medicine_id "
+                    + "LEFT JOIN medicine_category mc "
+                    + "ON mc.id = m.category_id "
+                    + "ORDER BY m.medicine_name";
+
+    /**
+     * Searches medicine stocks by medicine name or category.
+     */
+    public static final String SEARCH_MEDICINE_STOCK =
+            "SELECT ms.id AS medicine_stock_id, m.id AS medicine_id, "
+                    + "m.medicine_name, m.category_id, mc.category_name, m.unit, "
+                    + "ms.batch_number, ms.quantity_received, "
+                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
+                    + "ms.expiration_date, ms.status "
+                    + "FROM medicine_stock ms "
+                    + "JOIN medicine m ON m.id = ms.medicine_id "
+                    + "LEFT JOIN medicine_category mc "
+                    + "ON mc.id = m.category_id "
+                    + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
+                    + "OR LOWER(mc.category_name) LIKE LOWER(?) "
+                    + "ORDER BY m.medicine_name";
+    /**
+     * Retrieves the remaining quantity of a medicine stock.
+     */
+    public static final String SELECT_REMAINING_STOCK =
+            "SELECT fn_remaining_stock(?) AS remaining_quantity FROM dual";
 
     /**
      * Saves a consultation when the clinic staff records a patient's
@@ -83,5 +123,4 @@ public final class QueryConstants {
                     + "and person_id in (select pe.id from person pe "
                     + "join personnel p on p.person_id = pe.id "
                     + "where lower(pe.email) = lower(?))";
-
 }
