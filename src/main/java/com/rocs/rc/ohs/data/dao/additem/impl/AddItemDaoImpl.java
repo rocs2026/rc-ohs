@@ -16,7 +16,7 @@ import java.util.UUID;
 /**
  * Implementation of {@link AddItemDao}.
  */
-public class AddItemDaoImpl implements AddItemDao{
+public class AddItemDaoImpl implements AddItemDao {
 
     /**
      * Adds an item to medicine inventory.
