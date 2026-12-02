@@ -280,7 +280,7 @@ public final class ClinicApp {
     //  * opens the options for managing patient medical records
     // *
     //  * @param sc scanner for menu input
-    //  * @param facade medical record operations
+    //  * @param Provides medical record menu functions.
     //  */
     //  private static void medicalRecordMenu(
     //        Scanner sc, MedicalRecordFacade facade){
@@ -309,7 +309,7 @@ public final class ClinicApp {
     // * saves a medical record using the entered patient details
     // *
     // * @param sc input scanner
-    // * @param facade medical record operations
+    // * @param Saves the selected patient's record.
     // */
     //  private static void addMedicalRecord(
     //       Scanner sc, MedicalRecordFacade facade ){
@@ -333,7 +333,7 @@ public final class ClinicApp {
 //  * Displays the medical records associated with a patient.
 //  *
 //  * @param sc scanner for patient name input
-//  * @param facade medical record operations
+//  * @param Retrieves patient records.
 //  */
 // private static void viewMedicalRecords(
 //         Scanner sc, MedicalRecordFacade facade) {
@@ -364,7 +364,7 @@ public final class ClinicApp {
 //  * Searches for a patient and lets the user pick one.
 //  *
 //  * @param sc input scanner
-//  * @param facade medical record operations
+//  * @param Finds patients by name.
 //  * @return the chosen patient, or null if none was chosen
 //  */
 // private static Person choosePatient(

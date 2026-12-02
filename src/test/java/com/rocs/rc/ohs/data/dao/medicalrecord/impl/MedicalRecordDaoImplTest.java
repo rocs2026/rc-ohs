@@ -81,7 +81,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void updateReturnsFalseWhenIdIsNotFound() throws SQLException {
+    void updateIdNotFound() throws SQLException {
         when(statement.executeUpdate()).thenReturn(0);
 
         boolean result = medicalRecordDao.updateMedicalRecord(
@@ -92,7 +92,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void updateReturnsFalseWhenNoRecordMatches() throws SQLException {
+    void updateNoMatch() throws SQLException {
         when(statement.executeUpdate()).thenReturn(0);
 
         boolean result = medicalRecordDao.updateMedicalRecord(
@@ -102,7 +102,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void updateReturnsTrueForOneUpdatedRecord() throws SQLException {
+    void updateOneRecord() throws SQLException {
         when(statement.executeUpdate()).thenReturn(1);
 
         boolean result = medicalRecordDao.updateMedicalRecord(
@@ -112,7 +112,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void updateReturnsTrueForAnotherMatchingRecord() throws SQLException {
+    void updateAnotherMatch() throws SQLException {
         when(statement.executeUpdate()).thenReturn(1);
 
         boolean result = medicalRecordDao.updateMedicalRecord(
@@ -123,7 +123,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void updateWorksForASelectedSearchResult() throws SQLException {
+    void updateSelectedResult() throws SQLException {
         when(statement.executeUpdate()).thenReturn(1);
 
         boolean result = medicalRecordDao.updateMedicalRecord(
@@ -134,7 +134,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void updateUsesTheCorrectValues() throws SQLException {
+    void updateUsesValues() throws SQLException {
         when(statement.executeUpdate()).thenReturn(1);
 
         medicalRecordDao.updateMedicalRecord(
@@ -147,7 +147,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void addWithOptionalConsultation() throws SQLException {
+    void addOptionalConsult() throws SQLException {
         when(connection.prepareStatement(
                 QueryConstants.ADD_MEDICAL_RECORD_STATEMENT))
                 .thenReturn(insertRecord);
@@ -167,7 +167,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void addInvalidRecordsAndFailedInserts() throws SQLException {
+    void addInvalidOrFails() throws SQLException {
         MedicalRecord noPatient = newMedicalRecord(RECORD_ID, null);
         noPatient.setPatient(null);
 
@@ -197,7 +197,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void findByPatientNameReturnsMatchingRecords() throws SQLException {
+    void findByNameMatches() throws SQLException {
         when(connection.prepareStatement(
                 QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
                 .thenReturn(findRecords);
@@ -215,7 +215,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void findByPatientNameReturnsEmptyListWhenNoRecordsExist()
+    void findByNameEmpty()
             throws SQLException {
         when(connection.prepareStatement(
                 QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
@@ -230,7 +230,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void findByPatientNameReturnsEmptyListWhenQueryFails()
+    void findByNameQueryFails()
             throws SQLException {
         when(connection.prepareStatement(
                 QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
@@ -245,7 +245,7 @@ class MedicalRecordDaoImplTest {
     }
 
     @Test
-    void findByPatientNameReturnsEmptyListWhenNameIsBlank()
+    void findByNameBlank()
             throws SQLException {
         List<MedicalRecord> records = medicalRecordDao.findByPatientName(" ");
 

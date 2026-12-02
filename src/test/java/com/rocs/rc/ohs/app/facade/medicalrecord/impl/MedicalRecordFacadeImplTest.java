@@ -154,7 +154,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     @Test
-    void updateThrowsWhenRecordOrIdIsMissing() {
+    void updateMissingIdThrows() {
         MedicalRecord noId = new MedicalRecord();
         MedicalRecord blankId = new MedicalRecord();
         blankId.setId(" ");
@@ -175,7 +175,7 @@ public class MedicalRecordFacadeImplTest {
      * Verifies patient name.
      */
     @Test
-    void findPatientsSearchesUsingTrimmedKeyword() {
+    void findPatientsTrims() {
         List<Person> patients = List.of(new Person());
 
         when(personDao.findByName("Juan")).thenReturn(patients);
@@ -187,7 +187,7 @@ public class MedicalRecordFacadeImplTest {
      * Skips blank keywords.
      */
     @Test
-    void findPatientsReturnsEmptyListWhenKeywordIsBlank() {
+    void findBlankEmpty() {
         assertTrue(medicalRecordFacade.findPatients(null).isEmpty());
         assertTrue(medicalRecordFacade.findPatients(" ").isEmpty());
 
@@ -198,7 +198,7 @@ public class MedicalRecordFacadeImplTest {
      * Checks DAO arguments.
      */
     @Test
-    void addTrimmedValues() {
+    void addTrims() {
         Person patient = new Person();
 
         when(medicalRecordDao.addMedicalRecord(any(MedicalRecord.class)))
@@ -218,7 +218,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     @Test
-    void addOnDaoFailure() {
+    void addDaoFails() {
         when(medicalRecordDao.addMedicalRecord(any(MedicalRecord.class)))
                 .thenReturn(false);
 
@@ -227,7 +227,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     @Test
-    void addWithMissingInput() {
+    void addMissingInput() {
         Person patient = new Person();
 
         assertFalse(medicalRecordFacade.addMedicalRecord(
@@ -246,7 +246,7 @@ public class MedicalRecordFacadeImplTest {
      * Finds by patient full name.
      */
     @Test
-    void findRecordsSearchesUsingFullName() {
+    void findByFullName() {
         Person patient = new Person();
         patient.setId("patient-001");
         patient.setFirstName("Juan");
@@ -264,7 +264,7 @@ public class MedicalRecordFacadeImplTest {
     }
 
     @Test
-    void findRecordsReturnsEmptyListWhenPatientIsNull() {
+    void findNullEmpty() {
         assertTrue(medicalRecordFacade.findMedicalRecords(null).isEmpty());
 
         verifyNoInteractions(medicalRecordDao);

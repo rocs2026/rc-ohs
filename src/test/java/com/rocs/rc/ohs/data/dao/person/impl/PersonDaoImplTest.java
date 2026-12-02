@@ -71,7 +71,7 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameReturnsMatchingPersons() throws SQLException {
+    void findByNameMatch() throws SQLException {
         when(personResult.next()).thenReturn(true, true, false);
         stubPersonRow();
 
@@ -94,7 +94,7 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameHandlesMissingPersonFields() throws SQLException {
+    void findByNameNull() throws SQLException {
         when(personResult.next()).thenReturn(true, false);
         stubPersonRow();
 
@@ -111,7 +111,7 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameReturnsEmptyListWhenNoMatch() throws SQLException {
+    void findByNameMiss() throws SQLException {
         when(personResult.next()).thenReturn(false);
 
         List<Person> persons = dao.findByName("Nobody");
@@ -120,7 +120,7 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameReturnsEmptyListWhenQueryFails()
+    void findByNameFail()
             throws SQLException {
         doThrow(new SQLException("failed"))
                 .when(findPersons).executeQuery();
@@ -129,7 +129,7 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameDoesNotConnectForBlankInput() {
+    void findByNameBlank() {
         assertTrue(dao.findByName(null).isEmpty());
         assertTrue(dao.findByName("   ").isEmpty());
 
