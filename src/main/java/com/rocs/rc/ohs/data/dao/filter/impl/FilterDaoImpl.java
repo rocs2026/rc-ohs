@@ -27,6 +27,22 @@ public class FilterDaoImpl implements FilterDao {
             Logger.getLogger(FilterDaoImpl.class.getName());
 
     /**
+     * Base query used to select the medical records with their patient.
+     */
+    private static final String BASE_QUERY =
+            "select m.id, m.medical_conditions, m.allergies, "
+                    + "p.id as patient_id, p.first_name, "
+                    + "p.middle_name, p.last_name "
+                    + "from medical_record m "
+                    + "join person p on p.id = m.patient_id";
+
+    /**
+     * Sorting applied to the filtered medical records.
+     */
+    private static final String ORDER_BY =
+            " order by p.last_name, p.first_name";
+
+    /**
      * Retrieves the medical records that match the given criteria.
      * A null or blank criterion is ignored.
      * @param patientName first or last name of the patient, may be null.
@@ -44,18 +60,12 @@ public class FilterDaoImpl implements FilterDao {
         List<String> params = new ArrayList<>();
         List<String> conditions = new ArrayList<>();
 
-        StringBuilder sql = new StringBuilder(
-                "select m.id, m.medical_conditions, m.allergies, "
-                        + "p.id as patient_id, p.first_name, "
-                        + "p.middle_name, p.last_name "
-                        + "from medical_record m "
-                        + "join person p on p.id = m.patient_id");
-
         if (hasValue(patientName)) {
+            String namePattern = toPattern(patientName);
             conditions.add("(lower(p.first_name) like ?"
                     + " or lower(p.last_name) like ?)");
-            params.add(toPattern(patientName));
-            params.add(toPattern(patientName));
+            params.add(namePattern);
+            params.add(namePattern);
         }
         if (hasValue(medicalCondition)) {
             conditions.add("lower(m.medical_conditions) like ?");
@@ -65,10 +75,12 @@ public class FilterDaoImpl implements FilterDao {
             conditions.add("lower(m.allergies) like ?");
             params.add(toPattern(allergy));
         }
+
+        StringBuilder sql = new StringBuilder(BASE_QUERY);
         if (!conditions.isEmpty()) {
             sql.append(" where ").append(String.join(" and ", conditions));
         }
-        sql.append(" order by p.last_name, p.first_name");
+        sql.append(ORDER_BY);
 
         try (Connection conn = ConnectionHelper.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
@@ -79,27 +91,36 @@ public class FilterDaoImpl implements FilterDao {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Person patient = new Person();
-                    patient.setId(rs.getString("patient_id"));
-                    patient.setFirstName(rs.getString("first_name"));
-                    patient.setMiddleName(rs.getString("middle_name"));
-                    patient.setLastName(rs.getString("last_name"));
-                    MedicalRecord record = new MedicalRecord();
-                    record.setId(rs.getString("id"));
-                    record.setPatient(patient);
-                    record.setMedicalConditions(
-                            rs.getString("medical_conditions"));
-                    record.setAllergies(rs.getString("allergies"));
-
-                    records.add(record);
+                    records.add(mapRecord(rs));
                 }
             }
 
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE,
-                    "An exception thrown while filter medical records.", e);
+                    "An exception thrown while filtering medical records.", e);
         }
         return records;
+    }
+
+    /**
+     * Maps the current row of the result set to a medical record.
+     * @param rs result set positioned at a valid row.
+     * @return {@link MedicalRecord} with its patient.
+     * @throws SQLException if a column cannot be read.
+     */
+    private MedicalRecord mapRecord(ResultSet rs) throws SQLException {
+        Person patient = new Person();
+        patient.setId(rs.getString("patient_id"));
+        patient.setFirstName(rs.getString("first_name"));
+        patient.setMiddleName(rs.getString("middle_name"));
+        patient.setLastName(rs.getString("last_name"));
+
+        MedicalRecord record = new MedicalRecord();
+        record.setId(rs.getString("id"));
+        record.setPatient(patient);
+        record.setMedicalConditions(rs.getString("medical_conditions"));
+        record.setAllergies(rs.getString("allergies"));
+        return record;
     }
 
     /**

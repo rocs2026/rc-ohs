@@ -99,6 +99,17 @@ class FilterDaoImplTest {
     }
 
     /*
+     * Blank criteria are ignored the same as null criteria.
+     */
+    @Test
+    void filterRecordsBlankCriteria() throws SQLException {
+        filterDao.filterMedicalRecords("   ", "", " ");
+
+        assertFalse(capturedSql().contains("where"));
+        verify(statement, never()).setString(anyInt(), anyString());
+    }
+
+    /*
      * If patient matched in search have firstname and lastname.
      */
     @Test
@@ -109,6 +120,17 @@ class FilterDaoImplTest {
         String sql = capturedSql();
         assertTrue(sql.contains("lower(p.first_name) like ?"));
         assertTrue(sql.contains("lower(p.last_name) like ?"));
+        verify(statement).setString(1, "%jowan%");
+        verify(statement).setString(2, "%jowan%");
+    }
+
+    /*
+     * Extra spaces and capital letters in the criterion are removed.
+     */
+    @Test
+    void filterRecordsTrimsAndLowercases() throws SQLException {
+        filterDao.filterMedicalRecords("  JoWan  ", null, null);
+
         verify(statement).setString(1, "%jowan%");
         verify(statement).setString(2, "%jowan%");
     }
@@ -134,6 +156,24 @@ class FilterDaoImplTest {
 
         assertTrue(capturedSql().contains("lower(m.allergies) like ?"));
         verify(statement).setString(1, "%rashes%");
+    }
+
+    /*
+     * When all criteria are given they are joined with "and"
+     * and the parameters are set in order.
+     */
+    @Test
+    void filterRecordsAllCriteria() throws SQLException {
+        filterDao.filterMedicalRecords("jowan", "Asthma", "Rashes");
+
+        String sql = capturedSql();
+        assertTrue(sql.contains("where"));
+        assertTrue(sql.contains(" and "));
+        assertTrue(sql.contains("order by p.last_name, p.first_name"));
+        verify(statement).setString(1, "%jowan%");
+        verify(statement).setString(2, "%jowan%");
+        verify(statement).setString(3, "%asthma%");
+        verify(statement).setString(4, "%rashes%");
     }
 
     /*
