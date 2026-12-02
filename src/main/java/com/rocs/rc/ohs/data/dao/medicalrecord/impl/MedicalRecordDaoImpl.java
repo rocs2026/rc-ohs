@@ -73,22 +73,17 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
     }
 
     @Override
-    public boolean updateMedicalRecord(
-            MedicalRecord medicalRecord) {
-        try (PreparedStatement statement = connection
-                .prepareStatement(QueryConstants.
-                        UPDATE_MEDICAL_RECORD_STATEMENT)) {
-            statement.setString(
-                    1, medicalRecord.getMedicalConditions());
-            statement.setString(
-                    2, medicalRecord.getAllergies());
-            statement.setString(
-                    3, medicalRecord.getId());
+ public boolean updateMedicalRecord(MedicalRecord medicalRecord) {
+        try (PreparedStatement statement =
+                connection.prepareStatement(
+                        QueryConstants.UPDATE_MEDICAL_RECORD_STATEMENT)) {
+            statement.setString(1, medicalRecord.getMedicalConditions());
+            statement.setString(2, medicalRecord.getAllergies());
+            statement.setString(3, medicalRecord.getId());
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            String recordId = medicalRecord.getId();
-            throw new RuntimeException(
-                    "Failed to update medical record: " + recordId, e);
+            System.err.println("Failed to update medical record: " + e.getMessage());
+            return false;
         }
     }
 

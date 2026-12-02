@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
@@ -10,30 +9,30 @@ import com.rocs.rc.ohs.data.dao.medicalrecord.impl.MedicalRecordDaoImpl;
 import java.util.List;
 
 /**
- * Handles patient medical record searches by calling the DAO.
+ * Implementation of {@link MedicalRecordFacade}.
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
     /**
      * DAO used to access medical record data from the database.
      */
-    private final MedicalRecordDao dao;
+    private final MedicalRecordDao medicalRecordDao;
 
     /**
      * Creates the facade with the default DAO implementation.
      */
     public MedicalRecordFacadeImpl() {
-        dao = new MedicalRecordDaoImpl();
+        this(new MedicalRecordDaoImpl());
     }
 
     /**
      * Creates the facade using the provided DAO.
      * This constructor is mainly used for testing.
      *
-     * @param medicalRecordDao the DAO that handles medical record database operations
+     * @param newMedicalRecordDao the DAO that handles medical record database operations
      */
-    public MedicalRecordFacadeImpl(MedicalRecordDao medicalRecordDao) {
-        this.dao = medicalRecordDao;
+    public MedicalRecordFacadeImpl(MedicalRecordDao newMedicalRecordDao) {
+        this.medicalRecordDao = newMedicalRecordDao;
     }
 
     /**
@@ -44,7 +43,19 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
      */
     @Override
     public List<MedicalRecordDTO> search(String keyword) {
-        return dao.search(keyword);
+        return medicalRecordDao.search(keyword);
+    }
+
+    @Override
+    public boolean updateMedicalRecord(MedicalRecord medicalRecord)
+            throws IllegalArgumentException {
+        if (medicalRecord == null
+                || medicalRecord.getId() == null
+                || medicalRecord.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "A medical record with an Id is required.");
+        }
+        return medicalRecordDao.updateMedicalRecord(medicalRecord);
     }
 
     /**

@@ -2,7 +2,10 @@ package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
+//import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
+//import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
 import com.rocs.rc.ohs.app.model.login.Login;
+//import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 
 import java.util.Scanner;
 
@@ -88,6 +91,49 @@ public final class ClinicApp {
 //        consultationMenu(sc);
 
     }
+//
+//    /**
+//     * User input and updates med record if confirmed.
+//     *
+//     * @param scanner input scanner.
+//     *
+//     * @param medicalRecordFacade facade for updating records.
+//     */
+//    private static void updateMedicalRecord(
+//            Scanner scanner, MedicalRecordFacade medicalRecordFacade) {
+//
+//        System.out.print("MEDICAL RECORD ID: ");
+//        String id = scanner.nextLine();
+//        if (id.isBlank()) {
+//            System.out.println("Please enter medical record id");
+//            return;
+//        }
+//
+//
+//        System.out.print("MEDICAL CONDITION: ");
+//        String medicalConditions = scanner.nextLine();
+//        System.out.print("ALLERGIES: ");
+//        String allergies = scanner.nextLine();
+//
+//        System.out.print("Save changes? (Yes/No): ");
+//        String choice = scanner.nextLine();
+//        if (!choice.equalsIgnoreCase("Yes")) {
+//            System.out.println("Changes discarded. ");
+//            return;
+//        }
+//
+//        MedicalRecord medicalRecord = new MedicalRecord();
+//        medicalRecord.setId(id);
+//        medicalRecord.setMedicalConditions(medicalConditions);
+//        medicalRecord.setAllergies(allergies);
+//
+//        if (medicalRecordFacade.updateMedicalRecord(medicalRecord)) {
+//            System.out.println("Medical record updated.");
+//        } else {
+//            System.out.println("No medical record found. ");
+//        }
+//
+//    }
 
     /**
      * Resets a forgotten password after

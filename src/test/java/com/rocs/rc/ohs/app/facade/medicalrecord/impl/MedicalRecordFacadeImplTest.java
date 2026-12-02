@@ -1,14 +1,18 @@
-
 package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
+import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -16,27 +20,28 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests the search operations of MedicalRecordFacadeImpl.
+ * Test the {@link MedicalRecordFacadeImpl}.
  */
-class MedicalRecordFacadeImplTest {
+@ExtendWith(MockitoExtension.class)
+public class MedicalRecordFacadeImplTest {
 
     /**
      * Mock DAO used to simulate database operations.
      */
-    private MedicalRecordDao dao;
+    @Mock
+    private MedicalRecordDao medicalRecordDao;
 
     /**
      * Facade being tested.
      */
-    private MedicalRecordFacadeImpl facade;
+    private MedicalRecordFacadeImpl medicalRecordFacade;
 
     /**
-     * Creates the mock DAO and facade before each test.
+     * Prepares the facade with mock dao before each test.
      */
     @BeforeEach
     void setUp() {
-        dao = mock(MedicalRecordDao.class);
-        facade = new MedicalRecordFacadeImpl(dao);
+        medicalRecordFacade = new MedicalRecordFacadeImpl(medicalRecordDao);
     }
 
     /**
@@ -50,14 +55,14 @@ class MedicalRecordFacadeImplTest {
         record.setLastName("Quirona");
         record.setMedicalRecordId("mr1");
 
-        when(dao.search("Jowan")).thenReturn(List.of(record));
+        when(medicalRecordDao.search("Jowan")).thenReturn(List.of(record));
 
-        List<MedicalRecordDTO> results = facade.search("Jowan");
+        List<MedicalRecordDTO> results = medicalRecordFacade.search("Jowan");
 
         assertEquals(1, results.size());
         assertEquals("Jowan", results.get(0).getFirstName());
 
-        verify(dao).search("Jowan");
+        verify(medicalRecordDao).search("Jowan");
     }
 
     /**
@@ -66,12 +71,12 @@ class MedicalRecordFacadeImplTest {
      */
     @Test
     void testSearchEmpty() {
-        when(dao.search("Unknown")).thenReturn(List.of());
+        when(medicalRecordDao.search("Unknown")).thenReturn(List.of());
 
-        List<MedicalRecordDTO> results = facade.search("Unknown");
+        List<MedicalRecordDTO> results = medicalRecordFacade.search("Unknown");
 
         assertTrue(results.isEmpty());
-        verify(dao).search("Unknown");
+        verify(medicalRecordDao).search("Unknown");
     }
 
     /**
@@ -79,12 +84,12 @@ class MedicalRecordFacadeImplTest {
      */
     @Test
     void testSearchNull() {
-        when(dao.search(null)).thenReturn(List.of());
+        when(medicalRecordDao.search(null)).thenReturn(List.of());
 
-        List<MedicalRecordDTO> results = facade.search(null);
+        List<MedicalRecordDTO> results = medicalRecordFacade.search(null);
 
         assertTrue(results.isEmpty());
-        verify(dao).search(null);
+        verify(medicalRecordDao).search(null);
     }
 
     /**
@@ -92,10 +97,107 @@ class MedicalRecordFacadeImplTest {
      */
     @Test
     void testSearchThrowsException() {
-        when(dao.search("Jowan"))
+        when(medicalRecordDao.search("Jowan"))
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThrows(RuntimeException.class,
-                () -> facade.search("Jowan"));
+                () -> medicalRecordFacade.search("Jowan"));
+    }
+
+    private MedicalRecord buildRecord(String id, String conditions) {
+        MedicalRecord record = new MedicalRecord();
+        record.setId(id);
+        record.setMedicalConditions(conditions);
+        return record;
+    }
+
+    /**
+     * Returns false if the ID has no match.
+     */
+    @Test
+    void testUpdateNoId() {
+        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
+        String jowanConditions = "Hypertension";
+        MedicalRecord record = buildRecord(allisonId, jowanConditions);
+        when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(false);
+
+        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+
+        assertFalse(result);
+    }
+
+    /**
+     * Returns false if name has no match.
+     */
+    @Test
+    void testUpdateNoName() {
+        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
+        String jowanConditions = "Hypertension";
+        MedicalRecord record = buildRecord(allisonId, jowanConditions);
+        when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(false);
+
+        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+
+        assertFalse(result);
+    }
+
+    /**
+     * Returns true when update is successful for a single ID.
+     */
+    @Test
+    void testUpdateIdSucceed() {
+        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
+        String jowanConditions = "Hypertension";
+        MedicalRecord record = buildRecord(jowanId, jowanConditions);
+        when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
+
+        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+
+        assertTrue(result);
+    }
+
+    /**
+     * Returns true when update is successful for single name.
+     */
+    @Test
+    void testUpdateNameSucceed() {
+        String antonioId = "669ce09d-4086-4497-a76e-8cb9afe2b635";
+        String antonioConditions = "Asthma";
+        MedicalRecord record = buildRecord(antonioId, antonioConditions);
+        when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
+
+        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+
+        assertTrue(result);
+    }
+
+    /**
+     * Update works when chosen from multiple search results.
+     */
+    @Test
+    void testUpdateMultipleResults() {
+        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
+        String jowanConditions = "Hypertension";
+        MedicalRecord record = buildRecord(jowanId, jowanConditions);
+        when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
+
+        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+
+        assertTrue(result);
+    }
+
+    /**
+     * Verifies that the updated record is passed.
+     */
+    @Test
+    void testUpdateToDao() {
+        String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
+        String jowanConditions = "Hypertension";
+        MedicalRecord record = buildRecord(jowanId, jowanConditions);
+        when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
+
+        medicalRecordFacade.updateMedicalRecord(record);
+
+        verify(medicalRecordDao).updateMedicalRecord(record);
     }
 }

@@ -1,11 +1,10 @@
 package com.rocs.rc.ohs.app.facade.medicalrecord;
-
-import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
+import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import java.util.List;
 
 /**
- * Defines the medical record operations available to the application.
+ * Facade for clinic medical record.
  */
 public interface MedicalRecordFacade {
 
@@ -17,14 +16,15 @@ public interface MedicalRecordFacade {
      * @return the matching medical records, or an empty list if none match
      */
     List<MedicalRecordDTO> search(String keyword);
-
-    /**
-     * Updates a patient's medical record.
+  
+  /**
+     * Updates an existing medical record.
      *
-     * @param medicalRecord the medical record containing updated values
-     * @return true if the medical record was updated, false otherwise
-     * @throws IllegalArgumentException if the medical record or its ID is invalid
+     * @param medicalRecord record with updated values.
+     * @return true if updated, false if id not found.
+     * @throws IllegalArgumentException if the record or id is missing.
      */
     boolean updateMedicalRecord(MedicalRecord medicalRecord)
             throws IllegalArgumentException;
+
 }
