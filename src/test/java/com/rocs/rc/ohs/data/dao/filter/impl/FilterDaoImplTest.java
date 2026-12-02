@@ -159,6 +159,32 @@ class FilterDaoImplTest {
     }
 
     /*
+     * Records are always sorted by last name then first name.
+     */
+    @Test
+    void filterRecordsAlwaysOrdered() throws SQLException {
+        filterDao.filterMedicalRecords(null, null, null);
+
+        assertTrue(capturedSql()
+                .endsWith("order by p.last_name, p.first_name"));
+    }
+
+    /*
+     * Patient name and medical condition together are both applied.
+     */
+    @Test
+    void filterRecordsByNameAndCondition() throws SQLException {
+        filterDao.filterMedicalRecords("Quirona", "Asthma", null);
+
+        String sql = capturedSql();
+        assertTrue(sql.contains(" and lower(m.medical_conditions) like ?"));
+        assertFalse(sql.contains("lower(m.allergies)"));
+        verify(statement).setString(1, "%quirona%");
+        verify(statement).setString(2, "%quirona%");
+        verify(statement).setString(3, "%asthma%");
+    }
+
+    /*
      * When all criteria are given they are joined with "and"
      * and the parameters are set in order.
      */
