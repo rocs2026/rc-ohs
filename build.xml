@@ -110,18 +110,19 @@
     </target>
 
     <target name="checkstyle" depends="init" description="Runs Checkstyle">
-    <echo>Running Checkstyle...</echo>
-    <mkdir dir="${reports.dir}"/>
-    <java classname="com.puppycrawl.tools.checkstyle.Main"
-          classpathref="checkstyle.path"
-          fork="true"
-          failonerror="true">
-        <sysproperty key="org.checkstyle.sun.suppressionfilter.config"
-                     value="src/main/resources/checkstyle-suppressions.xml"/>
-        <arg line="-c src/main/resources/checkstyle.xml -f xml -o ${reports.dir}/checkstyle-result.xml ${src.dir}"/>
-    </java>
+        <echo>Running Checkstyle...</echo>
+        <mkdir dir="${reports.dir}"/>
+        <java classname="com.puppycrawl.tools.checkstyle.Main"
+              classpathref="checkstyle.path"
+              fork="true"
+              failonerror="true">
+            <sysproperty key="org.checkstyle.sun.suppressionfilter.config"
+                         value="src/main/resources/checkstyle-suppressions.xml"/>
+            <arg line="-c src/main/resources/checkstyle.xml -f xml -o ${reports.dir}/checkstyle-result.xml ${src.dir}"/>
+        </java>
         <echo>Checkstyle report: ${reports.dir}/checkstyle-result.xml</echo>
     </target>
+
     <target name="slop-init"
             description="Creates the directories used by the AI detector">
         <mkdir dir="${slop.classes.dir}"/>
