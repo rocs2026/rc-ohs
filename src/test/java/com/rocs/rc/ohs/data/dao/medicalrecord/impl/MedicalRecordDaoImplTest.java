@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.data.dao.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
@@ -24,11 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests the {@link MedicalRecordDaoImpl} class.
@@ -36,41 +36,41 @@ import static org.mockito.Mockito.times;
 @ExtendWith(MockitoExtension.class)
 class MedicalRecordDaoImplTest {
 
-    /** ID used for medical record test cases. */
+    /** Test medical record ID. */
     private static final String RECORD_ID =
             "4e49eb71-3481-476b-b6ba-5662a48df1e5";
 
-    /** ID used for patient test cases. */
+    /** Test patient ID. */
     private static final String PATIENT_ID =
             "ea67a306-d343-4847-b204-c92f2d4cc9e0";
 
-    /** ID used for consultation test cases. */
+    /** Test consultation ID. */
     private static final String CONSULTATION_ID =
             "a451a504-a3d4-4721-bf8d-a18b8c199356";
 
-    /** Mock database connection. */
+    /** Mock connection. */
     @Mock
     private Connection connection;
 
-    /** Mock prepared statement for update tests. */
+    /** Mock prepared statement. */
     @Mock
     private PreparedStatement statement;
 
-    /** DAO instance being tested. */
+    /** DAO under test. */
     private MedicalRecordDaoImpl medicalRecordDao;
 
-    /** Prepared statement for medical record queries. */
+    /** Record prepared statement */
     private PreparedStatement findRecords;
 
-    /** Prepared statement for inserting medical records. */
+    /** Inserts medical records. */
     private PreparedStatement insertRecord;
 
-    /** Mock result set returned by database queries. */
+    /** Mock database result set. */
     private ResultSet recordResult;
 
     @BeforeEach
     void setUp() throws SQLException {
-        when(connection.prepareStatement(anyString()))
+        lenient().when(connection.prepareStatement(anyString()))
                 .thenReturn(statement);
 
         medicalRecordDao = new MedicalRecordDaoImpl(connection);
@@ -80,10 +80,184 @@ class MedicalRecordDaoImplTest {
         recordResult = mock(ResultSet.class);
     }
 
+    @Test
+    void updateReturnsFalseWhenIdIsNotFound() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(0);
+
+        boolean result = medicalRecordDao.updateMedicalRecord(
+                buildRecord("ea67a306-d343-4847-b204-c92f2d4cc90",
+                        "Hypertension"));
+
+        assertFalse(result);
+    }
+
+    @Test
+    void updateReturnsFalseWhenNoRecordMatches() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(0);
+
+        boolean result = medicalRecordDao.updateMedicalRecord(
+                buildRecord(PATIENT_ID, "Hypertension"));
+
+        assertFalse(result);
+    }
+
+    @Test
+    void updateReturnsTrueForOneUpdatedRecord() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(1);
+
+        boolean result = medicalRecordDao.updateMedicalRecord(
+                buildRecord(RECORD_ID, "Hypertension"));
+
+        assertTrue(result);
+    }
+
+    @Test
+    void updateReturnsTrueForAnotherMatchingRecord() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(1);
+
+        boolean result = medicalRecordDao.updateMedicalRecord(
+                buildRecord("669ce09d-4086-4497-a76e-8cb9afe2b635",
+                        "Asthma"));
+
+        assertTrue(result);
+    }
+
+    @Test
+    void updateWorksForASelectedSearchResult() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(1);
+
+        boolean result = medicalRecordDao.updateMedicalRecord(
+                buildRecord("4e49b71-3481-476b-b6ba-5662a48df1e5",
+                        "Hypertension"));
+
+        assertTrue(result);
+    }
+
+    @Test
+    void updateUsesTheCorrectValues() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(1);
+
+        medicalRecordDao.updateMedicalRecord(
+                buildRecord(RECORD_ID, "Hypertension"));
+
+        verify(statement).setString(1, "Hypertension");
+        verify(statement).setString(2, null);
+        verify(statement).setString(3, RECORD_ID);
+        verify(statement).executeUpdate();
+    }
+
+    @Test
+    void addWithOptionalConsultation() throws SQLException {
+        when(connection.prepareStatement(
+                QueryConstants.ADD_MEDICAL_RECORD_STATEMENT))
+                .thenReturn(insertRecord);
+        when(insertRecord.executeUpdate()).thenReturn(1);
+
+        assertTrue(medicalRecordDao.addMedicalRecord(
+                newMedicalRecord(RECORD_ID, CONSULTATION_ID)));
+        assertTrue(medicalRecordDao.addMedicalRecord(
+                newMedicalRecord(RECORD_ID, null)));
+
+        verify(insertRecord, times(2)).setString(1, RECORD_ID);
+        verify(insertRecord, times(2)).setString(2, PATIENT_ID);
+        verify(insertRecord).setString(3, CONSULTATION_ID);
+        verify(insertRecord, times(2)).setString(4, "Asthma");
+        verify(insertRecord, times(2)).setString(5, "Peanuts");
+        verify(insertRecord).setNull(3, Types.VARCHAR);
+    }
+
+    @Test
+    void addInvalidRecordsAndFailedInserts() throws SQLException {
+        MedicalRecord noPatient = newMedicalRecord(RECORD_ID, null);
+        noPatient.setPatient(null);
+
+        MedicalRecord noPatientId = newMedicalRecord(RECORD_ID, null);
+        noPatientId.getPatient().setId(null);
+
+        assertFalse(medicalRecordDao.addMedicalRecord(null));
+        assertFalse(medicalRecordDao.addMedicalRecord(noPatient));
+        assertFalse(medicalRecordDao.addMedicalRecord(noPatientId));
+
+        verify(connection, never()).prepareStatement(
+                QueryConstants.ADD_MEDICAL_RECORD_STATEMENT);
+
+        when(connection.prepareStatement(
+                QueryConstants.ADD_MEDICAL_RECORD_STATEMENT))
+                .thenReturn(insertRecord);
+        when(insertRecord.executeUpdate()).thenReturn(0);
+
+        assertFalse(medicalRecordDao.addMedicalRecord(
+                newMedicalRecord(RECORD_ID, CONSULTATION_ID)));
+
+        doThrow(new SQLException("failed"))
+                .when(insertRecord).executeUpdate();
+
+        assertFalse(medicalRecordDao.addMedicalRecord(
+                newMedicalRecord(RECORD_ID, CONSULTATION_ID)));
+    }
+
+    @Test
+    void findByPatientNameReturnsMatchingRecords() throws SQLException {
+        when(connection.prepareStatement(
+                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
+                .thenReturn(findRecords);
+        when(findRecords.executeQuery()).thenReturn(recordResult);
+        when(recordResult.next()).thenReturn(true, true, false);
+        stubRow(CONSULTATION_ID);
+
+        List<MedicalRecord> records =
+                medicalRecordDao.findByPatientName("Juan Dela Cruz");
+
+        assertEquals(2, records.size());
+        assertEquals(PATIENT_ID, records.get(0).getPatient().getId());
+        assertEquals(PATIENT_ID, records.get(1).getPatient().getId());
+        verify(findRecords).setString(1, "%juan dela cruz%");
+    }
+
+    @Test
+    void findByPatientNameReturnsEmptyListWhenNoRecordsExist()
+            throws SQLException {
+        when(connection.prepareStatement(
+                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
+                .thenReturn(findRecords);
+        when(findRecords.executeQuery()).thenReturn(recordResult);
+        when(recordResult.next()).thenReturn(false);
+
+        List<MedicalRecord> records =
+                medicalRecordDao.findByPatientName("Juan Dela Cruz");
+
+        assertTrue(records.isEmpty());
+    }
+
+    @Test
+    void findByPatientNameReturnsEmptyListWhenQueryFails()
+            throws SQLException {
+        when(connection.prepareStatement(
+                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
+                .thenReturn(findRecords);
+        doThrow(new SQLException("failed"))
+                .when(findRecords).executeQuery();
+
+        List<MedicalRecord> records =
+                medicalRecordDao.findByPatientName("Juan Dela Cruz");
+
+        assertTrue(records.isEmpty());
+    }
+
+    @Test
+    void findByPatientNameReturnsEmptyListWhenNameIsBlank()
+            throws SQLException {
+        List<MedicalRecord> records = medicalRecordDao.findByPatientName(" ");
+
+        assertTrue(records.isEmpty());
+        verify(connection, never()).prepareStatement(
+                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT);
+    }
+
     /**
      * Creates a record for update tests.
      *
-     * @param id the record ID.
+     * @param id         the record ID.
      * @param conditions the medical conditions.
      * @return the prepared record.
      */
@@ -97,13 +271,11 @@ class MedicalRecordDaoImplTest {
     /**
      * Creates a record with patient and optional consultation details.
      *
-     * @param id the record ID.
+     * @param id             the record ID.
      * @param consultationId the consultation ID, if available.
      * @return the prepared record.
      */
-    private MedicalRecord newMedicalRecord(
-            String id, String consultationId) {
-
+    private MedicalRecord newMedicalRecord(String id, String consultationId) {
         Person patient = new Person();
         patient.setId(PATIENT_ID);
 
@@ -119,7 +291,6 @@ class MedicalRecordDaoImplTest {
 
         record.setMedicalConditions("Asthma");
         record.setAllergies("Peanuts");
-
         return record;
     }
 
@@ -137,213 +308,5 @@ class MedicalRecordDaoImplTest {
         when(recordResult.getString("medical_conditions"))
                 .thenReturn("Asthma");
         when(recordResult.getString("allergies")).thenReturn("Peanuts");
-    }
-
-    @Test
-    void updateReturnsFalseWhenIdIsNotFound() throws SQLException {
-        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc90";
-        String jowanConditions = "Hypertension";
-
-        when(statement.executeUpdate()).thenReturn(0);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(allisonId, jowanConditions));
-
-        assertFalse(result);
-    }
-
-    @Test
-    void updateReturnsFalseWhenNoRecordMatches() throws SQLException {
-        String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
-        String jowanConditions = "Hypertension";
-
-        when(statement.executeUpdate()).thenReturn(0);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(allisonId, jowanConditions));
-
-        assertFalse(result);
-    }
-
-    @Test
-    void updateReturnsTrueForOneUpdatedRecord() throws SQLException {
-        String jowanId = RECORD_ID;
-        String jowanConditions = "Hypertension";
-
-        when(statement.executeUpdate()).thenReturn(1);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(jowanId, jowanConditions));
-
-        assertTrue(result);
-    }
-
-    @Test
-    void updateReturnsTrueForAnotherMatchingRecord() throws SQLException {
-        String antonioId = "669ce09d-4086-4497-a76e-8cb9afe2b635";
-        String antonioConditions = "Asthma";
-
-        when(statement.executeUpdate()).thenReturn(1);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(antonioId, antonioConditions));
-
-        assertTrue(result);
-    }
-
-    @Test
-    void updateWorksForASelectedSearchResult() throws SQLException {
-        String jowanId = "4e49b71-3481-476b-b6ba-5662a48df1e5";
-        String jowanConditions = "Hypertension";
-
-        when(statement.executeUpdate()).thenReturn(1);
-
-        boolean result = medicalRecordDao.updateMedicalRecord(
-                buildRecord(jowanId, jowanConditions));
-
-        assertTrue(result);
-    }
-
-    @Test
-    void updateUsesTheCorrectValues() throws SQLException {
-        String jowanId = RECORD_ID;
-        String jowanConditions = "Hypertension";
-
-        when(statement.executeUpdate()).thenReturn(1);
-
-        medicalRecordDao.updateMedicalRecord(
-                buildRecord(jowanId, jowanConditions));
-
-        verify(statement).setString(1, jowanConditions);
-        verify(statement).setString(2, null);
-        verify(statement).setString(3, jowanId);
-        verify(statement).executeUpdate();
-    }
-
-    @Test
-    void addWorksWithAndWithoutConsultation() throws SQLException {
-        when(connection.prepareStatement(
-                QueryConstants.ADD_MEDICAL_RECORD_STATEMENT))
-                .thenReturn(insertRecord);
-
-        when(insertRecord.executeUpdate()).thenReturn(1);
-
-        MedicalRecord existingRecord =
-                newMedicalRecord(RECORD_ID, CONSULTATION_ID);
-
-        assertTrue(medicalRecordDao.addMedicalRecord(existingRecord));
-
-        MedicalRecord newRecord = newMedicalRecord(RECORD_ID, null);
-
-        assertTrue(medicalRecordDao.addMedicalRecord(newRecord));
-
-        verify(insertRecord, times(2)).setString(1, RECORD_ID);
-        verify(insertRecord, times(2)).setString(2, PATIENT_ID);
-        verify(insertRecord).setString(3, CONSULTATION_ID);
-        verify(insertRecord, times(2)).setString(4, "Asthma");
-        verify(insertRecord, times(2)).setString(5, "Peanuts");
-        verify(insertRecord).setNull(3, Types.VARCHAR);
-    }
-
-    @Test
-    void addRejectsInvalidRecordsAndFailedInserts() throws SQLException {
-        MedicalRecord noPatient = newMedicalRecord(RECORD_ID, null);
-        noPatient.setPatient(null);
-
-        MedicalRecord noPatientId = newMedicalRecord(RECORD_ID, null);
-        noPatientId.getPatient().setId(null);
-
-        assertFalse(medicalRecordDao.addMedicalRecord(null));
-        assertFalse(medicalRecordDao.addMedicalRecord(noPatient));
-        assertFalse(medicalRecordDao.addMedicalRecord(noPatientId));
-
-        verify(connection, never()).prepareStatement(
-                QueryConstants.ADD_MEDICAL_RECORD_STATEMENT);
-
-        when(connection.prepareStatement(
-                QueryConstants.ADD_MEDICAL_RECORD_STATEMENT))
-                .thenReturn(insertRecord);
-
-        when(insertRecord.executeUpdate()).thenReturn(0);
-
-        assertFalse(medicalRecordDao.addMedicalRecord(
-                newMedicalRecord(RECORD_ID, CONSULTATION_ID)));
-
-        doThrow(new SQLException("failed"))
-                .when(insertRecord).executeUpdate();
-
-        assertFalse(medicalRecordDao.addMedicalRecord(
-                newMedicalRecord(RECORD_ID, CONSULTATION_ID)));
-    }
-
-    @Test
-    void findByPatientNameReturnsMatchingRecords() throws SQLException {
-        String patientName = "Juan Dela Cruz";
-        String searchPattern = "%juan dela cruz%";
-
-        when(connection.prepareStatement(
-                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
-                .thenReturn(findRecords);
-
-        when(findRecords.executeQuery()).thenReturn(recordResult);
-        when(recordResult.next()).thenReturn(true, true, false);
-
-        stubRow(CONSULTATION_ID);
-
-        List<MedicalRecord> records =
-                medicalRecordDao.findByPatientName(patientName);
-
-        assertEquals(2, records.size());
-        assertEquals(PATIENT_ID, records.get(0).getPatient().getId());
-        assertEquals(PATIENT_ID, records.get(1).getPatient().getId());
-
-        verify(findRecords).setString(1, searchPattern);
-    }
-
-    @Test
-    void findByPatientNameReturnsEmptyListWhenNoRecordsExist()
-            throws SQLException {
-
-        when(connection.prepareStatement(
-                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
-                .thenReturn(findRecords);
-
-        when(findRecords.executeQuery()).thenReturn(recordResult);
-        when(recordResult.next()).thenReturn(false);
-
-        List<MedicalRecord> records =
-                medicalRecordDao.findByPatientName("Juan Dela Cruz");
-
-        assertTrue(records.isEmpty());
-    }
-
-    @Test
-    void findByPatientNameReturnsEmptyListWhenQueryFails()
-            throws SQLException {
-
-        when(connection.prepareStatement(
-                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT))
-                .thenReturn(findRecords);
-
-        doThrow(new SQLException("failed"))
-                .when(findRecords).executeQuery();
-
-        List<MedicalRecord> records =
-                medicalRecordDao.findByPatientName("Juan Dela Cruz");
-
-        assertTrue(records.isEmpty());
-    }
-
-    @Test
-    void findByPatientNameReturnsEmptyListWhenNameIsBlank()
-            throws SQLException {
-
-        List<MedicalRecord> records =
-                medicalRecordDao.findByPatientName(" ");
-
-        assertTrue(records.isEmpty());
-
-        verify(connection, never()).prepareStatement(
-                QueryConstants.GET_MEDICAL_RECORDS_BY_PATIENT_STATEMENT);
     }
 }

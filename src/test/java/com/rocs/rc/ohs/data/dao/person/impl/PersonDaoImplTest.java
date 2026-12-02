@@ -32,17 +32,17 @@ import static org.mockito.Mockito.when;
  */
 class PersonDaoImplTest {
 
-    /** The ID of the person used in tests. */
+    /** Tester ID. */
     private static final String PERSON_ID =
             "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    /** Static connection helper used in tests. */
+    /** Test connection helper. */
     private MockedStatic<ConnectionHelper> connectionHelper;
 
-    /** Prepared statement for finding persons. */
+    /** Find-persons statement. */
     private PreparedStatement findPersons;
 
-    /** Result set containing person information. */
+    /** Person result set. */
     private ResultSet personResult;
 
     /** DAO instance being tested. */

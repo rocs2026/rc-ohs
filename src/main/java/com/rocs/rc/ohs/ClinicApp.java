@@ -1,15 +1,9 @@
 package com.rocs.rc.ohs;
 
-
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
-
-
-import com.rocs.rc.ohs.app.model.login.Login;
-
-//import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
-//import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
+
 // import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
 // import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
 // import com.rocs.rc.ohs.app.model.consultation.Consultation;
@@ -23,8 +17,11 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import java.time.format.DateTimeParseException;
 // import java.util.ArrayList;
 
-// import java.util.List;
-//import java.util.List;
+import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
+import com.rocs.rc.ohs.app.model.login.Login;
+import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
+import com.rocs.rc.ohs.app.model.person.Person;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -39,18 +36,19 @@ public final class ClinicApp {
     }
 
     /**
-     * Runs the clinic application and shows the main menu.
+     * Runs the clinic application and logs in the user.
      *
      * @param args The command line arguments.
      */
     public static void main(String[] args) {
-
         Scanner sc = new Scanner(System.in);
+
         LoginFacade loginFacade = new LoginFacadeImpl();
 
         System.out.println("Welcome to Clinic IS");
         System.out.println("[1] Login");
 //        System.out.println("[2] Forgot password");
+//        System.out.println("[3] Update medical record:");
         System.out.print("Choose: ");
         String choice = sc.nextLine().trim();
 
@@ -60,6 +58,9 @@ public final class ClinicApp {
                 break;
 //            case "2":
 //                forgotPassword(sc, loginFacade);
+//                break;
+//            case "3":
+//                updateMedicalRecord(sc, new MedicalRecordFacadeImpl());
 //                break;
             default:
                 System.out.println("Invalid choice");
@@ -105,6 +106,49 @@ public final class ClinicApp {
         // consultationMenu(sc);
 
     }
+//
+//    /**
+//     * User input and updates med record if confirmed.
+//     *
+//     * @param scanner input scanner.
+//     *
+//     * @param medicalRecordFacade facade for updating records.
+//     */
+//    private static void updateMedicalRecord(
+//            Scanner scanner, MedicalRecordFacade medicalRecordFacade) {
+//
+//        System.out.print("MEDICAL RECORD ID: ");
+//        String id = scanner.nextLine();
+//        if (id.isBlank()) {
+//            System.out.println("Please enter medical record id");
+//            return;
+//        }
+//
+//
+//        System.out.print("MEDICAL CONDITION: ");
+//        String medicalConditions = scanner.nextLine();
+//        System.out.print("ALLERGIES: ");
+//        String allergies = scanner.nextLine();
+//
+//        System.out.print("Save changes? (Yes/No): ");
+//        String choice = scanner.nextLine();
+//        if (!choice.equalsIgnoreCase("Yes")) {
+//            System.out.println("Changes discarded. ");
+//            return;
+//        }
+//
+//        MedicalRecord medicalRecord = new MedicalRecord();
+//        medicalRecord.setId(id);
+//        medicalRecord.setMedicalConditions(medicalConditions);
+//        medicalRecord.setAllergies(allergies);
+//
+//        if (medicalRecordFacade.updateMedicalRecord(medicalRecord)) {
+//            System.out.println("Medical record updated.");
+//        } else {
+//            System.out.println("No medical record found. ");
+//        }
+//
+//    }
 
     // /**
     //  * Resets a forgotten password after
@@ -188,7 +232,7 @@ public final class ClinicApp {
     // }
     //
     // private static void recordConsultation(Scanner sc,
-    //                                      ConsultationFacade facade) {
+    //                                        ConsultationFacade facade) {
     //     Personnel staff = new Personnel();
     //     staff.setId(ask(sc, "Your staff ID"));
     //     Person patient = new Person();
@@ -232,108 +276,152 @@ public final class ClinicApp {
     //     return sc.nextLine();
     // }
 
-//    /**
-//     * Opens the options for managing patient medical records.
-//     *
-//     * @param sc     scanner for menu input
-//     * @param facade medical record operations
-//     */
-//    private static void medicalRecordMenu(
-//            Scanner sc, MedicalRecordFacade facade) {
-//
-//        String choice = "";
-//
-//        while (!"0".equals(choice)) {
-//            System.out.println("\n=== MEDICAL RECORD MENU ===");
-//            System.out.println("1. Add medical record");
-//            System.out.println("2. View patient medical records");
-//            System.out.println("0. Logout");
-//
-//            choice = ask(sc, "Choose");
-//
-//            if ("1".equals(choice)) {
-//                addMedicalRecord(sc, facade);
-//            } else if ("2".equals(choice)) {
-//                viewMedicalRecords(sc, facade);
-//            } else if (!"0".equals(choice)) {
-//                System.out.println("Invalid choice");
-//            }
-//        }
-//    }
-//
-//    /**
-//     * Saves a medical record using the entered patient details.
-//     *
-//     * @param sc     input scanner
-//     * @param facade medical record operations
-//     */
-//    private static void addMedicalRecord(
-//            Scanner sc, MedicalRecordFacade facade) {
-//
-//        String patientName = ask(sc, "Patient Name");
-//        String conditions = ask(sc, "Medical Conditions");
-//        String allergies = ask(sc, "Allergies");
-//
-//        if (patientName.trim().isEmpty()
-//                || conditions.trim().isEmpty()
-//                || allergies.trim().isEmpty()) {
-//            System.out.println("Please complete all fields");
-//            return;
-//        }
-//
-//        if (facade.addMedicalRecord(
-//                patientName, conditions, allergies)) {
-//            System.out.println("Medical record added successfully");
-//        } else {
-//            System.out.println(
-//                    "Unable to add medical record. "
-//                            + "Check the patient name and information.");
-//        }
-//    }
-//
-//    /**
-//     * Displays the medical records associated with a patient.
-//     *
-//     * @param sc     scanner for patient name input
-//     * @param facade medical record operations
-//     */
-//    private static void viewMedicalRecords(
-//            Scanner sc, MedicalRecordFacade facade) {
-//
-//        String patientName = ask(sc, "Patient Name");
-//
-//        if (patientName.trim().isEmpty()) {
-//            System.out.println("Please enter patient name");
-//            return;
-//        }
-//
-//        List<MedicalRecord> records =
-//                facade.findMedicalRecords(patientName);
-//
-//        if (records.isEmpty()) {
-//            System.out.println("No medical records found");
-//            return;
-//        }
-//
-//        for (MedicalRecord record : records) {
-//            System.out.println("\nMedical Record ID: "
-//                    + record.getId());
-//            System.out.println("Medical Conditions: "
-//                    + record.getMedicalConditions());
-//            System.out.println("Allergies: "
-//                    + record.getAllergies());
-//        }
-//    }
-//
-//    /**
-//     * Reads a value entered by the user.
-//     *
-//     * @param sc    scanner receiving the input
-//     * @param label prompt displayed to the user
-//     * @return entered text
-//     */
-//    private static String ask(Scanner sc, String label) {
-//        System.out.print(label + ": ");
-//        return sc.nextLine();
-//    }
+    //  /**
+    //  * opens the options for managing patient medical records
+    // *
+    //  * @param sc scanner for menu input
+    //  * @param facade medical record operations
+    //  */
+    //  private static void medicalRecordMenu(
+    //        Scanner sc, MedicalRecordFacade facade){
+    //
+    // String choice = "";
+    //
+    // while (!"0".equals(choice)){
+    //    System.out.println("\n=== MEDICAL RECORD MENU ===");
+    //    System.out.println("1. Add medical record");
+    //     System.out.println("2. View patient medical records");
+    //    System.out.println("0. Logout");
+    //
+    //    choice = ask(sc, "Choose");
+    //
+    //    if ("1". equals(choice)){
+    //        addMedicalRecord(sc, facade);
+    //     } else if ("2".equals(choice)){
+    //         viewMedicalRecords(sc, facade);
+    //    } else if (!"0".equals(choice)){
+    //        System.out.println("Invalid choice");
+    //   }
+    //   }
+    //   }
+    //
+    // /**
+    // * saves a medical record using the entered patient details
+    // *
+    // * @param sc input scanner
+    // * @param facade medical record operations
+    // */
+    //  private static void addMedicalRecord(
+    //       Scanner sc, MedicalRecordFacade facade ){
+    //
+    //    Person patient = choosePatient(sc, facade);
+    //    if (patient == null){
+    //        return;
+    //    }
+    //
+    //    String conditions = ask(sc, "Medical Conditions");
+    //   String allergies = ask(sc, "Allergies");
+    //
+    //    if (conditions.trim().isEmpty()|| allergies.trim().isEmpty()){
+    //         System.out.println("Medical record added successfully");
+    //     }else{
+    //         System.out.println("Unable to add medical record.");
+    //     }
+    //   }
+
+
+    /**
+     * Displays the medical records associated with a patient.
+     *
+     * @param sc scanner for patient name input
+     * @param facade medical record operations
+     */
+    private static void viewMedicalRecords(
+            Scanner sc, MedicalRecordFacade facade) {
+
+        Person patient = choosePatient(sc, facade);
+
+        if (patient == null) {
+            return;
+        }
+
+        List<MedicalRecord> records =
+                facade.findMedicalRecords(patient);
+
+        if (records.isEmpty()) {
+            System.out.println("No medical records found");
+            return;
+        }
+
+        for (MedicalRecord record : records) {
+            System.out.println("\nMedical Record ID: " + record.getId());
+            System.out.println("Medical Conditions: "
+                    + record.getMedicalConditions());
+            System.out.println("Allergies: " + record.getAllergies());
+        }
+    }
+
+    /**
+     * Searches for a patient and lets the user pick one.
+     *
+     * @param sc input scanner
+     * @param facade medical record operations
+     * @return the chosen patient, or null if none was chosen
+     */
+    private static Person choosePatient(
+            Scanner sc, MedicalRecordFacade facade) {
+
+        String keyword = ask(sc, "Patient name");
+
+        List<Person> patients = facade.findPatients(keyword);
+
+        if (patients.isEmpty()) {
+            System.out.println("No patient found.");
+            return null;
+        }
+
+        if (patients.size() == 1) {
+            return patients.get(0);
+        }
+
+        for (int i = 0; i < patients.size(); i++) {
+            Person p = patients.get(i);
+
+            System.out.println((i + 1) + ". "
+                    + p.getFirstName() + " "
+                    + p.getLastName()
+                    + " | Birth date: " + p.getDateOfBirth()
+                    + " | Contact: " + p.getContactNumber());
+        }
+
+        try {
+            int number = Integer.parseInt(
+                    ask(sc, "Choose a patient number").trim());
+
+            if (number >= 1 && number <= patients.size()) {
+                return patients.get(number - 1);
+            }
+
+            System.out.println("Invalid choice");
+            return null;
+
+        } catch (NumberFormatException e) {
+            // Handles invalid number input
+            System.out.println("Invalid choice");
+            return null;
+        }
+    }
+
+    /**
+     * Reads a value entered by the user.
+     *
+     * @param sc scanner receiving the input
+     * @param label prompt displayed to the user
+     * @return entered text
+     */
+    private static String ask(Scanner sc, String label) {
+        System.out.print(label + ": ");
+        return sc.nextLine();
+    }
+
 }

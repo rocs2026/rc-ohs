@@ -7,11 +7,12 @@ import java.util.List;
 
 /**
  * Defines the operations for managing the medical records of a patient.
+ * Provides the facade for clinic medical record management.
  */
 public interface MedicalRecordFacade {
 
     /**
-     * Finds patients by name.
+     * Finds patients by their full or partial name.
      *
      * @param keyword the full or partial patient name.
      * @return the matching patients, or an empty list if there is no match.
@@ -19,22 +20,32 @@ public interface MedicalRecordFacade {
     List<Person> findPatients(String keyword);
 
     /**
+     * Updates an existing medical record.
+     *
+     * @param medicalRecord the medical record to update.
+     * @return true if updated, false if the ID is not found.
+     * @throws IllegalArgumentException if the record or ID is missing.
+     */
+    boolean updateMedicalRecord(MedicalRecord medicalRecord)
+            throws IllegalArgumentException;
+
+    /**
      * Adds a new medical record for a patient.
      *
-     * @param patientName the name of the patient.
+     * @param patient the patient associated with the record.
      * @param medicalConditions the medical conditions of the patient.
      * @param allergies the allergies of the patient.
      * @return true if the medical record was added, otherwise false.
      */
-    boolean addMedicalRecord(String patientName, String medicalConditions,
+    boolean addMedicalRecord(Person patient, String medicalConditions,
                              String allergies);
 
+
     /**
-     * Retrieves the medical records of a patient by name.
+     * Retrieves the medical records associated with a patient.
      *
-     * @param patientName the name of the patient.
-     * @return the medical records of the patient, or an empty list if
-     *         the patient has none.
+     * @param patient the patient whose records will be retrieved.
+     * @return the patient's medical records, or an empty list if none exist.
      */
-    List<MedicalRecord> findMedicalRecords(String patientName);
+    List<MedicalRecord> findMedicalRecords(Person patient);
 }

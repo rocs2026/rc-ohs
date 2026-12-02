@@ -1,3 +1,4 @@
+
 package com.rocs.rc.ohs.data.dao.person;
 
 import com.rocs.rc.ohs.app.model.person.Person;
@@ -9,14 +10,13 @@ import java.util.List;
  */
 public interface PersonDao {
 
-
     /**
-     * Retrieves the persons whose name contains the given text. The
-     * search is not case sensitive.
+     * Retrieves persons whose names contain the given text.
+     * The search is not case sensitive.
      *
-     * @param name The full or partial name to look up.
-     * @return The list of matching {@link Person}, or an empty list if
-     *         there is no match.
+     * @param name the full or partial name to look up.
+     * @return the list of matching persons, or an empty list if there is no match.
      */
     List<Person> findByName(String name);
+
 }

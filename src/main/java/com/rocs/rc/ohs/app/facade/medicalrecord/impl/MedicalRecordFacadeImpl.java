@@ -4,36 +4,52 @@ import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
+import com.rocs.rc.ohs.data.dao.medicalrecord.impl.MedicalRecordDaoImpl;
 import com.rocs.rc.ohs.data.dao.person.PersonDao;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implements the operations for managing patient medical records.
+ * Implementation of {@link MedicalRecordFacade}.
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
-    /** The data access operations for persons. */
-    private final PersonDao personDao;
-
-    /** The data access operations for medical records. */
     private final MedicalRecordDao medicalRecordDao;
 
+    /** Data access operations for persons. */
+    private PersonDao personDao;
+
+
     /**
-     * Creates a facade that uses the given data access objects.
-     *
-     * @param newPersonDao the person data access object
-     * @param newMedicalRecordDao the medical record data access object
+     * Initialize the facade with dao.
      */
-    public MedicalRecordFacadeImpl(PersonDao newPersonDao,
-                                   MedicalRecordDao newMedicalRecordDao) {
-        this.personDao = newPersonDao;
+    public MedicalRecordFacadeImpl() {
+        this(new MedicalRecordDaoImpl());
+    }
+    /**
+     * Initializes the facade with a DAO.
+     *
+     * @param newMedicalRecordDao the medical record DAO.
+     */
+    public MedicalRecordFacadeImpl(MedicalRecordDao newMedicalRecordDao) {
         this.medicalRecordDao = newMedicalRecordDao;
     }
 
+    @Override
+    public boolean updateMedicalRecord(MedicalRecord medicalRecord)
+            throws IllegalArgumentException {
+        if (medicalRecord == null
+                || medicalRecord.getId() == null
+                || medicalRecord.getId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "A medical record with an Id is required.");
+        }
+        return medicalRecordDao.updateMedicalRecord(medicalRecord);
+
+    }
     /**
-     * Finds patients by name.
+     * Finds patients using their full or partial names.
      *
      * @param keyword the full or partial patient name
      * @return matching patients, or an empty list
@@ -50,28 +66,21 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
     /**
      * Adds a medical record for an existing patient.
      *
-     * @param patientName the name of the patient
+     * @param patient the patient associated with the record
      * @param medicalConditions the patient's medical conditions
      * @param allergies the patient's allergies
      * @return true if the record was added, otherwise false
      */
     @Override
-    public boolean addMedicalRecord(String patientName,
-                                    String medicalConditions,
+    public boolean addMedicalRecord(Person patient, String medicalConditions,
                                     String allergies) {
-        if (isBlank(patientName) || isBlank(medicalConditions)
+        if (patient == null || isBlank(medicalConditions)
                 || isBlank(allergies)) {
             return false;
         }
 
-        List<Person> patients = personDao.findByName(patientName.trim());
-
-        if (patients.size() != 1) {
-            return false;
-        }
-
         MedicalRecord medicalRecord = new MedicalRecord();
-        medicalRecord.setPatient(patients.get(0));
+        medicalRecord.setPatient(patient);
         medicalRecord.setMedicalConditions(medicalConditions.trim());
         medicalRecord.setAllergies(allergies.trim());
 
@@ -79,27 +88,35 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
     }
 
     /**
-     * Retrieves the records associated with a patient by name.
+     * Retrieves medical records associated with a patient.
      *
-     * @param patientName the name of the patient
+     * @param patient the patient whose records will be retrieved
      * @return the patient's medical records, or an empty list
      */
     @Override
-    public List<MedicalRecord> findMedicalRecords(String patientName) {
-        if (isBlank(patientName)) {
-            return new ArrayList<>();
+    public List<MedicalRecord> findMedicalRecords(Person patient) {
+        List<MedicalRecord> records = new ArrayList<>();
+        if (patient == null) {
+            return records;
         }
 
-        return medicalRecordDao.findByPatientName(patientName.trim());
+        String name = patient.getFirstName() + " " + patient.getLastName();
+        for (MedicalRecord record : medicalRecordDao.findByPatientName(name)) {
+            if (patient.getId().equals(record.getPatient().getId())) {
+                records.add(record);
+            }
+        }
+        return records;
     }
 
     /**
      * Checks whether the supplied text is blank.
      *
      * @param text the value to check
-     * @return true if null or empty after trimming
+     * @return true if the text is null or empty after trimming
      */
     private boolean isBlank(String text) {
         return text == null || text.trim().isEmpty();
     }
 }
+
