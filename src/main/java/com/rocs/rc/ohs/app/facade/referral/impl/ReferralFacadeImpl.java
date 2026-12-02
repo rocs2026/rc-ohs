@@ -85,32 +85,6 @@ public class ReferralFacadeImpl implements ReferralFacade {
     }
 
     /**
-     * Retrieves the referrals of a student using the student number.
-     *
-     * @param studentNumber The student number of a patient.
-     * @return List of referrals of the student.
-     * @throws IllegalArgumentException If the student number is null or blank.
-     */
-    @Override
-    public List<Referral> findByStudentNumber(String studentNumber)
-        throws IllegalArgumentException {
-        if (isBlank(studentNumber)) {
-            throw new IllegalArgumentException("Student number is required.");
-        }
-        return this.referralDao.findByStudentNumber(studentNumber.trim());
-    }
-
-    /**
-     * Retrieves the referrals that have no patient, which are issued
-     * during the pre-enrollment.
-     * @return List of referrals that have no patient.
-     */
-    @Override
-    public List<Referral> findWithoutPatient() {
-        return this.referralDao.findWithoutPatient();
-    }
-
-    /**
      * Retrieves the student with the given student number.
      *
      * @param studentNumber The student number of the student.

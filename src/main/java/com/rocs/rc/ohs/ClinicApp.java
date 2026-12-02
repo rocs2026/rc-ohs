@@ -5,7 +5,6 @@ import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
 //import com.rocs.rc.ohs.app.facade.referral.ReferralFacade;
 //import com.rocs.rc.ohs.app.facade.referral.impl.ReferralFacadeImpl;
 
-//import com.rocs.rc.ohs.app.model.referral.Referral;
 //import com.rocs.rc.ohs.app.model.student.Student;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
@@ -287,13 +286,10 @@ public final class ClinicApp {
 //        String choice = "";
 //        while (!"0".equals(choice)) {
 //            System.out.println("1. Issue a referral");
-//            System.out.println("2. View referrals");
 //            System.out.println("0. Exit");
 //            choice = ask(sc, "Choice");
 //            if ("1".equals(choice)) {
 //                issueReferral(sc, facade, staffId);
-//            } else if ("2".equals(choice)) {
-//                viewReferrals(sc, facade);
 //            }
 //        }
 //    }
@@ -332,56 +328,6 @@ public final class ClinicApp {
 //        } catch (RuntimeException ex) {
 //            System.out.println("Could not save referral.");
 //        }
-//
-//    }
-//
-//    private static void viewReferrals(Scanner sc, ReferralFacade facade) {
-//        System.out.println();
-//        String studentNumber = ask(sc,
-//                "Student number (leave blank for pre-enrollment)");
-//        try {
-//            List<Referral> referrals;
-//            if (studentNumber.trim().isEmpty()) {
-//                referrals = facade.findWithoutPatient();
-//            } else {
-//                Student student =
-//                        facade.findStudentByStudentNumber(studentNumber);
-//                if (student == null) {
-//                    System.out.println("Student number not found.");
-//                    return;
-//                }
-//                showStudent(student);
-//                referrals = facade.findByStudentNumber(studentNumber);
-//            }
-//            if (referrals.isEmpty()) {
-//                System.out.println("No referrals found.");
-//                return;
-//            }
-//
-//            int number = 1;
-//            for (Referral referral : referrals) {
-//                System.out.println();
-//                System.out.println("Referral " + number);
-//                if (referral.getConsultation() == null) {
-//                    System.out.println("Consultation: (none)");
-//                } else {
-//                    System.out.println("Consultation: linked");
-//                }
-//                if (referral.getReferredTo() == null) {
-//                    System.out.println("Referred to: (not specified)");
-//                } else {
-//                    System.out.println("Referred to: "
-//                                        + referral.getReferredTo());
-//                }
-//                System.out.println("Reason: " + referral.getReasonFor());
-//                number++;
-//            }
-//            System.out.println();
-//            System.out.println("Total referrals: " + referrals.size());
-//        } catch (RuntimeException ex) {
-//            System.out.println("Could not read referrals.");
-//        }
-//
 //    }
 //
 //    private static void showStudent(Student student) {

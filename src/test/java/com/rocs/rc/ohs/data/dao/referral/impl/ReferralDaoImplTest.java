@@ -16,7 +16,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,10 +46,6 @@ public class ReferralDaoImplTest {
     /** The student number of Jowan. */
     private static final String JOWAN_NUMBER =
             "CT22-0166";
-
-    /** The student number of Allison. */
-    private static final String ALLISON_NUMBER =
-            "CT23-0987";
 
     /** The ID of the consultation of Jowan.*/
     private static final String CONSULTATION_ID =
@@ -154,24 +149,6 @@ public class ReferralDaoImplTest {
         verify(statement).executeUpdate();
     }
 
-    // TC-3 retrieving and TC-4
-    @Test
-    void testFindByStudentNumber() throws SQLException{
-        when(resultSet.next()).thenReturn(true, false);
-        newRow(JOWAN_ID, CONSULTATION_ID, REFERRED_TO, REASON);
-
-        List<Referral> referrals = dao.findByStudentNumber(JOWAN_NUMBER);
-        assertEquals(1, referrals.size());
-        assertEquals(NEW_ID, referrals.get(0).getId());
-        assertEquals(JOWAN_ID, referrals.get(0).getPatient().getId());
-        assertEquals(CONSULTATION_ID,
-                referrals.get(0).getConsultation().getId());
-        assertEquals(REFERRED_TO, referrals.get(0).getReferredTo());
-        assertEquals(REASON, referrals.get(0).getReasonFor());
-        verify(statement).setString(1, JOWAN_NUMBER);
-        verify(statement, never()).setString(1, ALLISON_NUMBER);
-    }
-
     // TC-5
     @Test
     void testSaveFailedWithoutReason() {
@@ -180,18 +157,6 @@ public class ReferralDaoImplTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> dao.add(referral));
-    }
-
-    private void newRow(String patientId, String consultationId,
-                        String referredTo, String reason)
-                        throws SQLException{
-        when(resultSet.getString("id")).thenReturn(NEW_ID);
-        when(resultSet.getString("patient_id")).thenReturn(patientId);
-        when(resultSet.getString("consultation_id"))
-                .thenReturn(consultationId);
-        when(resultSet.getString("personnel_id")).thenReturn(STAFF_ID);
-        when(resultSet.getString("referred_to")).thenReturn(referredTo);
-        when(resultSet.getString("reason_for")).thenReturn(reason);
     }
 
     private Person person(String id){
