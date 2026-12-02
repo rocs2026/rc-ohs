@@ -3,6 +3,7 @@ package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
+import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
 import com.rocs.rc.ohs.data.dao.medicalrecord.impl.MedicalRecordDaoImpl;
 
@@ -44,5 +45,15 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
     @Override
     public List<MedicalRecordDTO> search(String keyword) {
         return dao.search(keyword);
+    }
+
+    /**
+     * @param medicalRecord the medical record containing updated values
+     * @return
+     * @throws IllegalArgumentException
+     */
+    @Override
+    public boolean updateMedicalRecord(MedicalRecord medicalRecord) throws IllegalArgumentException {
+        return false;
     }
 }
