@@ -84,4 +84,26 @@ public final class QueryConstants {
                     + "join personnel p on p.person_id = pe.id "
                     + "where lower(pe.email) = lower(?))";
 
+    /**
+     *  Finds the ID of medicine listed by name,
+     *  ignoring capital letters and extra spaces.
+     */
+    public static final String FIND_MEDICINE_BY_NAME_STATEMENT =
+            "SELECT id FROM medicine "
+                    + "WHERE LOWER(TRIM(medicine_name)) = LOWER(TRIM(?))";
+
+    /**
+     * Saves medicine that is not in medicine list yet.
+     */
+    public static final String ADD_MEDICINE_STATEMENT =
+            "INSERT INTO medicine (id, medicine_name, category, unit) "
+                    + "VALUES (?, ?, ?, ?)";
+
+    /**
+     * Saves stock medicine when clinic staff adds an item to inventory.
+     */
+    public static final String ADD_MEDICINE_STOCK_STATEMENT =
+            "INSERT INTO medicine_stock (id, medicine_id, personnel_id, "
+                    + "batch_number, quantity_received, expiration_date)"
+                    + "VALUES (?, ?, ?, ?, ?, ?)";
 }
