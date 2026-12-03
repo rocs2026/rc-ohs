@@ -2,10 +2,7 @@ package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
-//import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
-import com.rocs.rc.ohs.app.model.login.Login;
-//import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 
 // import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
 // import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
@@ -19,7 +16,12 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import java.time.format.DateTimeFormatter;
 // import java.time.format.DateTimeParseException;
 // import java.util.ArrayList;
-// import java.util.List;
+
+//import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
+import com.rocs.rc.ohs.app.model.login.Login;
+//import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
+//import com.rocs.rc.ohs.app.model.person.Person;
+//import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -69,7 +71,7 @@ public final class ClinicApp {
     /**
      * Logs in the user.
      *
-     * @param sc The scanner used to read input.
+     * @param sc          The scanner used to read input.
      * @param loginFacade The facade used for login operations.
      */
     private static void login(Scanner sc, LoginFacade loginFacade) {
@@ -273,4 +275,152 @@ public final class ClinicApp {
     //     System.out.print(label + ": ");
     //     return sc.nextLine();
     // }
+
+    //  /**
+    //  * opens the options for managing patient medical records
+    // *
+    //  * @param sc scanner for menu input
+    //  * @param Provides medical record menu functions.
+    //  */
+    //  private static void medicalRecordMenu(
+    //        Scanner sc, MedicalRecordFacade facade){
+    //
+    // String choice = "";
+    //
+    // while (!"0".equals(choice)){
+    //    System.out.println("\n=== MEDICAL RECORD MENU ===");
+    //    System.out.println("1. Add medical record");
+    //     System.out.println("2. View patient medical records");
+    //    System.out.println("0. Logout");
+    //
+    //    choice = ask(sc, "Choose");
+    //
+    //    if ("1". equals(choice)){
+    //        addMedicalRecord(sc, facade);
+    //     } else if ("2".equals(choice)){
+    //         viewMedicalRecords(sc, facade);
+    //    } else if (!"0".equals(choice)){
+    //        System.out.println("Invalid choice");
+    //   }
+    //   }
+    //   }
+    //
+    // /**
+    // * saves a medical record using the entered patient details
+    // *
+    // * @param sc input scanner
+    // * @param Saves the selected patient's record.
+    // */
+    //  private static void addMedicalRecord(
+    //       Scanner sc, MedicalRecordFacade facade ){
+    //
+    //    Person patient = choosePatient(sc, facade);
+    //    if (patient == null){
+    //        return;
+    //    }
+    //
+    //    String conditions = ask(sc, "Medical Conditions");
+    //   String allergies = ask(sc, "Allergies");
+    //
+    //    if (conditions.trim().isEmpty()|| allergies.trim().isEmpty()){
+    //         System.out.println("Medical record added successfully");
+    //     }else{
+    //         System.out.println("Unable to add medical record.");
+    //     }
+    //   }
+
+    // /**
+//  * Displays the medical records associated with a patient.
+//  *
+//  * @param sc scanner for patient name input
+//  * @param Retrieves patient records.
+//  */
+// private static void viewMedicalRecords(
+//         Scanner sc, MedicalRecordFacade facade) {
+//
+//     Person patient = choosePatient(sc, facade);
+//
+//     if (patient == null) {
+//         return;
+//     }
+//
+//     List<MedicalRecord> records =
+//             facade.findMedicalRecords(patient);
+//
+//     if (records.isEmpty()) {
+//         System.out.println("No medical records found");
+//         return;
+//     }
+//
+//     for (MedicalRecord record : records) {
+//         System.out.println("\nMedical Record ID: " + record.getId());
+//         System.out.println("Medical Conditions: "
+//                 + record.getMedicalConditions());
+//         System.out.println("Allergies: " + record.getAllergies());
+//     }
+// }
+//
+// /**
+//  * Searches for a patient and lets the user pick one.
+//  *
+//  * @param sc input scanner
+//  * @param Finds patients by name.
+//  * @return the chosen patient, or null if none was chosen
+//  */
+// private static Person choosePatient(
+//         Scanner sc, MedicalRecordFacade facade) {
+//
+//     String keyword = ask(sc, "Patient name");
+//
+//     List<Person> patients = facade.findPatients(keyword);
+//
+//     if (patients.isEmpty()) {
+//         System.out.println("No patient found.");
+//         return null;
+//     }
+//
+//     if (patients.size() == 1) {
+//         return patients.get(0);
+//     }
+//
+//     for (int i = 0; i < patients.size(); i++) {
+//         Person p = patients.get(i);
+//
+//         System.out.println((i + 1) + ". "
+//                 + p.getFirstName() + " "
+//                 + p.getLastName()
+//                 + " | Birth date: " + p.getDateOfBirth()
+//                 + " | Contact: " + p.getContactNumber());
+//     }
+//
+//     try {
+//         int number = Integer.parseInt(
+//                 ask(sc, "Choose a patient number").trim());
+//
+//         if (number >= 1 && number <= patients.size()) {
+//             return patients.get(number - 1);
+//         }
+//
+//         System.out.println("Invalid choice");
+//         return null;
+//
+//     } catch (NumberFormatException e) {
+//         // Handles invalid number input
+//         System.out.println("Invalid choice");
+//         return null;
+//     }
+// }
+//
+// /**
+//  * Reads a value entered by the user.
+//  *
+//  * @param sc scanner receiving the input
+//  * @param label prompt displayed to the user
+//  * @return entered text
+//  */
+// private static String ask(Scanner sc, String label) {
+//     System.out.print(label + ": ");
+//     return sc.nextLine();
+// }
 }
+
