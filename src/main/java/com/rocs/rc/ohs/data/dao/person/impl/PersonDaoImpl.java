@@ -26,12 +26,13 @@ public class PersonDaoImpl implements PersonDao {
 
     private final ConnectionProvider connections;
 
+    /** Creates a DAO that uses the shared connection helper. */
     public PersonDaoImpl() {
         this(ConnectionHelper::getConnection);
     }
 
-    PersonDaoImpl(ConnectionProvider connections) {
-        this.connections = connections;
+    PersonDaoImpl(ConnectionProvider connectionProvider) {
+        this.connections = connectionProvider;
     }
 
     /**
