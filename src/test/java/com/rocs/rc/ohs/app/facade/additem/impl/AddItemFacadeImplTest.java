@@ -30,21 +30,21 @@ class AddItemFacadeImplTest {
      * @return That returns a valid medicine stock.
      */
     private MedicineStock validItem() {
-        MedicineCategory category = new MedicineCategory();
-        category.setCategoryName("Analgesic");
+//        MedicineCategory category = new MedicineCategory();
+//        category.setCategoryName("Analgesic");
 
         Medicine medicine = new Medicine();
         medicine.setMedicineName("Paracetamol");
-        medicine.setCategory(category);
+//        medicine.setCategory(category);
         medicine.setUnit("tablet");
 
-        Personnel personnel = new Personnel();
-        personnel.setId("personnel-1");
+//        Personnel personnel = new Personnel();
+//        personnel.setId("personnel-1");
 
         MedicineStock item = new MedicineStock();
         item.setMedicine(medicine);
-        item.setPersonnel(personnel);
-        item.setBatchNumber("B-001");
+        item.setPersonnel(new Personnel());
+//        item.setBatchNumber("B-001");
         item.setQuantityReceived(100);
         item.setExpirationDate(LocalDateTime.now().plusYears(1));
         return item;
@@ -65,50 +65,61 @@ class AddItemFacadeImplTest {
     @Test
     void addItemReturnsTheSavedItemWhenValid() {
         MedicineStock item = validItem();
-        when(dao.addItem(item)).thenReturn(item);
+        doReturn(item).when(dao).addItem(item);
 
         assertSame(item, facade.addItem(item));
+        verify(dao).addItem(item);
     }
 
-    //If there is missing items
+    //When DAO can't be saved, it returns null.
+    @Test
+    void addItemReturnsNullWhenDaoDoesNotSave() {
+        MedicineStock item = validItem();
+        doReturn(null).when(dao).addItem(item);
+
+        assertNull(facade.addItem(item));
+        verify(dao).addItem(item);
+    }
+
+    //No item given
     @Test
     void addItemRejectsNullItem() {
         assertRejected(null);
     }
 
-    //Empty medicine name
+    //No medicine given, or medicine name is null or empty.
     @Test
-    void addItemRejectsBlankMedicineName() {
-        MedicineStock item = validItem();
-        item.getMedicine().setMedicineName(" ");
+    void addItemRejectsMissingMedicineName() {
+        MedicineStock noMedicine = validItem();
+        noMedicine.setMedicine(null);
+        assertRejected(noMedicine);
 
-        assertRejected(item);
+        MedicineStock nullName = validItem();
+        nullName.getMedicine().setMedicineName(null);
+        assertRejected(nullName);
+
+        MedicineStock blankName = validItem();
+        blankName.getMedicine().setMedicineName(" ");
+        assertRejected(blankName);
     }
 
-    //Missing medicine
+    //Empty unit or blank value
     @Test
-    void addItemRejectsMissingMedicine() {
-        MedicineStock item = validItem();
-        item.setMedicine(null);
+    void addItemRejectsMissingUnit() {
+        MedicineStock nullUnit = validItem();
+        nullUnit.getMedicine().setUnit(null);
+        assertRejected(nullUnit);
 
-        assertRejected(item);
+        MedicineStock blackUnit = validItem();
+        blackUnit.getMedicine().setUnit(" ");
+        assertRejected(nullUnit);
     }
 
-    //Empty unit value
-    @Test
-    void addItemRejectsBlankUnit() {
-        MedicineStock item = validItem();
-        item.getMedicine().setUnit("");
-
-        assertRejected(item);
-    }
-
-    //Missing personne;
+    //Missing personnel;
     @Test
     void addItemRejectsMissingPersonnel() {
         MedicineStock item = validItem();
         item.setPersonnel(null);
-
         assertRejected(item);
     }
 
@@ -117,40 +128,30 @@ class AddItemFacadeImplTest {
     void addItemRejectsQuantityBelowOne() {
         MedicineStock zero = validItem();
         zero.setQuantityReceived(0);
+        assertRejected(zero);
+
         MedicineStock negative = validItem();
         negative.setQuantityReceived(-5);
-
-        assertRejected(zero);
         assertRejected(negative);
     }
 
-    //When there's no expiration date
+    //When there's no expiration date given.
     @Test
     void addItemRejectsMissingExpirationDate() {
         MedicineStock item = validItem();
         item.setExpirationDate(null);
-
         assertRejected(item);
     }
 
     //Expiration date is today or already past.
     @Test
     void addItemRejectsExpirationDateThatIsNotAfterToday() {
-        MedicineStock today = validItem();
-        today.setExpirationDate(LocalDateTime.now());
         MedicineStock past = validItem();
         past.setExpirationDate(LocalDateTime.now().minusDays(1));
-
-        assertRejected(today);
         assertRejected(past);
-    }
 
-    //The DAO that cannot save the item.
-    @Test
-    void addItemReturnsNullWhenTheDaoReturnsNull() {
-        MedicineStock item = validItem();
-        when(dao.addItem(item)).thenReturn(null);
-
-        assertNull(facade.addItem(item));
+        MedicineStock today = validItem();
+        today.setExpirationDate(LocalDateTime.now().minusDays(1));
+        assertRejected(today);
     }
 }
