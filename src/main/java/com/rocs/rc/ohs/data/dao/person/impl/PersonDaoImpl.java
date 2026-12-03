@@ -20,6 +20,19 @@ import java.util.Locale;
  */
 public class PersonDaoImpl implements PersonDao {
 
+    interface ConnectionProvider {
+        Connection get() throws SQLException;
+    }
+
+    private final ConnectionProvider connections;
+
+    public PersonDaoImpl() {
+        this(ConnectionHelper::getConnection);
+    }
+
+    PersonDaoImpl(ConnectionProvider connections) {
+        this.connections = connections;
+    }
 
     /**
      * Searches for persons using their name.
@@ -37,7 +50,7 @@ public class PersonDaoImpl implements PersonDao {
 
         String searchValue = createSearchPattern(name);
 
-        try (Connection connection = ConnectionHelper.getConnection();
+        try (Connection connection = connections.get();
              PreparedStatement statement =
                      connection.prepareStatement(
                              QueryConstants.SELECT_BY_NAME_SQL)) {
@@ -58,23 +71,10 @@ public class PersonDaoImpl implements PersonDao {
         return matchingPersons;
     }
 
-    /**
-     * Prepares the name for a partial, case-insensitive search.
-     *
-     * @param name the name entered by the user
-     * @return the formatted search value
-     */
     private String createSearchPattern(String name) {
         return "%" + name.trim().toLowerCase(Locale.ROOT) + "%";
     }
 
-    /**
-     * Sets the search value for both name conditions.
-     *
-     * @param statement the prepared SQL statement
-     * @param searchValue the formatted name to search
-     * @throws SQLException if a parameter cannot be set
-     */
     private void applyNameSearch(
             PreparedStatement statement, String searchValue)
             throws SQLException {

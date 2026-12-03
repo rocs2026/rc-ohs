@@ -2,11 +2,8 @@ package com.rocs.rc.ohs.data.dao.person.impl;
 
 import com.rocs.rc.ohs.app.model.enums.gender.Gender;
 import com.rocs.rc.ohs.app.model.person.Person;
-import com.rocs.rc.ohs.data.connection.ConnectionHelper;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -22,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,8 +32,8 @@ class PersonDaoImplTest {
     private static final String PERSON_ID =
             "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    /** Test connection helper. */
-    private MockedStatic<ConnectionHelper> connectionHelper;
+    /** Test connection provider. */
+    private PersonDaoImpl.ConnectionProvider connections;
 
     /** Find-persons statement. */
     private PreparedStatement findPersons;
@@ -53,21 +49,14 @@ class PersonDaoImplTest {
         Connection connection = mock(Connection.class);
         findPersons = mock(PreparedStatement.class);
         personResult = mock(ResultSet.class);
+        connections = mock(PersonDaoImpl.ConnectionProvider.class);
 
         when(connection.prepareStatement(anyString()))
                 .thenReturn(findPersons);
         when(findPersons.executeQuery()).thenReturn(personResult);
+        when(connections.get()).thenReturn(connection);
 
-        connectionHelper = mockStatic(ConnectionHelper.class);
-        connectionHelper.when(ConnectionHelper::getConnection)
-                .thenReturn(connection);
-
-        dao = new PersonDaoImpl();
-    }
-
-    @AfterEach
-    void tearDown() {
-        connectionHelper.close();
+        dao = new PersonDaoImpl(connections);
     }
 
     @Test
@@ -120,8 +109,7 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameFail()
-            throws SQLException {
+    void findByNameFail() throws SQLException {
         doThrow(new SQLException("failed"))
                 .when(findPersons).executeQuery();
 
@@ -129,12 +117,11 @@ class PersonDaoImplTest {
     }
 
     @Test
-    void findByNameBlank() {
+    void findByNameBlank() throws SQLException {
         assertTrue(dao.findByName(null).isEmpty());
         assertTrue(dao.findByName("   ").isEmpty());
 
-        connectionHelper.verify(
-                ConnectionHelper::getConnection, never());
+        verify(connections, never()).get();
     }
 
     private void stubPersonRow() throws SQLException {
