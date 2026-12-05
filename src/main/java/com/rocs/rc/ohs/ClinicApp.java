@@ -107,7 +107,7 @@ public final class ClinicApp {
         System.out.println("Login successful");
 
         // consultationMenu(sc);
-//        referralMenu(sc);
+        // referralMenu(sc);
 
     }
 //
