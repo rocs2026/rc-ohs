@@ -301,12 +301,17 @@ public final class ClinicApp {
 //                "Student number (leave blank for pre-enrollment)");
 //        String patientId = null;
 //        String referredTo = null;
+//        String personName = null;
 //        try {
 //            if (studentNumber.isEmpty()) {
 //                System.out.println("Student number : null");
-//                System.out.println("Name           : null");
 //                System.out.println("Referred to    : null");
 //                System.out.println("Staff ID       : " + staffId);
+//                personName = ask(sc, "Name           ");
+//                if (personName.trim().isEmpty()) {
+//                    System.out.println("Name is required.");
+//                    return;
+//                }
 //            } else {
 //                Student student =
 //                        facade.findStudentByStudentNumber(studentNumber);
@@ -320,6 +325,10 @@ public final class ClinicApp {
 //                        "Referred to (leave blank if none)");
 //            }
 //            String reasonFor = ask(sc, "Reason for referral");
+//            if (personName != null && !reasonFor.trim().isEmpty()) {
+//                reasonFor = "Name: " + personName.trim() + " || Reason: "
+//                        + reasonFor.trim();
+//            }
 //            facade.issueReferral(patientId, null,
 //                    staffId, referredTo, reasonFor);
 //            System.out.println("Referral issued successfully.");
