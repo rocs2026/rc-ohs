@@ -2,31 +2,24 @@ package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
-//import com.rocs.rc.ohs.app.facade.referral.ReferralFacade;
-//import com.rocs.rc.ohs.app.facade.referral.impl.ReferralFacadeImpl;
-
-//import com.rocs.rc.ohs.app.model.person.Person;
-//import com.rocs.rc.ohs.app.model.referral.Referral;
-//import com.rocs.rc.ohs.app.model.student.Student;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
 import com.rocs.rc.ohs.app.model.login.Login;
 //import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 
-// import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
-// import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
-// import com.rocs.rc.ohs.app.model.consultation.Consultation;
-// import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
-// import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
-// import com.rocs.rc.ohs.app.model.person.Person;
-// import com.rocs.rc.ohs.app.model.personnel.Personnel;
-// import com.rocs.rc.ohs.app.model.prescription.Prescription;
-// import java.time.LocalDateTime;
-// import java.time.format.DateTimeFormatter;
-// import java.time.format.DateTimeParseException;
-// import java.util.ArrayList;
-// import java.util.List;
-
+//import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
+//import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
+//import com.rocs.rc.ohs.app.facade.person.PersonFacade;
+//import com.rocs.rc.ohs.app.facade.person.impl.PersonFacadeImpl;
+//import com.rocs.rc.ohs.app.model.consultation.Consultation;
+//import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
+//import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
+//import com.rocs.rc.ohs.app.model.person.Person;
+//import com.rocs.rc.ohs.app.model.personnel.Personnel;
+//import com.rocs.rc.ohs.app.model.prescription.Prescription;
+//import java.time.LocalDateTime;
+//import java.util.ArrayList;
+//import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -108,8 +101,7 @@ public final class ClinicApp {
 
         System.out.println("Login successful");
 
-        // consultationMenu(sc);
-        // referralMenu(sc);
+//        consultationMenu(sc, loginFacade, username);
 
     }
 //
@@ -200,167 +192,131 @@ public final class ClinicApp {
     //     }
     // }
 
-    // private static void consultationMenu(Scanner sc) {
-    //     ConsultationFacade facade = new ConsultationFacadeImpl();
-    //     String choice = "";
-    //     while (!"0".equals(choice)) {
-    //         System.out.println("1. Record a consultation");
-    //         System.out.println("2. View patient medical records");
-    //         System.out.println("0. Exit");
-    //         choice = ask(sc, "Choose");
-    //         if ("1".equals(choice)) {
-    //             recordConsultation(sc, facade);
-    //         } else if ("2".equals(choice)) {
-    //             viewConsultations(sc, facade);
-    //         }
-    //     }
-    // }
-    //
-    // private static void viewConsultations(Scanner sc,
-    //                                       ConsultationFacade facade) {
-    //     try {
-    //         List<Consultation> consultations = facade
-    //                 .getConsultationsByPatient(ask(sc, "Patient ID"));
-    //         for (Consultation c : consultations) {
-    //             System.out.println(c.getConsultationDate() + " | "
-    //                     + c.getDiagnosis() + " | " + c.getTreatment());
-    //             for (Prescription p
-    //                     : facade.getPrescriptionsByConsultation(c.getId())) {
-    //                 System.out.println("    " + p.getMedicineStock()
-    //                         .getMedicine().getMedicineName() + " | "
-    //                         + p.getDose() + " | " + p.getFrequency()
-    //                         + " | qty " + p.getQuantityToDispense());
-    //             }
-    //         }
-    //     } catch (IllegalArgumentException ex) {
-    //         System.out.println("Cannot show records: " + ex.getMessage());
-    //     }
-    // }
-    //
-    // private static void recordConsultation(Scanner sc,
-    //                                        ConsultationFacade facade) {
-    //     Personnel staff = new Personnel();
-    //     staff.setId(ask(sc, "Your staff ID"));
-    //     Person patient = new Person();
-    //     patient.setId(ask(sc, "Patient ID"));
-    //     Consultation consultation = new Consultation();
-    //     consultation.setStaff(staff);
-    //     consultation.setPatient(patient);
-    //     consultation.setRecordType(RecordType.CHECK_UP);
-    //     List<Prescription> prescriptions = new ArrayList<>();
-    //     try {
-    //         consultation.setConsultationDate(LocalDateTime.parse(
-    //                 ask(sc, "Date (yyyy-MM-dd HH:mm)"),
-    //                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
-    //         consultation.setDiagnosis(ask(sc, "Diagnosis"));
-    //         consultation.setTreatment(ask(sc, "Treatment plan"));
-    //         while ("y".equalsIgnoreCase(
-    //                 ask(sc, "Add a prescription? (y/n)"))) {
-    //             MedicineStock stock = new MedicineStock();
-    //             stock.setId(ask(sc, "Medicine stock ID"));
-    //             Prescription prescription = new Prescription();
-    //             prescription.setMedicineStock(stock);
-    //             prescription.setDose(ask(sc, "Dose"));
-    //             prescription.setFrequency(ask(sc, "Frequency"));
-    //             prescription.setQuantityToDispense(
-    //                     Integer.parseInt(ask(sc, "Quantity to dispense")));
-    //             prescriptions.add(prescription);
-    //         }
-    //         if (facade.saveConsultation(consultation, prescriptions)
-    //                 == null) {
-    //             System.out.println("Could not save. Check the IDs.");
-    //         } else {
-    //             System.out.println("Consultation saved.");
-    //         }
-    //     } catch (DateTimeParseException | IllegalArgumentException ex) {
-    //         System.out.println("Invalid input: " + ex.getMessage());
-    //     }
-    // }
-    //
-    // private static String ask(Scanner sc, String label) {
-    //     System.out.print(label + ": ");
-    //     return sc.nextLine();
-    // }
-
-//    private static void referralMenu(Scanner sc) {
-//        ReferralFacade facade = new ReferralFacadeImpl();
-//        String staffId = ask(sc, "Staff ID ");
+//    private static void consultationMenu(Scanner sc,
+//                                         LoginFacade loginFacade, String username) {
+//        Personnel staff;
+//        try {
+//            staff = loginFacade.findStaffByUsername(username);
+//        } catch (IllegalArgumentException ex) {
+//            System.out.println("Cannot start: " + ex.getMessage());
+//            return;
+//        }
+//
+//        PersonFacade personFacade = new PersonFacadeImpl();
+//        ConsultationFacade facade = new ConsultationFacadeImpl();
 //        String choice = "";
 //        while (!"0".equals(choice)) {
-//            System.out.println("1. Issue a referral");
-//            System.out.println("0. Exit");
-//            choice = ask(sc, "Choice");
+//            System.out.println("[1] Record a consultation");
+//            System.out.println("[0] Exit");
+//            System.out.print("Choose: ");
+//            choice = sc.nextLine().trim();
 //            if ("1".equals(choice)) {
-//                issueReferral(sc, facade, staffId);
+//                recordConsultation(sc, staff, personFacade, facade);
 //            }
 //        }
 //    }
 //
-//    private static void issueReferral(Scanner sc, ReferralFacade facade,
-//                                      String staffId) {
-//        System.out.println();
-//        String studentNumber = ask(sc,
-//                "Student number (leave blank for pre-enrollment)");
-//        String patientId = null;
-//        String patientName;
-//        String referredTo = null;
+//    private static void recordConsultation(Scanner sc, Personnel staff,
+//                                           PersonFacade personFacade, ConsultationFacade facade) {
+//        List<Prescription> prescriptions = new ArrayList<>();
 //        try {
-//            if (studentNumber.isEmpty()) {
-//                System.out.println("Student number : null");
-//                System.out.println("Referred to    : null");
-//                System.out.println("Staff ID       : " + staffId);
-//                patientName = ask(sc, "Name           ");
-//                if (patientName.trim().isEmpty()) {
-//                    System.out.println("Name is required.");
-//                    return;
-//                }
-//            } else {
-//                Student student =
-//                        facade.findStudentByStudentNumber(studentNumber);
-//                if (student == null) {
-//                    System.out.println("Student number not found.");
-//                    return;
-//                }
-//                showStudent(student);
-//                patientId = student.getPerson().getId();
-//                patientName = fullName(student);
-//                referredTo = ask(sc,
-//                        "Referred to (leave blank if none)");
+//            System.out.print("\nFirst name: ");
+//            String firstName = sc.nextLine();
+//            System.out.print("Middle name (press Enter to skip): ");
+//            String middleName = sc.nextLine();
+//            System.out.print("Last name: ");
+//            String lastName = sc.nextLine();
+//            List<Person> patients = personFacade.findPatientsByName(
+//                    firstName, middleName, lastName);
+//            if (patients.isEmpty()) {
+//                System.out.println("No patient has that name.");
+//                return;
 //            }
-//            String reasonFor = ask(sc, "Reason for referral");
+//            Person patient = patients.get(0);
+//            if (patients.size() > 1) {
+//                patient = choosePatient(sc, patients);
+//            }
 //
-//           Referral referral = facade.issueReferral(patientId, patientName,
-//                   null, staffId, referredTo, reasonFor);
-//            System.out.println("Referral issued successfully.");
-//            System.out.println();
-//            System.out.println("Name: " + referral.getPatientName());
-//            System.out.println("Referred to: " + referral.getReferredTo());
-//            System.out.println("Reason: " + referral.getReasonFor());
-//            System.out.println();
+//            RecordType recordType = readRecordType(sc);
 //
+//            System.out.print("Press Enter to use the current date and time.");
+//            sc.nextLine();
+//            LocalDateTime date = LocalDateTime.now().withNano(0);
+//            System.out.println("Date: " + date);
+//
+//            System.out.print("Diagnosis: ");
+//            String diagnosis = sc.nextLine();
+//            System.out.print("Treatment plan: ");
+//            String treatment = sc.nextLine();
+//
+//            System.out.print("\nAdd a prescription? (y/n): ");
+//            String answer = sc.nextLine();
+//            while ("y".equalsIgnoreCase(answer)) {
+//                System.out.print("Medicine name: ");
+//                String medicineName = sc.nextLine();
+//                MedicineStock stock =
+//                        facade.findMedicineStockByName(medicineName);
+//                System.out.print("Dose: ");
+//                String dose = sc.nextLine();
+//                System.out.print("Frequency: ");
+//                String frequency = sc.nextLine();
+//                System.out.print("Quantity to dispense: ");
+//                int quantity = Integer.parseInt(sc.nextLine());
+//
+//                Prescription prescription = new Prescription();
+//                prescription.setMedicineStock(stock);
+//                prescription.setDose(dose);
+//                prescription.setFrequency(frequency);
+//                prescription.setQuantityToDispense(quantity);
+//                prescriptions.add(prescription);
+//
+//                System.out.print("\nAdd a prescription? (y/n): ");
+//                answer = sc.nextLine();
+//            }
+//
+//            Consultation saved = facade.saveConsultation(staff, patient,
+//                    recordType, date, diagnosis, treatment, prescriptions);
+//            if (saved == null) {
+//                System.out.println("Could not save the consultation.");
+//            } else {
+//                System.out.println("Consultation saved.");
+//            }
 //        } catch (IllegalArgumentException ex) {
-//            System.out.println("Cannot issue referral: " + ex.getMessage());
-//        } catch (RuntimeException ex) {
-//            System.out.println("Could not save referral.");
+//            System.out.println("Invalid input: " + ex.getMessage());
 //        }
 //    }
 //
-//    private static void showStudent(Student student) {
-//        System.out.println("Student number : " + student.getStudentNumber());
-//        System.out.println("Name           : " + fullName(student));
-//    }
-//
-//    private static String fullName(Student student) {
-//        Person person = student.getPerson();
-//        String name = person.getFirstName();
-//        if (person.getMiddleName() != null) {
-//            name = name + " " + person.getMiddleName();
+//    private static Person choosePatient(Scanner sc, List<Person> patients)
+//            throws IllegalArgumentException {
+//        System.out.println("More than one patient has that name:");
+//        for (int i = 0; i < patients.size(); i++) {
+//            Person person = patients.get(i);
+//            System.out.println("[" + (i + 1) + "] "
+//                    + person.getFirstName() + " "
+//                    + person.getMiddleName() + " "
+//                    + person.getLastName()
+//                    + " (ID: " + person.getId() + ")");
 //        }
-//        return name + " " + person.getLastName();
+//        System.out.print("Choose patient: ");
+//        int number = Integer.parseInt(sc.nextLine().trim());
+//        if (number < 1 || number > patients.size()) {
+//            throw new IllegalArgumentException(
+//                    "Choose a number from the list.");
+//        }
+//        return patients.get(number - 1);
 //    }
 //
-//    private static String ask(Scanner sc, String label) {
-//        System.out.print(label + ": ");
-//        return sc.nextLine();
+//    private static RecordType readRecordType(Scanner sc)
+//            throws IllegalArgumentException {
+//        System.out.print("Record type ([1] = Check-up, [2] = Follow-up): ");
+//        String choice = sc.nextLine().trim();
+//        if ("1".equals(choice)) {
+//            return RecordType.CHECK_UP;
+//        }
+//        if ("2".equals(choice)) {
+//            return RecordType.FOLLOW_UP;
+//        }
+//        throw new IllegalArgumentException(
+//                "Record type must be 1 (Check-up) or 2 (Follow-up).");
 //    }
 }
