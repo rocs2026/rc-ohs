@@ -29,6 +29,7 @@ public class ReferralFacadeImpl implements ReferralFacade {
      * if the referral is being issued during pre-enrollment.
      *
      * @param patientId The UUID of the patient, null if none.
+     * @param patientName The name of the patient.
      * @param consultationId The UUID of the consultation, null if none.
      * @param personnelId The UUID of the clinic staff who issues the referral.
      * @param referredTo The facility, hospital, or null.
@@ -37,9 +38,9 @@ public class ReferralFacadeImpl implements ReferralFacade {
      * @throws IllegalArgumentException If a required value is missing.
      */
     @Override
-    public Referral issueReferral(String patientId, String consultationId,
-                                  String personnelId, String referredTo,
-                                  String reasonFor)
+    public Referral issueReferral(String patientId, String patientName,
+                                  String consultationId, String personnelId,
+                                  String referredTo, String reasonFor)
             throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
         if (isBlank(personnelId)) {
@@ -47,6 +48,9 @@ public class ReferralFacadeImpl implements ReferralFacade {
        }
         if (isBlank(reasonFor)) {
             errors.add("Reason for referral is required.");
+        }
+        if (isBlank(patientName)) {
+            errors.add("Patient name is required.");
         }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
@@ -57,6 +61,7 @@ public class ReferralFacadeImpl implements ReferralFacade {
 
         Referral referral = new Referral();
         referral.setId(UUID.randomUUID().toString());
+        referral.setPatientName(patientName.trim());
         referral.setPersonnel(personnel);
         referral.setReasonFor(reasonFor.trim());
 

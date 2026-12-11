@@ -89,9 +89,9 @@ public final class QueryConstants {
      * after a consultation or during pre-enrollment.
      */
     public static final String ADD_REFERRAL_STATEMENT =
-            "INSERT INTO referral (id, patient_id, consultation_id, "
-                    + "personnel_id, referred_to, reason_for) "
-                    + "VALUES (?,?,?,?,?,?)";
+            "INSERT INTO referral (id, patient_id, patient_name, "
+                    + "consultation_id, personnel_id, referred_to, reason_for) "
+                    + "VALUES (?,?,?,?,?,?,?)";
 
     /**
      * Retrieves the student with the given student number,

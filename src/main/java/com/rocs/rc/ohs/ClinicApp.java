@@ -5,6 +5,8 @@ import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
 //import com.rocs.rc.ohs.app.facade.referral.ReferralFacade;
 //import com.rocs.rc.ohs.app.facade.referral.impl.ReferralFacadeImpl;
 
+//import com.rocs.rc.ohs.app.model.person.Person;
+//import com.rocs.rc.ohs.app.model.referral.Referral;
 //import com.rocs.rc.ohs.app.model.student.Student;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
@@ -300,15 +302,15 @@ public final class ClinicApp {
 //        String studentNumber = ask(sc,
 //                "Student number (leave blank for pre-enrollment)");
 //        String patientId = null;
+//        String patientName;
 //        String referredTo = null;
-//        String personName = null;
 //        try {
 //            if (studentNumber.isEmpty()) {
 //                System.out.println("Student number : null");
 //                System.out.println("Referred to    : null");
 //                System.out.println("Staff ID       : " + staffId);
-//                personName = ask(sc, "Name           ");
-//                if (personName.trim().isEmpty()) {
+//                patientName = ask(sc, "Name           ");
+//                if (patientName.trim().isEmpty()) {
 //                    System.out.println("Name is required.");
 //                    return;
 //                }
@@ -321,17 +323,21 @@ public final class ClinicApp {
 //                }
 //                showStudent(student);
 //                patientId = student.getPerson().getId();
+//                patientName = fullName(student);
 //                referredTo = ask(sc,
 //                        "Referred to (leave blank if none)");
 //            }
 //            String reasonFor = ask(sc, "Reason for referral");
-//            if (personName != null && !reasonFor.trim().isEmpty()) {
-//                reasonFor = "Name: " + personName.trim() + " || Reason: "
-//                        + reasonFor.trim();
-//            }
-//            facade.issueReferral(patientId, null,
-//                    staffId, referredTo, reasonFor);
+//
+//           Referral referral = facade.issueReferral(patientId, patientName,
+//                   null, staffId, referredTo, reasonFor);
 //            System.out.println("Referral issued successfully.");
+//            System.out.println();
+//            System.out.println("Name: " + referral.getPatientName());
+//            System.out.println("Referred to: " + referral.getReferredTo());
+//            System.out.println("Reason: " + referral.getReasonFor());
+//            System.out.println();
+//
 //        } catch (IllegalArgumentException ex) {
 //            System.out.println("Cannot issue referral: " + ex.getMessage());
 //        } catch (RuntimeException ex) {
@@ -340,14 +346,17 @@ public final class ClinicApp {
 //    }
 //
 //    private static void showStudent(Student student) {
-//        String name = student.getPerson().getFirstName();
-//        if (student.getPerson().getMiddleName() != null) {
-//            name = name + " " + student.getPerson().getMiddleName();
-//        }
-//
-//        name = name + " " + student.getPerson().getLastName();
 //        System.out.println("Student number : " + student.getStudentNumber());
-//        System.out.println("Name           : " + name);
+//        System.out.println("Name           : " + fullName(student));
+//    }
+//
+//    private static String fullName(Student student) {
+//        Person person = student.getPerson();
+//        String name = person.getFirstName();
+//        if (person.getMiddleName() != null) {
+//            name = name + " " + person.getMiddleName();
+//        }
+//        return name + " " + person.getLastName();
 //    }
 //
 //    private static String ask(Scanner sc, String label) {

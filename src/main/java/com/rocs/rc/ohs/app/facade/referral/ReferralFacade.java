@@ -13,6 +13,7 @@ public interface ReferralFacade {
      * being issued during the pre-enrollment.
      *
      * @param patientId The UUID of the patient, null if none.
+     * @param patientName The name of the patient.
      * @param consultationId The UUID of the consultation, null if none.
      * @param personnelId The UUID of the clinic staff.
      * @param referredTo The facility, hospital, or null.
@@ -20,10 +21,10 @@ public interface ReferralFacade {
      * @return The issued {@link Referral}
      * @throws IllegalArgumentException If a required value is missing.
      */
-    Referral issueReferral(String patientId, String consultationId,
-                           String personnelId, String referredTo,
-                           String reasonFor) throws IllegalArgumentException;
-
+    Referral issueReferral(String patientId, String patientName,
+                           String consultationId, String personnelId,
+                           String referredTo, String reasonFor)
+                           throws IllegalArgumentException;
     /**
      * Retrieves the student with the given student number.
      * @param studentNumber The student number of the student.

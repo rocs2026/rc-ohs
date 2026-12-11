@@ -15,6 +15,9 @@ public class Referral {
     /** The patient who is given a referral, null if there's none. */
     private Person patient;
 
+    /** The name of the person given the referral. */
+    private String patientName;
+
     /** The consultation of the referral, null if there is none. */
     private Consultation consultation;
 
@@ -63,6 +66,24 @@ public class Referral {
      */
     public void setPatient(Person newPatient) {
         this.patient = newPatient;
+    }
+
+    /**
+     * Retrieves the name of the person given the referral.
+     *
+     * @return the name of the person.
+     */
+    public String getPatientName() {
+        return patientName;
+    }
+
+    /**
+     * Sets the name of the person given the referral.
+     *
+     * @param newPatientName the name of the person given the referral.
+     */
+    public void setPatientName(String newPatientName) {
+        this.patientName = newPatientName;
     }
 
     /**

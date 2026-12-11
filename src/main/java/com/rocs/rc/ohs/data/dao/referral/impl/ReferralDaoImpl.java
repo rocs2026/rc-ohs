@@ -32,9 +32,10 @@ public class ReferralDaoImpl implements ReferralDao {
         throws IllegalArgumentException {
         if (referral == null
                 || referral.getPersonnel() == null
-                || referral.getReasonFor() == null) {
+                || referral.getReasonFor() == null
+                || referral.getPatientName() == null) {
             throw new IllegalArgumentException(
-                    "Personnel and reason for are required.");
+                    "Personnel, patient name, and reason for are required.");
         }
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -45,15 +46,16 @@ public class ReferralDaoImpl implements ReferralDao {
             } else {
                 statement.setString(2, referral.getPatient().getId());
             }
+            statement.setString(3, referral.getPatientName());
             if (referral.getConsultation() == null) {
-                statement.setNull(3, Types.VARCHAR);
+                statement.setNull(4, Types.VARCHAR);
             } else {
-                statement.setString(3,
+                statement.setString(4,
                         referral.getConsultation().getId());
             }
-            statement.setString(4, referral.getPersonnel().getId());
-            statement.setString(5, referral.getReferredTo());
-            statement.setString(6, referral.getReasonFor());
+            statement.setString(5, referral.getPersonnel().getId());
+            statement.setString(6, referral.getReferredTo());
+            statement.setString(7, referral.getReasonFor());
             if (statement.executeUpdate() != 1) {
                 throw new RuntimeException("No referral row was saved.");
             }
