@@ -15,6 +15,10 @@ public class ReferralFacadeImplTest {
     private static final String JOWAN_ID =
             "f04cac48-889d-4a62-9a2b-a274406ece20";
 
+    /** The full name of Jowan, the student who is given the referral.*/
+    private static final String JOWAN_NAME =
+            "Jowan Carl Quirona";
+
     /** The ID of the consultation of Jowan. */
     private static final String CONSULTATION_ID =
             "a451a504-a3d4-4721-bf8d-a18b8c199356";
@@ -40,7 +44,7 @@ public class ReferralFacadeImplTest {
     void testIssueWithBlankReason(){
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
-                () -> facade.issueReferral(JOWAN_ID, CONSULTATION_ID,
+                () -> facade.issueReferral(JOWAN_ID, JOWAN_NAME, CONSULTATION_ID,
                         PERSONNEL_ID, REFERRED_TO, "")
         );
 
