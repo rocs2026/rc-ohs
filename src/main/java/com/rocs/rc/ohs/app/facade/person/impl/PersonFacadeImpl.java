@@ -6,7 +6,6 @@ import com.rocs.rc.ohs.data.dao.person.PersonDao;
 import com.rocs.rc.ohs.data.dao.person.impl.PersonDaoImpl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -33,36 +32,24 @@ public class PersonFacadeImpl implements PersonFacade {
     }
 
     @Override
-    public Person findPatientByName(String fullName)
+    public List<Person> findPatientsByName(String firstName,
+                                           String middleName, String lastName)
             throws IllegalArgumentException {
-        if (fullName == null || fullName.isBlank()) {
-            throw new IllegalArgumentException("Patient name is required.");
+        if (firstName == null || firstName.isBlank()) {
+            throw new IllegalArgumentException("First name is required.");
         }
-        String[] words = fullName.trim().split("\\s+");
-        if (words.length < 2) {
-            throw new IllegalArgumentException(
-                    "Type the first and last name of the patient.");
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("Last name is required.");
         }
-        String middleName = null;
-        if (words.length > 2) {
-            middleName = String.join(" ",
-                    Arrays.copyOfRange(words, 1, words.length - 1));
-        }
+        String middle = middleName == null ? "" : middleName.trim();
         List<Person> matches = new ArrayList<>();
         for (Person person : personDao.findPatientsByName(
-                words[0], words[words.length - 1])) {
-            if (middleName == null
-                    || middleName.equalsIgnoreCase(person.getMiddleName())) {
+                firstName.trim(), lastName.trim())) {
+            if (middle.isEmpty()
+                    || middle.equalsIgnoreCase(person.getMiddleName())) {
                 matches.add(person);
             }
         }
-        if (matches.isEmpty()) {
-            throw new IllegalArgumentException("No patient has that name.");
-        }
-        if (matches.size() > 1) {
-            throw new IllegalArgumentException(
-                    "More than one patient has that name.");
-        }
-        return matches.get(0);
+        return matches;
     }
 }

@@ -7,8 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -88,8 +86,7 @@ class LoginFacadeImplTest {
     void testFindStaff() {
         Personnel staff = new Personnel();
         staff.setId(STAFF_ID);
-        when(loginDao.findStaffByUsername(USERNAME))
-                .thenReturn(List.of(staff));
+        when(loginDao.findStaffByUsername(USERNAME)).thenReturn(staff);
 
         assertEquals(STAFF_ID, loginFacade.findStaffByUsername(USERNAME).getId());
     }
@@ -99,7 +96,7 @@ class LoginFacadeImplTest {
      */
     @Test
     void testFindStaffFailure() {
-        when(loginDao.findStaffByUsername("student")).thenReturn(List.of());
+        when(loginDao.findStaffByUsername("student")).thenReturn(null);
 
         assertThrows(IllegalArgumentException.class,
                 () -> loginFacade.findStaffByUsername("student"));

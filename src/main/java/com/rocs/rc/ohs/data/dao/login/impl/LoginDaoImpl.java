@@ -10,8 +10,6 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.rocs.rc.ohs.data.utils.QueryConstants.FIND_PERSONNEL_BY_USERNAME_STATEMENT;
 import static com.rocs.rc.ohs.data.utils.QueryConstants.SELECT_LOGIN_BY_USERNAME;
@@ -86,23 +84,22 @@ public class LoginDaoImpl implements LoginDao {
     }
 
     @Override
-    public List<Personnel> findStaffByUsername(String username) {
-        List<Personnel> staff = new ArrayList<>();
+    public Personnel findStaffByUsername(String username) {
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
                      FIND_PERSONNEL_BY_USERNAME_STATEMENT)) {
             statement.setString(1, username);
             try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
+                if (resultSet.next()) {
                     Personnel personnel = new Personnel();
                     personnel.setId(resultSet.getString("id"));
-                    staff.add(personnel);
+                    return personnel;
                 }
             }
         } catch (SQLException ex) {
             System.out.println(
                     "Could not find the staff: " + ex.getMessage());
         }
-        return staff;
+        return null;
     }
 }

@@ -3,8 +3,6 @@ package com.rocs.rc.ohs.data.dao.login;
 import com.rocs.rc.ohs.app.model.login.Login;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
 
-import java.util.List;
-
 /**
  * Defines the data access operations for login accounts
  * and for resetting a forgotten password.
@@ -37,7 +35,8 @@ public interface LoginDao {
      * Finds the personnel of the login account with the given username.
      *
      * @param username The username of the account that logged in.
-     * @return A list with the personnel of the account.
+     * @return The {@link Personnel} of the account, or null if the
+     *         account is not a personnel.
      */
-    List<Personnel> findStaffByUsername(String username);
+    Personnel findStaffByUsername(String username);
 }
