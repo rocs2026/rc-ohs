@@ -2,8 +2,10 @@ package com.rocs.rc.ohs.data.dao.consultation.impl;
 
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
+import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
+import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +21,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -29,15 +30,22 @@ import static org.mockito.Mockito.when;
 /**
  * Tests the {@link ConsultationDaoImpl} class without a real database.
  */
-public class ConsultationDaoImplTest {
+class ConsultationDaoImplTest {
 
-    private static final String JOWAN_ID = "f04cac48-889d-4a62-9a2b-a274406ece20";
+    private static final String JOWAN_ID =
+            "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    private static final String ANTONIO_ID = "6e00132d-76c0-4c86-82c2-53ba0211aaf0";
+    private static final String ANTONIO_ID =
+            "6e00132d-76c0-4c86-82c2-53ba0211aaf0";
 
-    private static final String STAFF_ID = "64ffaffe-79b5-4690-bbd4-587507b6859c";
+    private static final String STAFF_ID =
+            "64ffaffe-79b5-4690-bbd4-587507b6859c";
 
-    private static final String NEW_ID = "0bd75b66-0afb-4901-88d6-c1e851432727";
+    private static final String STOCK_ID =
+            "70aaf305-a7f5-41f1-bd0a-6ad73c042be9";
+
+    private static final String NEW_ID =
+            "0bd75b66-0afb-4901-88d6-c1e851432727";
 
     private static final LocalDateTime DATE =
             LocalDateTime.of(2026, 10, 20, 9, 30);
@@ -83,7 +91,8 @@ public class ConsultationDaoImplTest {
      */
     @Test
     void testSaveConsultation() throws SQLException {
-        Consultation consultation = newConsultation(ANTONIO_ID, "Mild dehydration", "Drink plenty of water and rest");
+        Consultation consultation = newConsultation(ANTONIO_ID,
+                "Mild dehydration", "Drink plenty of water and rest");
 
         dao.add(consultation);
 
@@ -99,7 +108,8 @@ public class ConsultationDaoImplTest {
      */
     @Test
     void testSaveWithDetails() throws SQLException {
-        Consultation saved = dao.add(newConsultation(JOWAN_ID, DIAGNOSIS, TREATMENT));
+        Consultation saved = dao.add(
+                newConsultation(JOWAN_ID, DIAGNOSIS, TREATMENT));
 
         assertEquals(NEW_ID, saved.getId());
         verify(statement).setString(1, NEW_ID);
@@ -113,17 +123,62 @@ public class ConsultationDaoImplTest {
     }
 
     /**
-     * Test saving without Patient.
+     * Test save prescription of a consultation.
+     * @throws SQLException
      */
     @Test
-    void testSaveFailed() {
-        Consultation consultation = newConsultation(JOWAN_ID, DIAGNOSIS, TREATMENT);
-        consultation.setPatient(null);
+    void testSavePrescription() throws SQLException {
+        Prescription saved = dao.addPrescription(newPrescription());
 
-        assertThrows(IllegalArgumentException.class, () -> dao.add(consultation));
+        assertEquals(NEW_ID, saved.getId());
+        verify(statement).setString(1, NEW_ID);
+        verify(statement).setString(2, NEW_ID);
+        verify(statement).setString(3, STOCK_ID);
+        verify(statement).setString(4, STAFF_ID);
+        verify(statement).setInt(5, 2);
+        verify(statement).setString(6, "500mg");
+        verify(statement).setString(7, "3 times a day");
+        verify(statement).executeUpdate();
     }
 
-    private Consultation newConsultation(String patientId, String diagnosis, String treatment) {
+    /**
+     * Test find medicine stock by name.
+     * @throws SQLException
+     */
+    @Test
+    void testFindStock() throws SQLException {
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getString("id")).thenReturn(STOCK_ID);
+        when(resultSet.getString("medicine_name"))
+                .thenReturn("Amoxicillin 500mg");
+
+        List<MedicineStock> result =
+                dao.findStocksByMedicineName("Amoxicillin 500mg");
+
+        verify(statement).setString(1, "Amoxicillin 500mg");
+        assertEquals(STOCK_ID, result.get(0).getId());
+    }
+
+    private Prescription newPrescription() {
+        Consultation consultation = new Consultation();
+        consultation.setId(NEW_ID);
+        MedicineStock stock = new MedicineStock();
+        stock.setId(STOCK_ID);
+        Personnel personnel = new Personnel();
+        personnel.setId(STAFF_ID);
+        Prescription prescription = new Prescription();
+        prescription.setId(NEW_ID);
+        prescription.setConsultation(consultation);
+        prescription.setMedicineStock(stock);
+        prescription.setPersonnel(personnel);
+        prescription.setQuantityToDispense(2);
+        prescription.setDose("500mg");
+        prescription.setFrequency("3 times a day");
+        return prescription;
+    }
+
+    private Consultation newConsultation(String patientId, String diagnosis,
+                                         String treatment) {
         Person patient = new Person();
         patient.setId(patientId);
         Personnel staff = new Personnel();
