@@ -5,8 +5,8 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
 import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Implementation of MedicineStockFacade for managing medicine stock records.
@@ -45,11 +45,11 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
     }
 
     /**
-     * Searches medicine stock records using a keyword and keeps only those
-     * with a quantity greater than zero.
+     * Searches medicine stock records by medicine name and keeps only
+     * those with a quantity greater than zero.
      * Returns all available records if the keyword is blank.
      *
-     * @param keyword the medicine name or category keyword
+     * @param keyword the medicine name keyword
      * @return a list of matching available medicine stock records
      */
     @Override
@@ -69,8 +69,14 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
      * @return the stock records that still have available quantity
      */
     private List<MedicineStock> filterAvailable(List<MedicineStock> stocks) {
-        return stocks.stream()
-                .filter(stock -> stock.getQuantityReceived() > 0)
-                .collect(Collectors.toList());
+        List<MedicineStock> available = new ArrayList<>();
+
+        for (MedicineStock stock : stocks) {
+            if (stock.getQuantityReceived() > 0) {
+                available.add(stock);
+            }
+        }
+
+        return available;
     }
 }
