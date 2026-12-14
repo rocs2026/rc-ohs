@@ -49,7 +49,6 @@ public final class QueryConstants {
                     + "LEFT JOIN medicine_category mc "
                     + "ON mc.id = m.category_id "
                     + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
-                    + "OR LOWER(mc.category_name) LIKE LOWER(?) "
                     + "ORDER BY m.medicine_name";
 
     /**
