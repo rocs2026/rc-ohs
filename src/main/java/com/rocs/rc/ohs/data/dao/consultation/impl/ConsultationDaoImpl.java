@@ -6,7 +6,7 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.consultation.ConsultationDao;
-import com.rocs.rc.ohs.data.utils.QueryConstants;
+import com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

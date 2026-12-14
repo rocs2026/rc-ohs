@@ -2,9 +2,13 @@ package com.rocs.rc.ohs.app.facade.medicine.impl;
 
 import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
+import com.rocs.rc.ohs.config.AppConfig;
 import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
 import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +16,13 @@ import java.util.List;
  * Implementation of MedicineStockFacade for managing medicine stock records.
  */
 public class MedicineStockFacadeImpl implements MedicineStockFacade {
+
+
+
+
+    private int getLowStockThreshold(){
+            return Integer.parseInt(AppConfig.getProperty("medicine.stock.low.threshold"));
+    }
 
     /**
      * The data access object for medicine stock records.
@@ -62,6 +73,28 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
                 medicineStockDao.searchMedicineStock(keyword.trim()));
     }
 
+    @Override
+    public String getStockLevel(int quantity) {
+        if (quantity <= getLowStockThreshold()) {
+            return "LOW STOCK";
+        }
+        return "ENOUGH";
+    }
+
+    @Override
+    public String getExpiryStatus(LocalDateTime expirationDate) {
+       int EXPIRING_SOON_DAYS = 30;
+       long daysUnitExpiration = ChronoUnit.DAYS.between(
+               LocalDate.now(), expirationDate.toLocalDate());
+
+       if (daysUnitExpiration < 0) {
+           return "Expired";
+       } else if (daysUnitExpiration <= EXPIRING_SOON_DAYS) {
+           return "EXPIRY SOON";
+       }
+        return "NOT EXPIRED";
+    }
+
     /**
      * Keeps only the stock records with a quantity greater than zero.
      *
@@ -79,4 +112,6 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
 
         return available;
     }
+
+
 }

@@ -21,6 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
+import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
+import java.time.format.DateTimeFormatter;
+
 /**
  * The main entry point of the clinic application.
  */
@@ -35,6 +39,11 @@ public final class Main {
     private static PersonFacade personFacade = new PersonFacadeImpl();
 
     private static ConsultationFacade facade = new ConsultationFacadeImpl();
+
+
+    private static MedicineStockFacade medicineStockFacade =
+            new MedicineStockFacadeImpl();
+
 
     /**
      * Prevents instantiation of this class.
@@ -158,6 +167,7 @@ public final class Main {
         System.out.println("--------------------------------------------------");
         System.out.println("[1] Medical Records");
         System.out.println("[2] Consultation");
+        System.out.println("[3] Medicine Inventory");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
         System.out.print("Choose: ");
@@ -170,6 +180,9 @@ public final class Main {
             case "2":
                 consult(username);
                 break;
+            case "3":
+                medicineInventoryMenu(username);
+                break;
             case "x":
                 main(new String[]{});
                 break;
@@ -177,6 +190,92 @@ public final class Main {
                 System.out.println("Invalid choice");
                 break;
         }
+    }
+
+    /**
+     * Displays the medicine inventory options.
+     *
+     * @param username The username of the logged-in staff.
+     */
+    private static void medicineInventoryMenu(String username) {
+        String choice = "";
+
+        while (!"0".equals(choice)) {
+            System.out.println("--------------------------------------------------");
+            System.out.println("Medicine Inventory");
+            System.out.println("[1] View all medicine");
+            System.out.println("[2] Search medicine");
+            System.out.println("[0] Previous Menu");
+            System.out.println("--------------------------------------------------");
+            System.out.print("Choose: ");
+            choice = sc.nextLine().trim();
+
+            try {
+                if ("1".equals(choice)) {
+                    printStocks(medicineStockFacade.getAllStock());
+                } else if ("2".equals(choice)) {
+                    searchStock();
+                } else if (!"0".equals(choice)) {
+                    System.out.println("Invalid choice");
+                }
+            } catch (RuntimeException ex) {
+                System.out.println("Something went wrong: " + ex.getMessage());
+            }
+        }
+
+        mainMenu(username);
+    }
+
+    /**
+     * Searches the medicine stock by medicine name.
+     */
+    private static void searchStock() {
+        System.out.print("Medicine name or keyword: ");
+        String keyword = sc.nextLine().trim();
+
+        if (keyword.isEmpty()) {
+            System.out.println("Please enter a medicine name or keyword");
+            return;
+        }
+        printStocks(medicineStockFacade.searchStock(keyword));
+    }
+
+    /**
+     * Prints the medicine stock records.
+     *
+     * @param stocks The medicine stock records to print.
+     */
+    private static void printStocks(List<MedicineStock> stocks) {
+        if (stocks.isEmpty()) {
+            System.out.println("No medicine records are available.");
+            return;
+        }
+
+        DateTimeFormatter dateFormat =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        System.out.println("MEDICINE | CATEGORY | BATCH | UNIT | QUANTITY"
+                + " | EXPIRES | EXPIRY STATUS | STOCK LEVEL");
+
+        for (MedicineStock s : stocks) {
+            int quantity = s.getQuantityReceived();
+
+            String category = s.getMedicine().getCategory() == null
+                    ? "-" : s.getMedicine().getCategory().getCategoryName();
+            String expires = s.getExpirationDate() == null
+                    ? "-" : s.getExpirationDate().format(dateFormat);
+
+            System.out.println(s.getMedicine().getMedicineName()
+                    + " | " + category
+                    + " | " + s.getBatchNumber()
+                    + " | " + s.getMedicine().getUnit()
+                    + " | " + quantity
+                    + " | " + expires
+                    + " | " + medicineStockFacade.getExpiryStatus(s.getExpirationDate())
+                    + " | " + medicineStockFacade.getStockLevel(quantity));
+        }
+
+        System.out.println(stocks.size() + " records found.");
     }
 
     private static void medicalRecordsMenu(String username) {

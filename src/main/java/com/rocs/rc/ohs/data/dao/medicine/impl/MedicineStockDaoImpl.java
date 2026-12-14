@@ -38,7 +38,6 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
             throw new RuntimeException(
                     "Failed to retrieve medicine stock records", e);
         }
@@ -100,10 +99,10 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
                 resultSet.getInt("remaining_quantity"));
         medicineStock.setStatus(resultSet.getString("status"));
 
-        if (resultSet.getDate("expiration_date") != null) {
+        java.sql.Date expirationDate = resultSet.getDate("expiration_date");
+        if (expirationDate != null) {
             medicineStock.setExpirationDate(
-                    resultSet.getDate("expiration_date")
-                            .toLocalDate().atStartOfDay());
+                    expirationDate.toLocalDate().atStartOfDay());
         }
 
         Medicine medicine = new Medicine();

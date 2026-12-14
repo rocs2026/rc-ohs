@@ -2,6 +2,7 @@
 
     import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 
+    import java.time.LocalDateTime;
     import java.util.List;
 
     public interface MedicineStockFacade {
@@ -21,4 +22,21 @@
          * @return A {@link List} of matching {@link MedicineStock} records.
          */
         List<MedicineStock> searchStock(String keyword);
+
+        /**
+         * Determines the stock level based on the remaining quantity.
+         *
+         * @param quantity the remaining medicine quantity
+         * @return the stock level (OUT OF STOCK, LOW STOCK, or ENOUGH)
+         */
+        String getStockLevel(int quantity);
+
+        /**
+         * Determines the expiry status of a medicine stock.
+         *
+         * @param expirationDate the expiration date of the medicine
+         * @return  EXPIRED, EXPIRING SOON, or NOT EXPIRED
+         */
+        String getExpiryStatus (LocalDateTime expirationDate);
     }
+
