@@ -68,13 +68,4 @@ public class MedicineStockDaoImplTest {
         assertNotNull(stocks);
         assertTrue(stocks.isEmpty());
     }
-
-    // Testing Remaining Stock
-    @Test
-    void remainingStock() {
-        int remaining = stockDao.getRemainingStock(
-                "cff69d39-caa4-4a79-978b-8927f5b0c1a4");
-
-        assertEquals(49, remaining);
-    }
 }

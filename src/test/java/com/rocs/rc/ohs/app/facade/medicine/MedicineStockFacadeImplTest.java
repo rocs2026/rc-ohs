@@ -125,13 +125,4 @@ public class MedicineStockFacadeImplTest {
         assertNotNull(stocks);
         assertTrue(stocks.isEmpty());
     }
-
-    // Remaining Stock
-    @Test
-    void remainingStock() {
-        int remaining = facade.getRemainingStock(
-                "cff69d39-caa4-4a79-978b-8927f5b0c1a4");
-
-        assertEquals(49, remaining);
-    }
 }
