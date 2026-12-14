@@ -26,8 +26,7 @@ public final class QueryConstants {
      * using Wyne's database function.
      */
     public static final String SELECT_ALL_MEDICINE_STOCK =
-            "SELECT ms.id AS medicine_stock_id, m.id AS medicine_id, "
-                    + "m.medicine_name, m.category_id, mc.category_name, m.unit, "
+            "SELECT m.medicine_name, mc.category_name, m.unit, "
                     + "ms.batch_number, ms.quantity_received, "
                     + "fn_remaining_stock(ms.id) AS remaining_quantity, "
                     + "ms.expiration_date, ms.status "
@@ -41,8 +40,7 @@ public final class QueryConstants {
      * Searches medicine stocks by medicine name or category.
      */
     public static final String SEARCH_MEDICINE_STOCK =
-            "SELECT ms.id AS medicine_stock_id, m.id AS medicine_id, "
-                    + "m.medicine_name, m.category_id, mc.category_name, m.unit, "
+            "SELECT m.medicine_name, mc.category_name, m.unit, "
                     + "ms.batch_number, ms.quantity_received, "
                     + "fn_remaining_stock(ms.id) AS remaining_quantity, "
                     + "ms.expiration_date, ms.status "
@@ -53,11 +51,6 @@ public final class QueryConstants {
                     + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
                     + "OR LOWER(mc.category_name) LIKE LOWER(?) "
                     + "ORDER BY m.medicine_name";
-    /**
-     * Retrieves the remaining quantity of a medicine stock.
-     */
-    public static final String SELECT_REMAINING_STOCK =
-            "SELECT fn_remaining_stock(?) AS remaining_quantity FROM dual";
 
     /**
      * Saves a consultation when the clinic staff records a patient's

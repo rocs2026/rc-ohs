@@ -38,6 +38,7 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
             }
 
         } catch (SQLException e) {
+            e.printStackTrace();
             throw new RuntimeException(
                     "Failed to retrieve medicine stock records", e);
         }
@@ -94,11 +95,10 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
 
         MedicineStock medicineStock = new MedicineStock();
 
-        medicineStock.setId(resultSet.getString("medicine_stock_id"));
         medicineStock.setBatchNumber(
                 resultSet.getString("batch_number"));
         medicineStock.setQuantityReceived(
-                resultSet.getInt("quantity_received"));
+                resultSet.getInt("remaining_quantity"));
         medicineStock.setStatus(resultSet.getString("status"));
 
         if (resultSet.getDate("expiration_date") != null) {
@@ -108,13 +108,11 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
         }
 
         Medicine medicine = new Medicine();
-        medicine.setId(resultSet.getString("medicine_id"));
         medicine.setMedicineName(
                 resultSet.getString("medicine_name"));
         medicine.setUnit(resultSet.getString("unit"));
 
         MedicineCategory category = new MedicineCategory();
-        category.setId(resultSet.getString("category_id"));
         category.setCategoryName(
                 resultSet.getString("category_name"));
 
@@ -124,32 +122,4 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
         return medicineStock;
     }
 
-    @Override
-    public int getRemainingStock(String medicineStockId) {
-
-        if (medicineStockId == null || medicineStockId.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Medicine stock ID cannot be empty");
-        }
-
-        try (Connection con = ConnectionHelper.getConnection();
-             PreparedStatement statement = con.prepareStatement(
-                     QueryConstants.SELECT_REMAINING_STOCK)) {
-
-            statement.setString(1, medicineStockId);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    return resultSet.getInt("remaining_quantity");
-                }
-            }
-
-        } catch (SQLException ex) {
-            throw new RuntimeException(
-                    "Error retrieving remaining stock", ex);
-        }
-
-        return 0;
-    }
 }
-

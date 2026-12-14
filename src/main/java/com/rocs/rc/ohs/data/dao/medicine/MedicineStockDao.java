@@ -24,11 +24,5 @@ public interface MedicineStockDao {
      */
     List<MedicineStock> searchMedicineStock(String keyword);
 
-    /**
-     * Calculates the remaining quantity of a medicine stock record.
-     *
-     * @param medicineStockId The ID of the medicine stock record.
-     * @return The remaining stock quantity.
-     */
-    int getRemainingStock(String medicineStockId);
+
 }
