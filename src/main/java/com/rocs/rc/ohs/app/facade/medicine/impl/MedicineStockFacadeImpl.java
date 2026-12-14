@@ -2,6 +2,7 @@ package com.rocs.rc.ohs.app.facade.medicine.impl;
 
 import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
+<<<<<<< HEAD
 import com.rocs.rc.ohs.config.AppConfig;
 import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
 import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
@@ -9,6 +10,11 @@ import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+=======
+import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
+import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
+
+>>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +23,7 @@ import java.util.List;
  */
 public class MedicineStockFacadeImpl implements MedicineStockFacade {
 
+<<<<<<< HEAD
 
 
 
@@ -24,6 +31,8 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
             return Integer.parseInt(AppConfig.getProperty("medicine.stock.low.threshold"));
     }
 
+=======
+>>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
     /**
      * The data access object for medicine stock records.
      */
@@ -73,6 +82,7 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
                 medicineStockDao.searchMedicineStock(keyword.trim()));
     }
 
+<<<<<<< HEAD
     @Override
     public String getStockLevel(int quantity) {
         if (quantity <= getLowStockThreshold()) {
@@ -95,6 +105,8 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
         return "NOT EXPIRED";
     }
 
+=======
+>>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
     /**
      * Keeps only the stock records with a quantity greater than zero.
      *
@@ -112,6 +124,9 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
 
         return available;
     }
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
 }
