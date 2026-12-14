@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.app.facade.medicine.impl;
 
 import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
@@ -7,6 +6,7 @@ import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
 import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Implementation of MedicineStockFacade for managing medicine stock records.
@@ -35,21 +35,22 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
     }
 
     /**
-     * Retrieves all medicine stock records.
+     * Retrieves all medicine stock records with a quantity greater than zero.
      *
-     * @return a list of all medicine stock records
+     * @return a list of all available medicine stock records
      */
     @Override
     public List<MedicineStock> getAllStock() {
-        return medicineStockDao.getAllMedicineStock();
+        return filterAvailable(medicineStockDao.getAllMedicineStock());
     }
 
     /**
-     * Searches medicine stock records using a keyword.
-     * Returns all records if the keyword is blank.
+     * Searches medicine stock records using a keyword and keeps only those
+     * with a quantity greater than zero.
+     * Returns all available records if the keyword is blank.
      *
      * @param keyword the medicine name or category keyword
-     * @return a list of matching medicine stock records
+     * @return a list of matching available medicine stock records
      */
     @Override
     public List<MedicineStock> searchStock(String keyword) {
@@ -57,8 +58,19 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
             return getAllStock();
         }
 
-        return medicineStockDao.searchMedicineStock(keyword.trim());
+        return filterAvailable(
+                medicineStockDao.searchMedicineStock(keyword.trim()));
     }
 
-
+    /**
+     * Keeps only the stock records with a quantity greater than zero.
+     *
+     * @param stocks the stock records to filter
+     * @return the stock records that still have available quantity
+     */
+    private List<MedicineStock> filterAvailable(List<MedicineStock> stocks) {
+        return stocks.stream()
+                .filter(stock -> stock.getQuantityReceived() > 0)
+                .collect(Collectors.toList());
+    }
 }

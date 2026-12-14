@@ -149,7 +149,7 @@ public final class ClinicApp {
 
             try {
                 if ("1".equals(choice)) {
-                    printStocks(facade.getAllStock(), facade);
+                    printStocks(facade.getAllStock());
                 } else if ("2".equals(choice)) {
                     searchStock(sc, facade);
                 } else if (!"0".equals(choice)) {
@@ -163,34 +163,31 @@ public final class ClinicApp {
     }
 
     /**
-     * Searches the medicine stock by medicine name or category.
+     * Searches the medicine stock by medicine name.
      *
      * @param sc Scanner for entering the medicine name.
      * @param facade The facade used for medicine stock operations.
      */
     private static void searchStock(Scanner sc, MedicineStockFacade facade) {
-        String keyword = readInput(sc, "Medicine name").trim();
+        String keyword = readInput(sc, "Medicine name or keyword").trim();
         if (keyword.isEmpty()) {
-            System.out.println("Please enter a medicine name");
+            System.out.println("Please enter a medicine name or keyword");
             return;
         }
-        printStocks(facade.searchStock(keyword), facade);
+        printStocks(facade.searchStock(keyword));
     }
 
     /**
-     * Determines the stock level based on the remaining quantity.
+     * Determines the stock level based on the quantity.
      *
-     * @param remaining The remaining quantity.
-     * @return OUT OF STOCK, LOW STOCK, or AVAILABLE.
+     * @param quantity The quantity of the medicine stock.
+     * @return LOW STOCK or ENOUGH.
      */
-    private static String getStockLevel(int remaining) {
-        if (remaining <= 0) {
-            return "OUT OF STOCK";
-        } else if (remaining <= LOW_STOCK_THRESHOLD) {
+    private static String getStockLevel(int quantity) {
+        if (quantity <= LOW_STOCK_THRESHOLD) {
             return "LOW STOCK";
-        } else {
-            return "ENOUGH";
         }
+        return "ENOUGH";
     }
     /**
      * Determines the expiration status based on the medicine's expiration date.
@@ -204,7 +201,8 @@ public final class ClinicApp {
         }
 
         LocalDate today = LocalDate.now();
-        long daysUntilExpiration = ChronoUnit.DAYS.between(today, expirationDate);
+        long daysUntilExpiration = ChronoUnit.DAYS.between(
+                today, expirationDate.toLocalDate());
 
         if (daysUntilExpiration < 0) {
             return "EXPIRED";
@@ -215,31 +213,24 @@ public final class ClinicApp {
         }
     }
     /**
-     * Prints the medicine stock records with remaining stock greater than zero.
+     * Prints the medicine stock records.
      *
      * @param stocks The medicine stock records to print.
-     * @param facade The facade used to get the remaining quantity.
      */
-    private static void printStocks(List<MedicineStock> stocks,
-                                    MedicineStockFacade facade) {
+    private static void printStocks(List<MedicineStock> stocks) {
         if (stocks.isEmpty()) {
-            System.out.println("No medicine stock found.");
+            System.out.println("No medicine records are available.");
             return;
         }
 
         DateTimeFormatter dateFormat =
                 DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-        System.out.println("MEDICINE | CATEGORY | BATCH | UNIT | REMAINING"
+        System.out.println("MEDICINE | CATEGORY | BATCH | UNIT | QUANTITY "
                 + " | EXPIRES | EXPIRY STATUS | STATUS");
 
-        int displayedCount = 0;
         for (MedicineStock s : stocks) {
-            int remaining = s.getQuantityReceived();
-            if (remaining <= 0) {
-                continue;
-            }
-            displayedCount++;
+            int quantity = s.getQuantityReceived();
 
             String category = s.getMedicine().getCategory() == null
                     ? "-" : s.getMedicine().getCategory().getCategoryName();
@@ -250,17 +241,13 @@ public final class ClinicApp {
                     + " | " + category
                     + " | " + s.getBatchNumber()
                     + " | " + s.getMedicine().getUnit()
-                    + " | " + remaining
+                    + " | " + quantity
                     + " | " + expires
                     + " | " + getExpiryStatus(s.getExpirationDate())
-                    + " | " + getStockLevel(remaining));
+                    + " | " + getStockLevel(quantity));
         }
 
-        if (displayedCount == 0) {
-            System.out.println("No available medicine stock found.");
-        } else {
-            System.out.println(displayedCount + " records found.");
-        }
+        System.out.println(stocks.size() + " records found.");
     }
     /**
      * Prints a label and reads one line of input.

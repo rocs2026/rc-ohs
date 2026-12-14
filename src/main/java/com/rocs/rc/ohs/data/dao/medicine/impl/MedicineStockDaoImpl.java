@@ -67,7 +67,6 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
                      QueryConstants.SEARCH_MEDICINE_STOCK)) {
 
             statement.setString(1, pattern);
-            statement.setString(2, pattern);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
