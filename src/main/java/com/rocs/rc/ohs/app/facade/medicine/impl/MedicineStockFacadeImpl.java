@@ -60,14 +60,5 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
         return medicineStockDao.searchMedicineStock(keyword.trim());
     }
 
-    /**
-     * Retrieves the remaining quantity of a medicine stock.
-     *
-     * @param medicineStockId the ID of the medicine stock
-     * @return the remaining quantity of the medicine stock
-     */
-    @Override
-    public int getRemainingStock(String medicineStockId) {
-        return medicineStockDao.getRemainingStock(medicineStockId);
-    }
+
 }

@@ -2,14 +2,16 @@ package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
-//import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
-//import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
+import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
+import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
 import com.rocs.rc.ohs.app.model.login.Login;
-//import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
+import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 //import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
-//import com.rocs.rc.ohs.config.AppConfig;
+import com.rocs.rc.ohs.config.AppConfig;
 
 // import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
 // import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
@@ -18,11 +20,11 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import com.rocs.rc.ohs.app.model.person.Person;
 // import com.rocs.rc.ohs.app.model.personnel.Personnel;
 // import com.rocs.rc.ohs.app.model.prescription.Prescription;
-// import java.time.LocalDateTime;
+ import java.time.LocalDateTime;
 // import java.time.format.DateTimeParseException;
 // import java.util.ArrayList;
-//import java.time.format.DateTimeFormatter;
-//import java.util.List;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -30,11 +32,11 @@ import java.util.Scanner;
  */
 public final class ClinicApp {
 
-//    /** The default low stock threshold. */
-//    private static final int DEFAULT_LOW_STOCK_THRESHOLD = 10;
-//
-//    /** The remaining quantity at or below which stock is low. */
-//    private static final int LOW_STOCK_THRESHOLD = loadLowStockThreshold();
+    /** The default low stock threshold. */
+    private static final int DEFAULT_LOW_STOCK_THRESHOLD = 10;
+
+    /** The remaining quantity at or below which stock is low. */
+    private static final int LOW_STOCK_THRESHOLD = loadLowStockThreshold();
 
     /**
      * Prevents instantiation of this class.
@@ -111,135 +113,166 @@ public final class ClinicApp {
         System.out.println("Login successful");
 
         // consultationMenu(sc);
-//        medicineStockMenu(sc);
+        medicineStockMenu(sc);
     }
 
-//    /**
-//     * Reads the low stock threshold from application.properties.
-//     *
-//     * @return the configured threshold, or the default if unavailable.
-//     */
-//    private static int loadLowStockThreshold() {
-//        try {
-//            return Integer.parseInt(AppConfig.getProperty(
-//                    "medicine.stock.low.threshold").trim());
-//        } catch (NullPointerException | NumberFormatException ex) {
-//            return DEFAULT_LOW_STOCK_THRESHOLD;
-//        }
-//    }
-//
-//    /**
-//     * Displays the medicine stock options.
-//     *
-//     * @param sc Scanner for selecting a menu option.
-//     */
-//    private static void medicineStockMenu(Scanner sc) {
-//        MedicineStockFacade facade = new MedicineStockFacadeImpl();
-//        String choice = "";
-//
-//        while (!"0".equals(choice)) {
-//            System.out.println();
-//            System.out.println("Medicine Stock");
-//            System.out.println("1. View all medicine stock");
-//            System.out.println("2. Search medicine");
-//            System.out.println("0. Back");
-//            choice = readInput(sc, "Choose").trim();
-//
-//            try {
-//                if ("1".equals(choice)) {
-//                    printStocks(facade.getAllStock(), facade);
-//                } else if ("2".equals(choice)) {
-//                    searchStock(sc, facade);
-//                } else if (!"0".equals(choice)) {
-//                    System.out.println("Invalid choice");
-//                }
-//            } catch (RuntimeException ex) {
-//                System.out.println("Something went wrong: "
-//                        + ex.getMessage());
-//            }
-//        }
-//    }
-//
-//    /**
-//     * Searches the medicine stock by medicine name or category.
-//     *
-//     * @param sc Scanner for entering the medicine name.
-//     * @param facade The facade used for medicine stock operations.
-//     */
-//    private static void searchStock(Scanner sc,
-//                                    MedicineStockFacade facade) {
-//        String keyword = readInput(sc, "Medicine name").trim();
-//        if (keyword.isEmpty()) {
-//            System.out.println("Please enter a medicine name");
-//            return;
-//        }
-//        printStocks(facade.searchStock(keyword), facade);
-//    }
-//
-//    /**
-//     * Determines the stock level based on the remaining quantity.
-//     *
-//     * @param remaining The remaining quantity.
-//     * @return OUT OF STOCK, LOW STOCK, or AVAILABLE.
-//     */
-//    private static String getStockLevel(int remaining) {
-//        if (remaining <= 0) {
-//            return "OUT OF STOCK";
-//        } else if (remaining <= LOW_STOCK_THRESHOLD) {
-//            return "LOW STOCK";
-//        } else {
-//            return "ENOUGH";
-//        }
-//    }
-//
-//    /**
-//     * Prints the medicine stock records.
-//     *
-//     * @param stocks The medicine stock records to print.
-//     * @param facade The facade used to get the remaining quantity.
-//     */
-//    private static void printStocks(List<MedicineStock> stocks,
-//                                    MedicineStockFacade facade) {
-//        if (stocks.isEmpty()) {
-//            System.out.println("No medicine stock found.");
-//            return;
-//        }
-//
-//        DateTimeFormatter dateFormat =
-//                DateTimeFormatter.ofPattern("yyyy-MM-dd");
-//
-//        System.out.println("MEDICINE | CATEGORY | BATCH | UNIT | REMAINING"
-//                + " | EXPIRES | STATUS");
-//
-//        for (MedicineStock s : stocks) {
-//            int remaining = facade.getRemainingStock(s.getId());
-//            String category = s.getMedicine().getCategory() == null
-//                    ? "-" : s.getMedicine().getCategory().getCategoryName();
-//            String expires = s.getExpirationDate() == null
-//                    ? "-" : s.getExpirationDate().format(dateFormat);
-//
-//            System.out.println(s.getMedicine().getMedicineName()
-//                    + " | " + category
-//                    + " | " + s.getBatchNumber()
-//                    + " | " + s.getMedicine().getUnit()
-//                    + " | " + remaining
-//                    + " | " + expires
-//                    + " | " + getStockLevel(remaining));
-//        }
-//        System.out.println(stocks.size() + " records found.");
-//    }
-//
-//    /**
-//     * Prints a label and reads one line of input.
-//     *
-//     * @param sc Scanner that receives user input.
-//     * @param label Text displayed before the input prompt.
-//     * @return The line entered by the user.
-//     */
-//    private static String readInput(Scanner sc, String label) {
-//        System.out.print(label + ": ");
-//        return sc.nextLine();
-//    }
+    /**
+     * Reads the low stock threshold from application.properties.
+     *
+     * @return the configured threshold, or the default if unavailable.
+     */
+    private static int loadLowStockThreshold() {
+        try {
+            return Integer.parseInt(AppConfig.getProperty(
+                    "medicine.stock.low.threshold").trim());
+        } catch (NullPointerException | NumberFormatException ex) {
+            return DEFAULT_LOW_STOCK_THRESHOLD;
+        }
+    }
+
+    /**
+     * Displays the medicine stock options.
+     *
+     * @param sc Scanner for selecting a menu option.
+     */
+    private static void medicineStockMenu(Scanner sc) {
+        MedicineStockFacade facade = new MedicineStockFacadeImpl();
+        String choice = "";
+
+        while (!"0".equals(choice)) {
+            System.out.println();
+            System.out.println("Medicine Stock");
+            System.out.println("1. View all medicine stock");
+            System.out.println("2. Search medicine");
+            System.out.println("0. Back");
+            choice = readInput(sc, "Choose").trim();
+
+            try {
+                if ("1".equals(choice)) {
+                    printStocks(facade.getAllStock(), facade);
+                } else if ("2".equals(choice)) {
+                    searchStock(sc, facade);
+                } else if (!"0".equals(choice)) {
+                    System.out.println("Invalid choice");
+                }
+            } catch (RuntimeException ex) {
+                System.out.println("Something went wrong: "
+                        + ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Searches the medicine stock by medicine name or category.
+     *
+     * @param sc Scanner for entering the medicine name.
+     * @param facade The facade used for medicine stock operations.
+     */
+    private static void searchStock(Scanner sc, MedicineStockFacade facade) {
+        String keyword = readInput(sc, "Medicine name").trim();
+        if (keyword.isEmpty()) {
+            System.out.println("Please enter a medicine name");
+            return;
+        }
+        printStocks(facade.searchStock(keyword), facade);
+    }
+
+    /**
+     * Determines the stock level based on the remaining quantity.
+     *
+     * @param remaining The remaining quantity.
+     * @return OUT OF STOCK, LOW STOCK, or AVAILABLE.
+     */
+    private static String getStockLevel(int remaining) {
+        if (remaining <= 0) {
+            return "OUT OF STOCK";
+        } else if (remaining <= LOW_STOCK_THRESHOLD) {
+            return "LOW STOCK";
+        } else {
+            return "ENOUGH";
+        }
+    }
+    /**
+     * Determines the expiration status based on the medicine's expiration date.
+     *
+     * @param expirationDate The expiration date of the medicine stock.
+     * @return EXPIRED, EXPIRING SOON, NOT EXPIRED, or NO EXPIRY.
+     */
+    private static String getExpiryStatus(LocalDateTime expirationDate) {
+        if (expirationDate == null) {
+            return "NO EXPIRY";
+        }
+
+        LocalDate today = LocalDate.now();
+        long daysUntilExpiration = ChronoUnit.DAYS.between(today, expirationDate);
+
+        if (daysUntilExpiration < 0) {
+            return "EXPIRED";
+        } else if (daysUntilExpiration <= 30) {
+            return "EXPIRING SOON";
+        } else {
+            return "NOT EXPIRED";
+        }
+    }
+    /**
+     * Prints the medicine stock records with remaining stock greater than zero.
+     *
+     * @param stocks The medicine stock records to print.
+     * @param facade The facade used to get the remaining quantity.
+     */
+    private static void printStocks(List<MedicineStock> stocks,
+                                    MedicineStockFacade facade) {
+        if (stocks.isEmpty()) {
+            System.out.println("No medicine stock found.");
+            return;
+        }
+
+        DateTimeFormatter dateFormat =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        System.out.println("MEDICINE | CATEGORY | BATCH | UNIT | REMAINING"
+                + " | EXPIRES | EXPIRY STATUS | STATUS");
+
+        int displayedCount = 0;
+        for (MedicineStock s : stocks) {
+            int remaining = s.getQuantityReceived();
+            if (remaining <= 0) {
+                continue;
+            }
+            displayedCount++;
+
+            String category = s.getMedicine().getCategory() == null
+                    ? "-" : s.getMedicine().getCategory().getCategoryName();
+            String expires = s.getExpirationDate() == null
+                    ? "-" : s.getExpirationDate().format(dateFormat);
+
+            System.out.println(s.getMedicine().getMedicineName()
+                    + " | " + category
+                    + " | " + s.getBatchNumber()
+                    + " | " + s.getMedicine().getUnit()
+                    + " | " + remaining
+                    + " | " + expires
+                    + " | " + getExpiryStatus(s.getExpirationDate())
+                    + " | " + getStockLevel(remaining));
+        }
+
+        if (displayedCount == 0) {
+            System.out.println("No available medicine stock found.");
+        } else {
+            System.out.println(displayedCount + " records found.");
+        }
+    }
+    /**
+     * Prints a label and reads one line of input.
+     *
+     * @param sc Scanner that receives user input.
+     * @param label Text displayed before the input prompt.
+     * @return The line entered by the user.
+     */
+    private static String readInput(Scanner sc, String label) {
+        System.out.print(label + ": ");
+        return sc.nextLine();
+    }
 
 //
 //    /**
