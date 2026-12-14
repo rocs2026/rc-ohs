@@ -27,7 +27,7 @@ public final class QueryConstants {
      */
     public static final String SELECT_ALL_MEDICINE_STOCK =
             "SELECT m.medicine_name, mc.category_name, m.unit, "
-                    + "ms.batch_number, ms.quantity_received, "
+                    + "ms.batch_number, "
                     + "fn_remaining_stock(ms.id) AS remaining_quantity, "
                     + "ms.expiration_date, ms.status "
                     + "FROM medicine_stock ms "
@@ -37,11 +37,11 @@ public final class QueryConstants {
                     + "ORDER BY m.medicine_name";
 
     /**
-     * Searches medicine stocks by medicine name or category.
+     * Searches medicine stocks by medicine name.
      */
     public static final String SEARCH_MEDICINE_STOCK =
             "SELECT m.medicine_name, mc.category_name, m.unit, "
-                    + "ms.batch_number, ms.quantity_received, "
+                    + "ms.batch_number  , "
                     + "fn_remaining_stock(ms.id) AS remaining_quantity, "
                     + "ms.expiration_date, ms.status "
                     + "FROM medicine_stock ms "

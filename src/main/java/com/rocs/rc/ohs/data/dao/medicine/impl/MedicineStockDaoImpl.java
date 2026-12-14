@@ -47,9 +47,9 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
     }
 
     /**
-     * Searches medicine stock records using a keyword.
+     * Searches medicine stock records by medicine name.
      *
-     * @param keyword the medicine name or category keyword
+     * @param keyword the medicine name keyword
      * @return a list of matching medicine stock records
      */
     @Override
