@@ -194,7 +194,7 @@
     </target>
 
     <target name="run" depends="compile" description="Runs the application">
-        <java classname="com.rocs.rc.ohs.ClinicApp"
+        <java classname="com.rocs.rc.ohs.Main"
               fork="true"
               failonerror="true">
             <classpath>
@@ -239,7 +239,7 @@
              basedir="${classes.dir}">
             <manifest>
                 <attribute name="Main-Class"
-                           value="com.rocs.rc.ohs.ClinicApp"/>
+                           value="com.rocs.rc.ohs.Main"/>
                 <attribute name="Implementation-Version"
                            value="${version}"/>
             </manifest>
