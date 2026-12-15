@@ -246,4 +246,16 @@
         </jar>
     </target>
 
+    <target name="publish" depends="build-jar"
+            description="Publishes the built artifact to the local Maven repository (~/.m2)">
+        <property name="artifact.group.path" value="com/rocs"/>
+        <property name="m2.dir"
+                  location="${user.home}/.m2/repository/${artifact.group.path}/${artifact.name}/${version}"/>
+        <mkdir dir="${m2.dir}"/>
+        <copy file="${dist.dir}/${artifact.name}-${version}.jar"
+              tofile="${m2.dir}/${artifact.name}-${version}.jar"
+              overwrite="true"/>
+        <echo>Published ${artifact.group}:${artifact.name}:${version} to ${m2.dir}</echo>
+    </target>
+
 </project>
