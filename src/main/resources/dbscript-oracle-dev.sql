@@ -530,7 +530,18 @@ begin
      where ms.id = p_medicine_stock_id
      group by ms.id, ms.quantity_received;
 
-    return greatest(coalesce(v_remaining, 0), 0);
+    return v_remaining;
+end;
+/
+
+create function fn_can_dispense (p_medicine_stock_id in varchar2, p_quantity in number)
+return number
+is
+begin
+    if fn_remaining_stock(p_medicine_stock_id) - p_quantity >= 0 then
+        return 1;
+    end if;
+    return 0;
 end;
 /
 

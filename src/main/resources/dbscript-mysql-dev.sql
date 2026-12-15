@@ -293,7 +293,16 @@ begin
      where ms.id = p_medicine_stock_id
      group by ms.id, ms.quantity_received;
 
-    return greatest(coalesce(v_remaining, 0), 0);
+    return v_remaining;
+end$$
+delimiter ;
+
+delimiter $$
+create function fn_can_dispense (p_medicine_stock_id varchar(36), p_quantity int)
+returns boolean
+reads sql data
+begin
+    return fn_remaining_stock(p_medicine_stock_id) - p_quantity >= 0;
 end$$
 delimiter ;
 
