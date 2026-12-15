@@ -293,7 +293,7 @@ begin
      where ms.id = p_medicine_stock_id
      group by ms.id, ms.quantity_received;
 
-    return v_remaining;
+    return greatest(coalesce(v_remaining, 0), 0);
 end$$
 delimiter ;
 
