@@ -21,7 +21,7 @@ public final class QueryConstants {
                     + "ms.expiration_date, ms.status "
                     + "FROM medicine_stock ms "
                     + "JOIN medicine m ON m.id = ms.medicine_id "
-                    + "LEFT JOIN medicine_category mc "
+                    + "JOIN medicine_category mc "
                     + "ON mc.id = m.category_id "
                     + "ORDER BY m.medicine_name";
 
@@ -35,7 +35,7 @@ public final class QueryConstants {
                     + "ms.expiration_date, ms.status "
                     + "FROM medicine_stock ms "
                     + "JOIN medicine m ON m.id = ms.medicine_id "
-                    + "LEFT JOIN medicine_category mc "
+                    + "JOIN medicine_category mc "
                     + "ON mc.id = m.category_id "
                     + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
                     + "ORDER BY m.medicine_name";

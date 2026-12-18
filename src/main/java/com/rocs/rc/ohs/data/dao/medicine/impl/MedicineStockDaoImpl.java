@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,12 +99,11 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
         medicineStock.setQuantityReceived(
                 resultSet.getInt("remaining_quantity"));
         medicineStock.setStatus(resultSet.getString("status"));
-
-        java.sql.Date expirationDate = resultSet.getDate("expiration_date");
-        if (expirationDate != null) {
-            medicineStock.setExpirationDate(
-                    expirationDate.toLocalDate().atStartOfDay());
-        }
+       LocalDate expirationDate = resultSet.getObject(
+               "expiration_date", LocalDate.class);
+       if (expirationDate != null) {
+           medicineStock.setExpirationDate(expirationDate.atStartOfDay());
+       }
 
         Medicine medicine = new Medicine();
         medicine.setMedicineName(
@@ -119,5 +119,4 @@ public class MedicineStockDaoImpl implements MedicineStockDao {
 
         return medicineStock;
     }
-
 }

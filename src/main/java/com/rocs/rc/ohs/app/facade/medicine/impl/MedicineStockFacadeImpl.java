@@ -1,20 +1,11 @@
 package com.rocs.rc.ohs.app.facade.medicine.impl;
-
 import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
-<<<<<<< HEAD
 import com.rocs.rc.ohs.config.AppConfig;
 import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
 import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-=======
-import com.rocs.rc.ohs.data.dao.medicine.MedicineStockDao;
-import com.rocs.rc.ohs.data.dao.medicine.impl.MedicineStockDaoImpl;
-
->>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,16 +14,16 @@ import java.util.List;
  */
 public class MedicineStockFacadeImpl implements MedicineStockFacade {
 
-<<<<<<< HEAD
-
-
-
-    private int getLowStockThreshold(){
-            return Integer.parseInt(AppConfig.getProperty("medicine.stock.low.threshold"));
+    /**
+     * Gets all medicine stocks and use the application properties.
+     *
+     * @return list of medicine stocks
+     */
+    private int getLowStockThreshold() {
+            return Integer.parseInt(AppConfig.getProperty(
+                    "medicine.stock.low.threshold"));
     }
 
-=======
->>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
     /**
      * The data access object for medicine stock records.
      */
@@ -82,7 +73,6 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
                 medicineStockDao.searchMedicineStock(keyword.trim()));
     }
 
-<<<<<<< HEAD
     @Override
     public String getStockLevel(int quantity) {
         if (quantity <= getLowStockThreshold()) {
@@ -91,22 +81,24 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
         return "ENOUGH";
     }
 
-    @Override
-    public String getExpiryStatus(LocalDateTime expirationDate) {
-       int EXPIRING_SOON_DAYS = 30;
-       long daysUnitExpiration = ChronoUnit.DAYS.between(
-               LocalDate.now(), expirationDate.toLocalDate());
+        @Override
+        public String getExpiryStatus(LocalDateTime expirationDate) {
+           int expiringSoonDays = 30;
+            if (expirationDate == null) {
+                return "NO EXPIRY";
+            }
 
-       if (daysUnitExpiration < 0) {
-           return "Expired";
-       } else if (daysUnitExpiration <= EXPIRING_SOON_DAYS) {
-           return "EXPIRY SOON";
-       }
-        return "NOT EXPIRED";
+            LocalDate today = LocalDate.now();
+            LocalDate expiry = expirationDate.toLocalDate();
+
+            if (expiry.isBefore(today)) {
+                return "EXPIRED";
+            } else if (expiry.isBefore(today.plusDays(expiringSoonDays + 1))) {
+                return "EXPIRING SOON";
+            }
+            return "NOT EXPIRED";
     }
 
-=======
->>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
     /**
      * Keeps only the stock records with a quantity greater than zero.
      *
@@ -116,7 +108,8 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
     private List<MedicineStock> filterAvailable(List<MedicineStock> stocks) {
         List<MedicineStock> available = new ArrayList<>();
 
-        for (MedicineStock stock : stocks) {
+        for (int i = 0; i < stocks.size(); i++) {
+            MedicineStock stock = stocks.get(i);
             if (stock.getQuantityReceived() > 0) {
                 available.add(stock);
             }
@@ -124,9 +117,4 @@ public class MedicineStockFacadeImpl implements MedicineStockFacade {
 
         return available;
     }
-<<<<<<< HEAD
-
-
-=======
->>>>>>> fe875f96be092a6172e9939d1d2808a7d08c1c1f
 }

@@ -40,9 +40,7 @@ public final class Main {
 
     private static ConsultationFacade facade = new ConsultationFacadeImpl();
 
-
-    private static MedicineStockFacade medicineStockFacade =
-            new MedicineStockFacadeImpl();
+    private static MedicineStockFacade medicineStockFacade = new MedicineStockFacadeImpl();
 
 
     /**
