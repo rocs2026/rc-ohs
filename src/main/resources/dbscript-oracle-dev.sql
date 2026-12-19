@@ -535,6 +535,17 @@ begin
 end;
 /
 
+create function fn_can_dispense (p_medicine_stock_id in varchar2, p_quantity in number)
+return number
+is
+begin
+    if fn_remaining_stock(p_medicine_stock_id) - p_quantity >= 0 then
+        return 1;
+    end if;
+    return 0;
+end;
+/
+
 select fn_remaining_stock('cff69d39-caa4-4a79-978b-8927f5b0c1a4') as remaining from dual;
 select fn_remaining_stock('70aaf305-a7f5-41f1-bd0a-6ad73c042be9') as remaining from dual;
 

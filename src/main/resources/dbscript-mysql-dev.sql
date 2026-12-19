@@ -298,6 +298,15 @@ begin
 end$$
 delimiter ;
 
+delimiter $$
+create function fn_can_dispense (p_medicine_stock_id varchar(36), p_quantity int)
+returns boolean
+reads sql data
+begin
+    return fn_remaining_stock(p_medicine_stock_id) - p_quantity >= 0;
+end$$
+delimiter ;
+
 select fn_remaining_stock('cff69d39-caa4-4a79-978b-8927f5b0c1a4');
 select fn_remaining_stock('70aaf305-a7f5-41f1-bd0a-6ad73c042be9');
 
