@@ -3,7 +3,7 @@ package com.rocs.rc.ohs.data.dao.person.impl;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.person.PersonDao;
-import com.rocs.rc.ohs.data.utils.QueryConstants;
+import com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

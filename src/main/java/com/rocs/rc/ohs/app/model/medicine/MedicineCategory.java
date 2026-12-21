@@ -43,7 +43,7 @@ public class MedicineCategory {
      *
      * @param newCategoryName the name of the medicine category.
      */
-    public void setCategoryName(String newCategoryName) {
+    public void setCategoryName(String newCategoryName)  {
         this.categoryName = newCategoryName;
     }
 }
