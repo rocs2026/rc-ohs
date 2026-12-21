@@ -11,10 +11,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import static com.rocs.rc.ohs.data.utils.QueryConstants.FIND_PERSONNEL_BY_USERNAME_STATEMENT;
-import static com.rocs.rc.ohs.data.utils.QueryConstants.SELECT_LOGIN_BY_USERNAME;
-import static com.rocs.rc.ohs.data.utils.QueryConstants.UPDATE_LAST_LOGIN_DATE;
-import static com.rocs.rc.ohs.data.utils.QueryConstants.UPDATE_PASSWORD_BY_EMAIL_AND_USERNAME;
+import static com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants.FIND_PERSONNEL_BY_USERNAME_STATEMENT;
+import static com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants.SELECT_LOGIN_BY_USERNAME;
+import static com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants.UPDATE_LAST_LOGIN_DATE;
+import static com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants.UPDATE_PASSWORD_BY_EMAIL_AND_USERNAME;
 /**
  * Implements the data access operations for login accounts
  * and for resetting a forgotten password.
