@@ -4,19 +4,6 @@ import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
 import com.rocs.rc.ohs.app.model.login.Login;
 
-//import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
-//import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
-//import com.rocs.rc.ohs.app.facade.person.PersonFacade;
-//import com.rocs.rc.ohs.app.facade.person.impl.PersonFacadeImpl;
-//import com.rocs.rc.ohs.app.model.consultation.Consultation;
-//import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
-//import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
-//import com.rocs.rc.ohs.app.model.person.Person;
-//import com.rocs.rc.ohs.app.model.personnel.Personnel;
-//import com.rocs.rc.ohs.app.model.prescription.Prescription;
-//import java.time.LocalDateTime;
-//import java.util.ArrayList;
-//import java.util.List;
 import java.util.Scanner;
 
 /**
