@@ -77,12 +77,14 @@ public final class QueryConstants {
                     + "AND last_name = ?";
 
     /**
-     * Finds the personnel of the login account with the given username, so
-     * the staff who logged in is the one who handles the consultation.
+     * Finds the personnel of the login account with the given username
+     * through the person of that account, so the staff who logged in
+     * is the one who handles the consultation.
      */
     public static final String FIND_PERSONNEL_BY_USERNAME_STATEMENT =
-            "SELECT pn.id FROM personnel pn "
-                    + "JOIN login l ON l.person_id = pn.person_id "
+            "SELECT pn.id FROM login l "
+                    + "JOIN person p ON p.id = l.person_id "
+                    + "JOIN personnel pn ON pn.person_id = p.id "
                     + "WHERE l.username = ?";
 
     /**
