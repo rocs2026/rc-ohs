@@ -121,4 +121,10 @@ public final class QueryConstants {
                     + "join personnel p on p.person_id = pe.id "
                     + "where lower(pe.email) = lower(?))";
 
+    /** Selects the referrals of a patient. */
+    public static final String SELECT_REFERRALS_BY_PATIENT_ID_SQL =
+            "SELECT id, patient_id, consultation_id, personnel_id, "
+                    + "referred_to, reason_for FROM referral WHERE patient_id = ?";
+
+
 }
