@@ -28,6 +28,35 @@ public final class QueryConstants {
                     + "c.consultation_date DESC";
 
     /**
+     * Retrieves all medicine stock records.
+     */
+    public static final String SELECT_ALL_MEDICINE_STOCK =
+            "SELECT m.medicine_name, mc.category_name, m.unit, "
+                    + "ms.batch_number, "
+                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
+                    + "ms.expiration_date, ms.status "
+                    + "FROM medicine_stock ms "
+                    + "JOIN medicine m ON m.id = ms.medicine_id "
+                    + "JOIN medicine_category mc "
+                    + "ON mc.id = m.category_id "
+                    + "ORDER BY m.medicine_name";
+
+    /**
+     * Searches medicine stocks by medicine name.
+     */
+    public static final String SEARCH_MEDICINE_STOCK =
+            "SELECT m.medicine_name, mc.category_name, m.unit, "
+                    + "ms.batch_number  , "
+                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
+                    + "ms.expiration_date, ms.status "
+                    + "FROM medicine_stock ms "
+                    + "JOIN medicine m ON m.id = ms.medicine_id "
+                    + "JOIN medicine_category mc "
+                    + "ON mc.id = m.category_id "
+                    + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
+                    + "ORDER BY m.medicine_name";
+
+    /**
      * Updates the Medical record of a patient (med conditions,
      * allergies).
      */
@@ -72,34 +101,6 @@ public final class QueryConstants {
             "SELECT pn.id FROM personnel pn "
                     + "JOIN login l ON l.person_id = pn.person_id "
                     + "WHERE l.username = ?";
-    /**
-     * Retrieves all medicine stock records.
-     */
-    public static final String SELECT_ALL_MEDICINE_STOCK =
-            "SELECT m.medicine_name, mc.category_name, m.unit, "
-                    + "ms.batch_number, "
-                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
-                    + "ms.expiration_date, ms.status "
-                    + "FROM medicine_stock ms "
-                    + "JOIN medicine m ON m.id = ms.medicine_id "
-                    + "JOIN medicine_category mc "
-                    + "ON mc.id = m.category_id "
-                    + "ORDER BY m.medicine_name";
-
-    /**
-     * Searches medicine stocks by medicine name.
-     */
-    public static final String SEARCH_MEDICINE_STOCK =
-            "SELECT m.medicine_name, mc.category_name, m.unit, "
-                    + "ms.batch_number  , "
-                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
-                    + "ms.expiration_date, ms.status "
-                    + "FROM medicine_stock ms "
-                    + "JOIN medicine m ON m.id = ms.medicine_id "
-                    + "JOIN medicine_category mc "
-                    + "ON mc.id = m.category_id "
-                    + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
-                    + "ORDER BY m.medicine_name";
     /**
      * Finds the stocks of the medicine with the given name, the one that
      * expires first coming first, so the staff can prescribe it by name.
