@@ -264,7 +264,7 @@ public final class Main {
                 default:
                     patient = preEnrollee();
                     break;
-            };
+            }
             if (patient == null) {
                 return;
             }
