@@ -32,10 +32,11 @@ public class ReferralDaoImpl implements ReferralDao {
         throws IllegalArgumentException {
         if (referral == null
                 || referral.getPersonnel() == null
-                || referral.getReasonFor() == null
-                || referral.getPatientName() == null) {
+                || referral.getPatientFirstName() == null
+                || referral.getPatientLastName() == null
+                || referral.getReasonFor() == null) {
             throw new IllegalArgumentException(
-                    "Personnel, patient name, and reason for are required.");
+                    "Personnel, first name, last name, and reason for are required.");
         }
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -46,16 +47,22 @@ public class ReferralDaoImpl implements ReferralDao {
             } else {
                 statement.setString(2, referral.getPatient().getId());
             }
-            statement.setString(3, referral.getPatientName());
-            if (referral.getConsultation() == null) {
+            statement.setString(3, referral.getPatientFirstName());
+            if (referral.getPatientMiddleName() == null) {
                 statement.setNull(4, Types.VARCHAR);
             } else {
                 statement.setString(4,
-                        referral.getConsultation().getId());
+                        referral.getPatientMiddleName());
             }
-            statement.setString(5, referral.getPersonnel().getId());
-            statement.setString(6, referral.getReferredTo());
-            statement.setString(7, referral.getReasonFor());
+            statement.setString(5, referral.getPatientLastName());
+            if (referral.getConsultation() == null) {
+                statement.setNull(6, Types.VARCHAR);
+            } else {
+                statement.setString(6, referral.getConsultation().getId());
+            }
+            statement.setString(7, referral.getPersonnel().getId());
+            statement.setString(8, referral.getReferredTo());
+            statement.setString(9, referral.getReasonFor());
             if (statement.executeUpdate() != 1) {
                 throw new RuntimeException("No referral row was saved.");
             }

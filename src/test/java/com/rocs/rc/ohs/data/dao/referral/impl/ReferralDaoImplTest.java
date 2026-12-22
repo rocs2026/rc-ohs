@@ -106,9 +106,13 @@ public class ReferralDaoImplTest {
         assertEquals(NEW_ID, saved.getId());
         verify(statement).setString(1, NEW_ID);
         verify(statement).setString(2, JOWAN_ID);
-        verify(statement).setString(3, CONSULTATION_ID);
-        verify(statement).setString(5, REFERRED_TO);
-        verify(statement).setString(6, REASON);
+        verify(statement).setString(3, "Jowan");
+        verify(statement).setString(4, "Carl");
+        verify(statement).setString(5, "Quirona");
+        verify(statement).setString(6, CONSULTATION_ID);
+        verify(statement).setString(7, STAFF_ID);
+        verify(statement).setString(8, REFERRED_TO);
+        verify(statement).setString(9, REASON);
         verify(statement).executeUpdate();
     }
 
@@ -144,8 +148,8 @@ public class ReferralDaoImplTest {
         dao.add(referral);
         verify(statement).setString(2, ALLISON_ID);
         verify(statement, never()).setString(2, JOWAN_ID);
-        verify(statement).setNull(3, Types.VARCHAR);
-        verify(statement).setString(6, ALLISON_REASON);
+        verify(statement).setNull(6, Types.VARCHAR);
+        verify(statement).setString(9, ALLISON_REASON);
         verify(statement).executeUpdate();
     }
 
@@ -179,6 +183,9 @@ public class ReferralDaoImplTest {
         referral.setId(NEW_ID);
 
         referral.setPatient(person(JOWAN_ID));
+        referral.setPatientFirstName("Jowan");
+        referral.setPatientMiddleName("Carl");
+        referral.setLastName("Quirona");
         referral.setConsultation(consultation);
         referral.setPersonnel(personnel);
         referral.setReferredTo(REFERRED_TO);

@@ -21,72 +21,62 @@ public class ReferralFacadeImpl implements ReferralFacade {
     /**
      * The data access object used to save and retrieve referrals.
      */
-    private final ReferralDao referralDao = new ReferralDaoImpl();
+    private final ReferralDao referralDao;
+
+    /**
+     * Creates a facade that uses the default data access object.
+     */
+    public ReferralFacadeImpl() {
+        this(new ReferralDaoImpl());
+    }
+
+    /**
+     * Creates a facade that uses the given data access object.
+     *
+     * @param newReferralDao The DAO of the referrals.
+     */
+    public ReferralFacadeImpl (ReferralDao newReferralDao) {
+        this.referralDao = newReferralDao;
+    }
 
     /**
      * Issues a referral after checking the given information.
      * The patient, consultation, and referred to are optional,
      * if the referral is being issued during pre-enrollment.
      *
-     * @param patientId The UUID of the patient, null if none.
-     * @param patientName The name of the patient.
-     * @param consultationId The UUID of the consultation, null if none.
-     * @param personnelId The UUID of the clinic staff who issues the referral.
+     * @param patient The patient given the referral.
+     * @param personnel The clinic staff who issues the referral.
      * @param referredTo The facility, hospital, or null.
      * @param reasonFor The reason for the referral.
      * @return The issued {@link Referral}.
      * @throws IllegalArgumentException If a required value is missing.
      */
     @Override
-    public Referral issueReferral(String patientId, String patientName,
-                                  String consultationId, String personnelId,
+    public Referral issueReferral(Personnel personnel, Person patient,
                                   String referredTo, String reasonFor)
             throws IllegalArgumentException {
-        List<String> errors = new ArrayList<>();
-        if (isBlank(personnelId)) {
-           errors.add("Staff is required.");
-       }
-        if (isBlank(reasonFor)) {
-            errors.add("Reason for referral is required.");
-        }
-        if (isBlank(patientName)) {
-            errors.add("Patient name is required.");
-        }
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
-        }
-
-        Personnel personnel = new Personnel();
-        personnel.setId(personnelId.trim());
+        checkReferral(personnel, patient, reasonFor);
 
         Referral referral = new Referral();
         referral.setId(UUID.randomUUID().toString());
-        referral.setPatientName(patientName.trim());
         referral.setPersonnel(personnel);
         referral.setReasonFor(reasonFor.trim());
+        referral.setPatientFirstName(patient.getFirstName().trim());
+        referral.setPatientLastName(patient.getLastName().trim());
+        if (!isBlank(patient.getMiddleName())) {
+            referral.setPatientMiddleName(patient.getMiddleName().trim());
+        }
 
         if (!isBlank(referredTo)) {
             referral.setReferredTo(referredTo.trim());
         }
-        if (!isBlank(patientId)) {
-            Person patient = new Person();
-            patient.setId(patientId.trim());
-            referral.setPatient(patient);
+        if (!isBlank(patient.getId())) {
+            Person person = new Person();
+            person.setId(patient.getId().trim());
+            referral.setPatient(person);
         }
-        if (!isBlank(consultationId)) {
-            Consultation consultation = new Consultation();
-            consultation.setId(consultationId.trim());
-            referral.setConsultation(consultation);
-        } else if (!isBlank(patientId)) {
-            String conId = this.referralDao
-                    .findConsultationByPatientId(patientId.trim());
-            if (conId != null) {
-                Consultation consultation = new Consultation();
-                consultation.setId(conId);
-                referral.setConsultation(consultation);
-            }
-        }
-        return this.referralDao.add(referral);
+        referral.setConsultation(findConsultation(patient));
+        return referralDao.add(referral);
     }
 
     /**
@@ -105,6 +95,54 @@ public class ReferralFacadeImpl implements ReferralFacade {
         }
         return this.referralDao.findStudentByStudentNumber(
                 studentNumber.trim());
+    }
+
+    /**
+     *
+     * @param personnel
+     * @param patient
+     * @param reasonFor
+     * @throws IllegalArgumentException
+     */
+    private void checkReferral(Personnel personnel, Person patient,
+                               String reasonFor)
+            throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+        if (personnel == null || isBlank(personnel.getId())) {
+            errors.add("Staff is required.");
+        }
+        if (patient == null || isBlank(patient.getFirstName())) {
+            errors.add("First name is required.");
+        }
+        if (patient == null || isBlank(patient.getLastName())) {
+            errors.add("Last name is required.");
+        }
+        if (isBlank(reasonFor)) {
+            errors.add("Reason for referral is required.");
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(errors.toString());
+        }
+    }
+
+    /**
+     *
+     * @param patient
+     * @return
+     */
+    private Consultation findConsultation(Person patient) {
+        if (isBlank(patient.getId())) {
+            return null;
+        }
+        String id = referralDao.findConsultationByPatientId(
+                patient.getId().trim());
+        if (id == null) {
+            return null;
+        }
+
+        Consultation consultation = new Consultation();
+        consultation.setId(id);
+        return consultation;
     }
 
     /**

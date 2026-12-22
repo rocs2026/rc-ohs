@@ -15,8 +15,14 @@ public class Referral {
     /** The patient who is given a referral, null if there's none. */
     private Person patient;
 
-    /** The name of the person given the referral. */
-    private String patientName;
+    /** The first name of the patient. */
+   private String patientFirstName;
+
+   /** The middle name of the patient, null if there's none. */
+   private String patientMiddleName;
+
+   /** The last name of the patient. */
+   private String patientLastName;
 
     /** The consultation of the referral, null if there is none. */
     private Consultation consultation;
@@ -69,21 +75,57 @@ public class Referral {
     }
 
     /**
-     * Retrieves the name of the person given the referral.
+     * Retrieves the first name of the patient given the referral.
      *
-     * @return the name of the person.
+     * @return the first name.
      */
-    public String getPatientName() {
-        return patientName;
+    public String getPatientFirstName() {
+        return patientFirstName;
     }
 
     /**
-     * Sets the name of the person given the referral.
+     * Sets the first name of the patient given the referral.
      *
-     * @param newPatientName the name of the person given the referral.
+     * @param newPatientFirstName the first name of the patient.
      */
-    public void setPatientName(String newPatientName) {
-        this.patientName = newPatientName;
+    public void setPatientFirstName(String newPatientFirstName) {
+        this.patientFirstName = newPatientFirstName;
+    }
+
+    /**
+     * Retrieves the middle name of the patient given the referral.
+     *
+     * @return The middle name, null if none.
+     */
+    public String getPatientMiddleName() {
+        return patientMiddleName;
+    }
+
+    /**
+     * Sets middle name of the patient given the referral.
+     *
+     * @param newPatientMiddleName the middle name of the patient, null if none.
+     */
+    public void setPatientMiddleName(String newPatientMiddleName) {
+        this.patientMiddleName = newPatientMiddleName;
+    }
+
+    /**
+     * Retrieves the last name of the patient given the referral.
+     *
+     * @return The last name.
+     */
+    public String getPatientLastName() {
+        return patientLastName;
+    }
+
+    /**
+     * Sets the last name of the patient given the referral.
+     *
+     * @param newPatientLastName the last name of the patient.
+     */
+    public void setPatientLastName(String newPatientLastName) {
+        this.patientLastName = newPatientLastName;
     }
 
     /**

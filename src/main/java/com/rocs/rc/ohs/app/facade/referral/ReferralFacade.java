@@ -1,5 +1,7 @@
 package com.rocs.rc.ohs.app.facade.referral;
 
+import com.rocs.rc.ohs.app.model.person.Person;
+import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.referral.Referral;
 import com.rocs.rc.ohs.app.model.student.Student;
 
@@ -12,17 +14,15 @@ public interface ReferralFacade {
      * consultation, and referred to are not required, if the referral is
      * being issued during the pre-enrollment.
      *
-     * @param patientId The UUID of the patient, null if none.
-     * @param patientName The name of the patient.
-     * @param consultationId The UUID of the consultation, null if none.
-     * @param personnelId The UUID of the clinic staff.
+     * @param patient The patient given the referral. The id is null for
+     *                pre-enrollee.
+     * @param personnel The clinic staff.
      * @param referredTo The facility, hospital, or null.
      * @param reasonFor The reason for the referral.
      * @return The issued {@link Referral}
      * @throws IllegalArgumentException If a required value is missing.
      */
-    Referral issueReferral(String patientId, String patientName,
-                           String consultationId, String personnelId,
+    Referral issueReferral(Personnel personnel, Person patient,
                            String referredTo, String reasonFor)
                            throws IllegalArgumentException;
     /**
