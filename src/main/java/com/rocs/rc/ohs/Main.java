@@ -28,12 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
-import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
 import com.rocs.rc.ohs.app.model.student.Student;
-
-import java.time.format.DateTimeFormatter;
-
 /**
  * The main entry point of the clinic application.
  */
