@@ -185,7 +185,7 @@ public class ReferralDaoImplTest {
         referral.setPatient(person(JOWAN_ID));
         referral.setPatientFirstName("Jowan");
         referral.setPatientMiddleName("Carl");
-        referral.setLastName("Quirona");
+        referral.setPatientLastName("Quirona");
         referral.setConsultation(consultation);
         referral.setPersonnel(personnel);
         referral.setReferredTo(REFERRED_TO);
