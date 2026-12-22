@@ -16,8 +16,6 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.Types;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 /**

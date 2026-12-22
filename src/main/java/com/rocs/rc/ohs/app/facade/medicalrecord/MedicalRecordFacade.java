@@ -5,7 +5,7 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 
 import java.util.List;
-import java.util.List;
+
 
 /**
  * Defines the operations for managing the medical records of a patient.
@@ -34,15 +34,11 @@ public interface MedicalRecordFacade {
      * Updates a patient's medical record.
      *
      * @param medicalRecord the medical record containing updated values
-     * @return true if the medical record was updated, false otherwise
+     * @return true if the medical record was updated, false if the ID is not found
      * @throws IllegalArgumentException if the medical record or its ID is invalid
-     * @param medicalRecord the medical record to update.
-     * @return true if updated, false if the ID is not found.
-     * @throws IllegalArgumentException if the record or ID is missing.
      */
     boolean updateMedicalRecord(MedicalRecord medicalRecord)
             throws IllegalArgumentException;
-
     /**
      * Adds a new medical record for a patient.
      *

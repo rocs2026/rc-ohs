@@ -5,7 +5,6 @@ import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
-import java.util.List;
 
 /**
  * Defines the data access operations for medical records.

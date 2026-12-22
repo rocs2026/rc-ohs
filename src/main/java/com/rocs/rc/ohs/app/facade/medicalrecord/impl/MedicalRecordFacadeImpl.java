@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
@@ -8,10 +7,9 @@ import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
 import com.rocs.rc.ohs.data.dao.medicalrecord.impl.MedicalRecordDaoImpl;
 import com.rocs.rc.ohs.data.dao.person.PersonDao;
+import com.rocs.rc.ohs.data.dao.person.impl.PersonDaoImpl;
 
 import java.util.ArrayList;
-import java.util.List;
-
 import java.util.List;
 
 /**
@@ -26,11 +24,10 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
     /**
      * Initialize the facade with a person DAO.
-     *
-     * @param newPersonDao the person DAO
      */
-    public MedicalRecordFacadeImpl(PersonDao newPersonDao) {
-        this(new MedicalRecordDaoImpl(), newPersonDao);
+    public MedicalRecordFacadeImpl() {
+        // this(new MedicalRecordDaoImpl(), newPersonDao);
+        this(new MedicalRecordDaoImpl(), new PersonDaoImpl());
     }
 
     /**

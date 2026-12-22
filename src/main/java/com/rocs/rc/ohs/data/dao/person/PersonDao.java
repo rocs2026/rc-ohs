@@ -1,4 +1,3 @@
-
 package com.rocs.rc.ohs.data.dao.person;
 
 import com.rocs.rc.ohs.app.model.person.Person;
@@ -11,18 +10,22 @@ import java.util.List;
 public interface PersonDao {
 
     /**
-     * Retrieves persons whose names contain the given text.
-     * The search is not case sensitive.
      * Finds the persons with the given first and last name, so the staff
      * can pick the patient of a consultation by name.
      *
-     * @param name the full or partial name to look up.
-     * @return the list of matching persons, or an empty list if there is no match.
      * @param firstName The first name of the patient.
      * @param lastName The last name of the patient.
      * @return A list of the persons with that name.
      */
     List<Person> findPatientsByName(String firstName, String lastName);
+
+    /**
+     * Retrieves persons whose names contain the given text.
+     * The search is not case-sensitive.
+     *
+     * @param name the full or partial name to look up.
+     * @return the list of matching persons, or an empty list if there is no match.
+     */
     List<Person> findByName(String name);
 
 }

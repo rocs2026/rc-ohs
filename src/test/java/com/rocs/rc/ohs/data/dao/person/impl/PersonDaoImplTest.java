@@ -23,7 +23,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,29 +32,42 @@ import static org.mockito.Mockito.when;
  */
 class PersonDaoImplTest {
 
-    /** Tester ID. */
-    private static final String PERSON_ID =
     private static final String JOWAN_ID =
             "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    /** Test connection provider. */
+    /**
+     * Tester ID.
+     */
+    private static final String PERSON_ID = JOWAN_ID;
+
+    /**
+     * Test connection provider.
+     */
     private PersonDaoImpl.ConnectionProvider connections;
     private MockedStatic<ConnectionHelper> connectionHelper;
 
-    /** Find-persons statement. */
+    private Connection connection;
+
+    /**
+     * Find-persons statement.
+     */
     private PreparedStatement findPersons;
     private PreparedStatement statement;
 
     private ResultSet resultSet;
-    /** Person result set. */
+    /**
+     * Person result set.
+     */
     private ResultSet personResult;
 
-    /** DAO instance being tested. */
+    /**
+     * DAO instance being tested.
+     */
     private PersonDaoImpl dao;
 
     @BeforeEach
     void setUp() throws SQLException {
-        Connection connection = mock(Connection.class);
+        connection = mock(Connection.class);
         findPersons = mock(PreparedStatement.class);
         personResult = mock(ResultSet.class);
         connections = mock(PersonDaoImpl.ConnectionProvider.class);
@@ -76,16 +88,16 @@ class PersonDaoImplTest {
         List<Person> persons = dao.findByName(" Jowan ");
 
         assertEquals(2, persons.size());
-        assertEquals(PERSON_ID, persons.get(0).getId());
-        assertEquals("Jowan", persons.get(0).getFirstName());
-        assertEquals("Carl", persons.get(0).getMiddleName());
-        assertEquals("Quirona", persons.get(0).getLastName());
-        assertEquals(Gender.MALE, persons.get(0).getGender());
+        assertEquals(PERSON_ID, persons.getFirst().getId());
+        assertEquals("Jowan", persons.getFirst().getFirstName());
+        assertEquals("Carl", persons.getFirst().getMiddleName());
+        assertEquals("Quirona", persons.getFirst().getLastName());
+        assertEquals(Gender.MALE, persons.getFirst().getGender());
         assertEquals(
                 LocalDateTime.of(2005, 3, 14, 0, 0),
-                persons.get(0).getDateOfBirth());
+                persons.getFirst().getDateOfBirth());
         assertEquals("09171234501",
-                persons.get(0).getContactNumber());
+                persons.getFirst().getContactNumber());
 
         verify(findPersons).setString(1, "%jowan%");
         verify(findPersons).setString(2, "%jowan%");
@@ -100,25 +112,31 @@ class PersonDaoImplTest {
                 .thenReturn((Timestamp) null);
         when(personResult.getString("gender"))
                 .thenReturn((String) null);
-        statement = mock(PreparedStatement.class);
-        resultSet = mock(ResultSet.class);
-        when(connection.prepareStatement(anyString())).thenReturn(statement);
-        when(statement.executeQuery()).thenReturn(resultSet);
+        // Moved to testFindPatient:
+        // statement = mock(PreparedStatement.class);
+        // resultSet = mock(ResultSet.class);
+        // when(connection.prepareStatement(anyString())).thenReturn(statement);
+        // when(statement.executeQuery()).thenReturn(resultSet);
 
-        connectionHelper = mockStatic(ConnectionHelper.class);
-        connectionHelper.when(ConnectionHelper::getConnection)
-                .thenReturn(connection);
+        // Not needed with the injected ConnectionProvider:
+        // connectionHelper = mockStatic(ConnectionHelper.class);
+        // connectionHelper.when(ConnectionHelper::getConnection)
+        //         .thenReturn(connection);
         List<Person> persons = dao.findByName("Jowan");
 
-        dao = new PersonDaoImpl();
+        // dao = new PersonDaoImpl();
         assertEquals(1, persons.size());
-        assertNull(persons.get(0).getDateOfBirth());
-        assertNull(persons.get(0).getGender());
+        assertNull(persons.getFirst().getDateOfBirth());
+        assertNull(persons.getFirst().getGender());
     }
 
     @AfterEach
     void tearDown() {
-        connectionHelper.close();
+        if (connectionHelper != null) {
+            connectionHelper.close();
+        }
+    }
+
     @Test
     void findByNameMiss() throws SQLException {
         when(personResult.next()).thenReturn(false);
@@ -134,10 +152,24 @@ class PersonDaoImplTest {
      */
     @Test
     void testFindPatient() throws SQLException {
+        statement = mock(PreparedStatement.class);
+        resultSet = mock(ResultSet.class);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(resultSet);
+
         when(resultSet.next()).thenReturn(true, false);
         when(resultSet.getString("id")).thenReturn(JOWAN_ID);
         when(resultSet.getString("first_name")).thenReturn("Jowan");
         when(resultSet.getString("last_name")).thenReturn("Quirona");
+
+        List<Person> result = dao.findPatientsByName("Jowan", "Quirona");
+
+        verify(statement).setString(1, "Jowan");
+        verify(statement).setString(2, "Quirona");
+        assertEquals(JOWAN_ID, result.getFirst().getId());
+    }
+
+    @Test
     void findByNameFail() throws SQLException {
         doThrow(new SQLException("failed"))
                 .when(findPersons).executeQuery();
@@ -149,14 +181,8 @@ class PersonDaoImplTest {
     void findByNameBlank() throws SQLException {
         assertTrue(dao.findByName(null).isEmpty());
         assertTrue(dao.findByName("   ").isEmpty());
-        List<Person> result = dao.findPatientsByName("Jowan", "Quirona");
-
-        verify(statement).setString(1, "Jowan");
-        verify(statement).setString(2, "Quirona");
-        assertEquals(JOWAN_ID, result.get(0).getId());
         verify(connections, never()).get();
     }
-}
 
     private void stubPersonRow() throws SQLException {
         when(personResult.getString("id")).thenReturn(PERSON_ID);

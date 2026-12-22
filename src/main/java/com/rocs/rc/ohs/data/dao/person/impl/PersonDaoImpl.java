@@ -5,7 +5,6 @@ import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.person.PersonDao;
 import com.rocs.rc.ohs.data.utils.QueryConstants;
-import com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,18 +39,37 @@ public class PersonDaoImpl implements PersonDao {
     /**
      * Searches for persons using their name.
      *
-     * @param name the name to search
+     * @param firstName the name to search
      * @return a list of matching persons
      */
     @Override
     public List<Person> findPatientsByName(String firstName,
                                            String lastName) {
         List<Person> persons = new ArrayList<>();
-        try (Connection connection = ConnectionHelper.getConnection();
+        try (Connection connection = connections.get();
              PreparedStatement statement = connection.prepareStatement(
                      QueryConstants.FIND_PERSON_BY_NAME_STATEMENT)) {
             statement.setString(1, firstName);
             statement.setString(2, lastName);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    Person person = new Person();
+                    person.setId(resultSet.getString("id"));
+                    person.setFirstName(resultSet.getString("first_name"));
+                    person.setMiddleName(resultSet.getString("middle_name"));
+                    person.setLastName(resultSet.getString("last_name"));
+                    persons.add(person);
+                }
+            }
+        } catch (SQLException ex) {
+            System.out.println(
+                    "Could not find the patient: " + ex.getMessage());
+        }
+        return persons;
+    }
+
+    @Override
     public List<Person> findByName(String name) {
         List<Person> matchingPersons = new ArrayList<>();
 
@@ -70,23 +88,9 @@ public class PersonDaoImpl implements PersonDao {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    Person person = new Person();
-                    person.setId(resultSet.getString("id"));
-                    person.setFirstName(resultSet.getString("first_name"));
-                    person.setMiddleName(resultSet.getString("middle_name"));
-                    person.setLastName(resultSet.getString("last_name"));
-                    persons.add(person);
-                }
-            }
-        } catch (SQLException ex) {
-            System.out.println(
-                    "Could not find the patient: " + ex.getMessage());
-        }
-        return persons;
                     matchingPersons.add(mapPerson(resultSet));
                 }
             }
-
         } catch (SQLException e) {
             System.err.println("Unable to search for persons.");
             e.printStackTrace();
