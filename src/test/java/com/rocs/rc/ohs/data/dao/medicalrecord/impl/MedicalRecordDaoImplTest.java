@@ -199,7 +199,7 @@ class MedicalRecordDaoImplTest {
 
             assertEquals(1, searchResults.size());
 
-            MedicalRecordDTO dto = searchResults.getFirst();
+            MedicalRecordDTO dto = searchResults.get(0);
             assertEquals("p1", dto.getPatientId());
             assertEquals("Jowan", dto.getFirstName());
             assertEquals("A", dto.getMiddleName());
@@ -229,7 +229,7 @@ class MedicalRecordDaoImplTest {
                     dao.search("Jowan");
 
             assertEquals(1, recordsWithoutConsultation.size());
-            assertNull(recordsWithoutConsultation.getFirst().getConsultationDate());
+            assertNull(recordsWithoutConsultation.get(0).getConsultationDate());
         }
 
         /**
@@ -502,7 +502,7 @@ class MedicalRecordDaoImplTest {
                     medicalRecordDao.findByPatientName("Juan Dela Cruz");
 
             assertEquals(2, records.size());
-            assertEquals(PATIENT_ID, records.getFirst().getPatient().getId());
+            assertEquals(PATIENT_ID, records.get(0).getPatient().getId());
             assertEquals(PATIENT_ID, records.get(1).getPatient().getId());
             verify(findRecords).setString(1, "%juan dela cruz%");
         }

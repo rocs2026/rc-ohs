@@ -88,16 +88,16 @@ class PersonDaoImplTest {
         List<Person> persons = dao.findByName(" Jowan ");
 
         assertEquals(2, persons.size());
-        assertEquals(PERSON_ID, persons.getFirst().getId());
-        assertEquals("Jowan", persons.getFirst().getFirstName());
-        assertEquals("Carl", persons.getFirst().getMiddleName());
-        assertEquals("Quirona", persons.getFirst().getLastName());
-        assertEquals(Gender.MALE, persons.getFirst().getGender());
+        assertEquals(PERSON_ID, persons.get(0).getId());
+        assertEquals("Jowan", persons.get(0).getFirstName());
+        assertEquals("Carl", persons.get(0).getMiddleName());
+        assertEquals("Quirona", persons.get(0).getLastName());
+        assertEquals(Gender.MALE, persons.get(0).getGender());
         assertEquals(
                 LocalDateTime.of(2005, 3, 14, 0, 0),
-                persons.getFirst().getDateOfBirth());
+                persons.get(0).getDateOfBirth());
         assertEquals("09171234501",
-                persons.getFirst().getContactNumber());
+                persons.get(0).getContactNumber());
 
         verify(findPersons).setString(1, "%jowan%");
         verify(findPersons).setString(2, "%jowan%");
@@ -126,8 +126,8 @@ class PersonDaoImplTest {
 
         // dao = new PersonDaoImpl();
         assertEquals(1, persons.size());
-        assertNull(persons.getFirst().getDateOfBirth());
-        assertNull(persons.getFirst().getGender());
+        assertNull(persons.get(0).getDateOfBirth());
+        assertNull(persons.get(0).getGender());
     }
 
     @AfterEach
@@ -166,7 +166,7 @@ class PersonDaoImplTest {
 
         verify(statement).setString(1, "Jowan");
         verify(statement).setString(2, "Quirona");
-        assertEquals(JOWAN_ID, result.getFirst().getId());
+        assertEquals(JOWAN_ID, result.get(0).getId());
     }
 
     @Test
