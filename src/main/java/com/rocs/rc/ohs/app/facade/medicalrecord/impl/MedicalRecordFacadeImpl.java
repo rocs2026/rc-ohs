@@ -13,23 +13,19 @@ import java.util.List;
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
-    /**
-     * DAO used to access medical record data from the database.
-     */
     private final MedicalRecordDao medicalRecordDao;
 
     /**
-     * Creates the facade with the default DAO implementation.
+     * Initialize the facade with dao.
      */
     public MedicalRecordFacadeImpl() {
         this(new MedicalRecordDaoImpl());
     }
 
     /**
-     * Creates the facade using the provided DAO.
-     * This constructor is mainly used for testing.
+     * Initializes the facade with a DAO.
      *
-     * @param newMedicalRecordDao the DAO that handles medical record database operations
+     * @param newMedicalRecordDao the medical record DAO.
      */
     public MedicalRecordFacadeImpl(MedicalRecordDao newMedicalRecordDao) {
         this.medicalRecordDao = newMedicalRecordDao;
@@ -50,8 +46,8 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
     public boolean updateMedicalRecord(MedicalRecord medicalRecord)
             throws IllegalArgumentException {
         if (medicalRecord == null
-                || medicalRecord.getId() == null
-                || medicalRecord.getId().isBlank()) {
+            || medicalRecord.getId() == null
+            || medicalRecord.getId().isBlank()) {
             throw new IllegalArgumentException(
                     "A medical record with an Id is required.");
         }

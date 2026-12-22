@@ -15,29 +15,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * dao implementation for handling medical records in the database.
+ * Dao implementation for handling medical records in the database.
  */
 public class MedicalRecordDaoImpl implements MedicalRecordDao {
 
-    /**
-     * active database connection instance.
-     */
     private final Connection connection;
 
     /**
-     * default constructor that fetches connection from helper.
+     * Default constructor that fetches connection from helper.
      */
     public MedicalRecordDaoImpl() {
-        this(openConnection());
+        this(ConnectionHelper.getConnection());
     }
 
     /**
-     * overloaded constructor used for testing with mock connection.
+     * Create a DAO that uses the given database connection.
      *
-     * @param conn database connection
+     * @param newConnection connection.
      */
-    public MedicalRecordDaoImpl(Connection conn) {
-        this.connection = conn;
+    public MedicalRecordDaoImpl(Connection newConnection) {
+        this.connection = newConnection;
     }
 
     @Override
@@ -84,20 +81,6 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
         } catch (SQLException e) {
             System.err.println("Failed to update medical record: " + e.getMessage());
             return false;
-        }
-    }
-
-    /**
-     * Opens a connection to the database.
-     *
-     * @return the database connection
-     */
-    private static Connection openConnection() {
-        try {
-            return ConnectionHelper.getConnection();
-        } catch (Exception e) {
-            throw new IllegalStateException(
-                    "Failed to open the database connection", e);
         }
     }
 

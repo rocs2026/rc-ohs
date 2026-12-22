@@ -5,7 +5,6 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Defines the data access operations for medical records.
  * Dao for clinic medical records.
  */
 public interface MedicalRecordDao {
@@ -19,10 +18,12 @@ public interface MedicalRecordDao {
     List<MedicalRecordDTO> search(String keyword);
 
     /**
-     * Updates the medical conditions and allergies of a medical record.
+     * Updates modifiable fields of an existing medical record.
      *
-     * @param medicalRecord the medical record holding the new values
-     * @return true if a record was updated, false otherwise
+     * @param medicalRecord the record containing the updated values.
+     * @return true if the record was updated false if no record
+     * with the given ID exists.
      */
-    boolean updateMedicalRecord(MedicalRecord medicalRecord);
+    boolean updateMedicalRecord(
+            MedicalRecord medicalRecord);
 }

@@ -5,7 +5,7 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Defines the medical record operations available to the application.
+ * Facade for clinic medical record.
  */
 public interface MedicalRecordFacade {
 
