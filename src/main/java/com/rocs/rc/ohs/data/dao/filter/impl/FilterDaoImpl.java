@@ -11,20 +11,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Implements the data access operations for filtering medical records.
  */
 public class FilterDaoImpl implements FilterDao {
-
-    /**
-     * Logger of this class.
-     */
-    private static final Logger LOGGER =
-            Logger.getLogger(FilterDaoImpl.class.getName());
 
     /**
      * Retrieves the medical records that match the given criteria.
@@ -34,16 +25,17 @@ public class FilterDaoImpl implements FilterDao {
      * @param allergy allergy of the patient, may be null.
      * @return list of matching {@link MedicalRecord} records,
      *         or an empty list if none match.
+     * @throws RuntimeException if the database query fails.
      */
     @Override
     public List<MedicalRecord> filterMedicalRecords(String patientName,
                                                     String medicalCondition,
                                                     String allergy) {
 
-        List<MedicalRecord> records = new ArrayList<>();
-        List<String> params = new ArrayList<>();
         List<String> conditions = new ArrayList<>();
+        List<String> params = new ArrayList<>();
 
+        // "where 1 = 1" para puwedeng "and" na lang ang idagdag sa bawat filter
         StringBuilder sql = new StringBuilder(
                 "select m.id, m.medical_conditions, m.allergies, "
                         + "p.id as patient_id, p.first_name, "
@@ -70,6 +62,8 @@ public class FilterDaoImpl implements FilterDao {
         }
         sql.append(" order by p.last_name, p.first_name");
 
+        List<MedicalRecord> records = new ArrayList<>();
+
         try (Connection conn = ConnectionHelper.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
@@ -79,27 +73,35 @@ public class FilterDaoImpl implements FilterDao {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Person patient = new Person();
-                    patient.setId(rs.getString("patient_id"));
-                    patient.setFirstName(rs.getString("first_name"));
-                    patient.setMiddleName(rs.getString("middle_name"));
-                    patient.setLastName(rs.getString("last_name"));
-                    MedicalRecord record = new MedicalRecord();
-                    record.setId(rs.getString("id"));
-                    record.setPatient(patient);
-                    record.setMedicalConditions(
-                            rs.getString("medical_conditions"));
-                    record.setAllergies(rs.getString("allergies"));
-
-                    records.add(record);
+                    records.add(toMedicalRecord(rs));
                 }
             }
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE,
-                    "An exception thrown while filter medical records.", e);
+            throw new RuntimeException("Failed to filter medical records.", e);
         }
         return records;
+    }
+
+    /**
+     * Converts the current row into a medical record.
+     * @param rs result set positioned on a row.
+     * @return the medical record with its patient.
+     * @throws SQLException if a column cannot be read.
+     */
+    private MedicalRecord toMedicalRecord(ResultSet rs) throws SQLException {
+        Person patient = new Person();
+        patient.setId(rs.getString("patient_id"));
+        patient.setFirstName(rs.getString("first_name"));
+        patient.setMiddleName(rs.getString("middle_name"));
+        patient.setLastName(rs.getString("last_name"));
+
+        MedicalRecord record = new MedicalRecord();
+        record.setId(rs.getString("id"));
+        record.setPatient(patient);
+        record.setMedicalConditions(rs.getString("medical_conditions"));
+        record.setAllergies(rs.getString("allergies"));
+        return record;
     }
 
     /**
@@ -117,6 +119,6 @@ public class FilterDaoImpl implements FilterDao {
      * @return lowercase pattern wrapped in wildcards.
      */
     private String toPattern(String value) {
-        return "%" + value.trim().toLowerCase(Locale.ROOT) + "%";
+        return "%" + value.trim().toLowerCase() + "%";
     }
 }

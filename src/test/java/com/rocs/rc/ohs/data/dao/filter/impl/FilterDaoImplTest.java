@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -139,14 +140,12 @@ class FilterDaoImplTest {
     }
 
     @Test
-    void returnsEmptyOnSqlError() throws SQLException {
+    void throwsOnSqlError() throws SQLException {
         when(connection.prepareStatement(anyString()))
                 .thenThrow(new SQLException("Database error"));
 
-        List<MedicalRecord> records =
-                filterDao.filterMedicalRecords("jowan", null, null);
-
-        assertTrue(records.isEmpty());
+        assertThrows(RuntimeException.class,
+                () -> filterDao.filterMedicalRecords("jowan", null, null));
     }
 
     private String capturedSql() throws SQLException {

@@ -24,7 +24,8 @@ public interface FilterDao {
      *         or an empty list if none match or a database error occurs.
      * @see MedicalRecord
      */
-    List<MedicalRecord> filterMedicalRecords(String patientName,
-                                             String medicalCondition,
-                                             String allergy);
+    List<MedicalRecord> filterMedicalRecords(
+            String patientName,
+            String medicalCondition,
+            String allergy);
 }
