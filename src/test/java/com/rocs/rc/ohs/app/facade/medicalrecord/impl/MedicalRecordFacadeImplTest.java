@@ -1,5 +1,6 @@
 package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
+import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
@@ -14,9 +15,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Test the {@link MedicalRecordFacadeImpl}.
@@ -24,12 +32,18 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class MedicalRecordFacadeImplTest {
 
+    /**
+     * Mock DAO used to simulate database operations.
+     */
     @Mock
     private MedicalRecordDao medicalRecordDao;
 
     @Mock
     private PersonDao personDao;
 
+    /**
+     * Facade being tested.
+     */
     private MedicalRecordFacadeImpl medicalRecordFacade;
 
     /**
@@ -47,12 +61,71 @@ public class MedicalRecordFacadeImplTest {
     }
 
     /**
-     * Prepares the facade with mock dao before each
-     * test.
+     * Prepares the facade with mock dao before each test.
      */
     @BeforeEach
     void setUp() {
         medicalRecordFacade = new MedicalRecordFacadeImpl(medicalRecordDao, personDao);
+    }
+
+    /**
+     * Tests if the facade returns the matching patient record.
+     */
+    @Test
+    void testSearchFound() {
+        MedicalRecordDTO record = new MedicalRecordDTO();
+        record.setPatientId("p1");
+        record.setFirstName("Jowan");
+        record.setLastName("Quirona");
+        record.setMedicalRecordId("mr1");
+
+        when(medicalRecordDao.search("Jowan")).thenReturn(List.of(record));
+
+        List<MedicalRecordDTO> results = medicalRecordFacade.search("Jowan");
+
+        assertEquals(1, results.size());
+        assertEquals("Jowan", results.get(0).getFirstName());
+
+        verify(medicalRecordDao).search("Jowan");
+    }
+
+    /**
+     * Tests if the facade returns an empty list
+     * when no matching patient is found.
+     */
+    @Test
+    void testSearchEmpty() {
+        when(medicalRecordDao.search("Unknown")).thenReturn(List.of());
+
+        List<MedicalRecordDTO> results = medicalRecordFacade.search("Unknown");
+
+        assertTrue(results.isEmpty());
+        verify(medicalRecordDao).search("Unknown");
+    }
+
+    /**
+     * Tests if the facade passes a null keyword to the DAO.
+     */
+    @Test
+    void testSearchNull() {
+        when(medicalRecordDao.search(null)).thenReturn(List.of());
+
+        List<MedicalRecordDTO> results = medicalRecordFacade.search(null);
+
+        assertTrue(results.isEmpty());
+        verify(medicalRecordDao).search(null);
+    }
+
+    /**
+     * Tests if an exception from the DAO is passed through the facade.
+     */
+    @Test
+    void testSearchThrowsException() {
+        when(medicalRecordDao.search("Jowan"))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(RuntimeException.class,
+                () -> medicalRecordFacade.search("Jowan"));
     }
 
     private MedicalRecord buildRecord(String id, String conditions) {
@@ -121,7 +194,6 @@ public class MedicalRecordFacadeImplTest {
 
         assertTrue(result);
     }
-
 
     /**
      * Update works when chosen from multiple search results.
@@ -268,5 +340,7 @@ public class MedicalRecordFacadeImplTest {
         assertTrue(medicalRecordFacade.findMedicalRecords(null).isEmpty());
 
         verifyNoInteractions(medicalRecordDao);
+    }
+}
     }
 }

@@ -1,15 +1,20 @@
 package com.rocs.rc.ohs.data.dao.login.impl;
 
+import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -68,6 +73,48 @@ public class LoginDaoImplTest {
 
         try (MockedStatic<ConnectionHelper> helper = mockConnectionHelper(connection)) {
             assertFalse(dao.updatePassword("john.doe@example.com", "staff","NewStaff@2026"));
+        }
+    }
+
+    /**
+     * Test find staff by username.
+     * @throws SQLException
+     */
+    @Test
+    void testFindStaff() throws SQLException {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet resultSet = mock(ResultSet.class);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(resultSet);
+        when(resultSet.next()).thenReturn(true);
+        when(resultSet.getString("id"))
+                .thenReturn("b74de6ca-b83f-4c55-b896-9f517bbeac2f");
+
+        try (MockedStatic<ConnectionHelper> helper = mockConnectionHelper(connection)) {
+            Personnel result = dao.findStaffByUsername("staff");
+
+            assertEquals("b74de6ca-b83f-4c55-b896-9f517bbeac2f",
+                    result.getId());
+        }
+        verify(statement).setString(1, "staff");
+    }
+
+    /**
+     * Test find staff of an account that is not a staff.
+     * @throws SQLException
+     */
+    @Test
+    void testFindStaffNotFound() throws SQLException {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet resultSet = mock(ResultSet.class);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(resultSet);
+        when(resultSet.next()).thenReturn(false);
+
+        try (MockedStatic<ConnectionHelper> helper = mockConnectionHelper(connection)) {
+            assertNull(dao.findStaffByUsername("student"));
         }
     }
 

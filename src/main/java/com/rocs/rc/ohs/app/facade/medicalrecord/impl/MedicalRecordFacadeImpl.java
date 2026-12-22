@@ -1,6 +1,7 @@
 
 package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
+import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
@@ -9,6 +10,8 @@ import com.rocs.rc.ohs.data.dao.medicalrecord.impl.MedicalRecordDaoImpl;
 import com.rocs.rc.ohs.data.dao.person.PersonDao;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import java.util.List;
 
 /**
@@ -41,6 +44,17 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
             PersonDao newPersonDao) {
         this.medicalRecordDao = newMedicalRecordDao;
         this.personDao = newPersonDao;
+    }
+
+    /**
+     * Searches for patient medical records using a keyword.
+     *
+     * @param keyword the patient's name or identification number to search
+     * @return a list of matching medical records
+     */
+    @Override
+    public List<MedicalRecordDTO> search(String keyword) {
+        return medicalRecordDao.search(keyword);
     }
 
     @Override

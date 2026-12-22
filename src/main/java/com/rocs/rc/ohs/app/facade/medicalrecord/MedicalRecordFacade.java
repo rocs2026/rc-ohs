@@ -1,8 +1,10 @@
 package com.rocs.rc.ohs.app.facade.medicalrecord;
 
+import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 
+import java.util.List;
 import java.util.List;
 
 /**
@@ -20,8 +22,20 @@ public interface MedicalRecordFacade {
     List<Person> findPatients(String keyword);
 
     /**
-     * Updates an existing medical record.
+     * Searches for a patient by ID, name, student number or employee ID
+     * and returns the patient's medical records.
      *
+     * @param keyword the text to search for
+     * @return the matching medical records, or an empty list if none match
+     */
+    List<MedicalRecordDTO> search(String keyword);
+
+    /**
+     * Updates a patient's medical record.
+     *
+     * @param medicalRecord the medical record containing updated values
+     * @return true if the medical record was updated, false otherwise
+     * @throws IllegalArgumentException if the medical record or its ID is invalid
      * @param medicalRecord the medical record to update.
      * @return true if updated, false if the ID is not found.
      * @throws IllegalArgumentException if the record or ID is missing.
