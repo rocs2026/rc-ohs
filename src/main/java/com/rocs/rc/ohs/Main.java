@@ -244,17 +244,12 @@ public final class Main {
             Person patient = null;
             String referredTo = null;
 
-            switch (choice) {
-                case "1":
-                    patient = findPatientByStudentNumber();
-                    break;
-                case "2":
-                    patient = findPatientByName();
-                    break;
-                case "3":
-                    patient = preEnrollee();
-                    break;
-            }
+            patient = switch (choice) {
+                case "1" -> findPatientByStudentNumber();
+                case "2" -> findPatientByName();
+                case "3" -> preEnrollee();
+                default -> patient;
+            };
             if (patient == null) {
                 return;
             }

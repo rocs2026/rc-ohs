@@ -35,7 +35,7 @@ public class ReferralFacadeImpl implements ReferralFacade {
      *
      * @param newReferralDao The DAO of the referrals.
      */
-    public ReferralFacadeImpl (ReferralDao newReferralDao) {
+    public ReferralFacadeImpl(ReferralDao newReferralDao) {
         this.referralDao = newReferralDao;
     }
 
@@ -98,10 +98,11 @@ public class ReferralFacadeImpl implements ReferralFacade {
     }
 
     /**
+     * Checks the required values of a referral.
      *
-     * @param personnel
-     * @param patient
-     * @param reasonFor
+     * @param personnel The clinic staff who issues the referral.
+     * @param patient The patient given the referral.
+     * @param reasonFor The reason for the referral.
      * @throws IllegalArgumentException
      */
     private void checkReferral(Personnel personnel, Person patient,
@@ -126,9 +127,11 @@ public class ReferralFacadeImpl implements ReferralFacade {
     }
 
     /**
+     * Finds the latest consultation.
      *
-     * @param patient
-     * @return
+     * @param patient The patient given the referral.
+     * @return The latest consultation, or null if the patient has no consultation
+     * or ID.
      */
     private Consultation findConsultation(Person patient) {
         if (isBlank(patient.getId())) {
