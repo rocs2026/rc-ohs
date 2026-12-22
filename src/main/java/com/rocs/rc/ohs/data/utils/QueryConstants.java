@@ -160,6 +160,7 @@ public final class QueryConstants {
     public static final String GET_CONSULTATION_BY_PATIENT_STATEMENT =
             "SELECT id FROM consultation WHERE patient_id = ? "
                     + "ORDER BY consultation_date DESC";
+
     private QueryConstants() {
     }
 }

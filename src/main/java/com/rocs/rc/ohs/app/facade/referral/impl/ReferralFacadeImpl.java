@@ -101,7 +101,7 @@ public class ReferralFacadeImpl implements ReferralFacade {
      * Checks the required values of a referral.
      *
      * @param personnel The clinic staff who issues the referral.
-     * @param patient The patient given the referral.
+     * @param patient The patient whose information is checked.
      * @param reasonFor The reason for the referral.
      * @throws IllegalArgumentException
      */
@@ -129,7 +129,7 @@ public class ReferralFacadeImpl implements ReferralFacade {
     /**
      * Finds the latest consultation.
      *
-     * @param patient The patient given the referral.
+     * @param patient The patient whose consultation is retrieved.
      * @return The latest consultation, or null if the patient has no consultation
      * or ID.
      */

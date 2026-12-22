@@ -205,6 +205,10 @@ public final class Main {
         }
     }
 
+    /**
+     * Displays the referral menu.
+     * @param username The staff's username.
+     */
     private static void referral(String username) {
         Personnel personnel;
         try {
@@ -244,6 +248,12 @@ public final class Main {
         mainMenu(username);
     }
 
+    /**
+     * Issues a referral based on the selected option.
+     *
+     * @param personnel The staff issuing the referral.
+     * @param choice The selected referral option.
+     */
     private static void issueReferral(Personnel personnel, String choice) {
         try {
             Person patient = null;
@@ -272,6 +282,12 @@ public final class Main {
         }
     }
 
+    /**
+     * Finds student using the student number and displays
+     * the student's information.
+     *
+     * @return The {@link Person} associated with the student, null if not found.
+     */
     private static Person findPatientByStudentNumber() {
 
         System.out.print("\nStudent number: ");
@@ -291,6 +307,11 @@ public final class Main {
         return patient;
     }
 
+    /**
+     * Finds the firstname, middlename, and lastname.
+     *
+     * @return The match {@link Person}, null if not found.
+     */
     private static Person findPatientByName() {
 
         System.out.print("\nFirst name: ");
@@ -312,6 +333,11 @@ public final class Main {
         return patients.get(0);
     }
 
+    /**
+     * Collects the personal information of a pre-enrollee for issuing a referral.
+     *
+     * @return The {@link Person} containing the pre-enrollee's information.
+     */
     private static Person preEnrollee() {
 
         Person patient = new Person();
