@@ -691,10 +691,10 @@ public final class Main {
      * User input and updates med record if confirmed.
      *
      * @param scanner input scanner.
-     * @param medicalRecordFacade facade for updating records.
+     * @param recordFacade recordFacade for updating records.
      */
     private static void updateMedicalRecord(
-            Scanner scanner, MedicalRecordFacade medicalRecordFacade) {
+            Scanner scanner, MedicalRecordFacade recordFacade) {
 
         System.out.print("MEDICAL RECORD ID: ");
         String id = scanner.nextLine();
@@ -710,7 +710,7 @@ public final class Main {
 
         System.out.print("Save changes? (Yes/No): ");
         String choice = scanner.nextLine();
-        if (!choice.equalsIgnoreCase("Yes")) {
+        if (!"Yes".equalsIgnoreCase(choice)) {
             System.out.println("Changes discarded.");
             return;
         }
@@ -720,7 +720,7 @@ public final class Main {
         medicalRecord.setMedicalConditions(medicalConditions);
         medicalRecord.setAllergies(allergies);
 
-        if (medicalRecordFacade.updateMedicalRecord(medicalRecord)) {
+        if (recordFacade.updateMedicalRecord(medicalRecord)) {
             System.out.println("Medical record updated.");
         } else {
             System.out.println("No medical record found.");
@@ -730,39 +730,39 @@ public final class Main {
     /**
      * Resets a forgotten password after verifying the email and username.
      *
-     * @param sc scanner used to read input.
-     * @param loginFacade facade used for login operations.
+     * @param input scanner used to read input.
+     * @param authFacade recordFacade used for login operations.
      */
-    private static void forgotPassword(Scanner sc, LoginFacade loginFacade) {
+    private static void forgotPassword(Scanner input, LoginFacade authFacade) {
         System.out.print("EMAIL: ");
-        String email = sc.nextLine().trim();
+        String email = input.nextLine().trim();
         if (email.isEmpty()) {
             System.out.println("Please enter email");
             return;
         }
 
         System.out.print("USERNAME: ");
-        String username = sc.nextLine().trim();
+        String username = input.nextLine().trim();
         if (username.isEmpty()) {
             System.out.println("Please enter username");
             return;
         }
 
         System.out.print("NEW PASSWORD: ");
-        String newPassword = sc.nextLine();
+        String newPassword = input.nextLine();
         if (newPassword.isEmpty()) {
             System.out.println("Please enter new password");
             return;
         }
 
         System.out.print("CONFIRM PASSWORD: ");
-        String confirm = sc.nextLine();
+        String confirm = input.nextLine();
         if (!newPassword.equals(confirm)) {
             System.out.println("Passwords do not match");
             return;
         }
 
-        if (loginFacade.forgotPassword(email, username, newPassword)) {
+        if (authFacade.forgotPassword(email, username, newPassword)) {
             System.out.println("Password updated successfully");
         } else {
             System.out.println("Email and username do not match any account");
@@ -772,11 +772,11 @@ public final class Main {
     /**
      * Opens the options for managing patient medical records.
      *
-     * @param sc scanner for menu input.
-     * @param facade provides medical record functions.
+     * @param input scanner for menu input.
+     * @param recordFacade provides medical record functions.
      */
     private static void medicalRecordMenu(
-            Scanner sc, MedicalRecordFacade facade) {
+            Scanner input, MedicalRecordFacade recordFacade) {
 
         String choice = "";
 
@@ -786,12 +786,12 @@ public final class Main {
             System.out.println("2. View patient medical records");
             System.out.println("0. Logout");
 
-            choice = ask(sc, "Choose");
+            choice = ask(input, "Choose");
 
             if ("1".equals(choice)) {
-                addMedicalRecord(sc, facade);
+                addMedicalRecord(input, recordFacade);
             } else if ("2".equals(choice)) {
-                viewMedicalRecords(sc, facade);
+                viewMedicalRecords(input, recordFacade);
             } else if (!"0".equals(choice)) {
                 System.out.println("Invalid choice");
             }
@@ -801,44 +801,43 @@ public final class Main {
     /**
      * Collects the details for a new medical record.
      *
-     * @param sc input scanner.
-     * @param facade provides medical record functions.
+     * @param input input scanner.
+     * @param recordFacade provides medical record functions.
      */
     private static void addMedicalRecord(
-            Scanner sc, MedicalRecordFacade facade) {
+            Scanner input, MedicalRecordFacade recordFacade) {
 
-        Person patient = choosePatient(sc, facade);
+        Person patient = choosePatient(input, recordFacade);
         if (patient == null) {
             return;
         }
 
-        String conditions = ask(sc, "Medical Conditions");
-        String allergies = ask(sc, "Allergies");
+        String conditions = ask(input, "Medical Conditions");
+        String allergies = ask(input, "Allergies");
 
         if (conditions.isBlank() || allergies.isBlank()) {
             System.out.println("Please enter medical conditions and allergies.");
             return;
         }
 
-        // TODO: save using the facade's add method
         System.out.println("Medical record not saved: saving is not implemented yet.");
     }
 
     /**
      * Displays the medical records associated with a patient.
      *
-     * @param sc scanner for patient name input.
-     * @param facade retrieves patient records.
+     * @param input scanner for patient name input.
+     * @param recordFacade retrieves patient records.
      */
     private static void viewMedicalRecords(
-            Scanner sc, MedicalRecordFacade facade) {
+            Scanner input, MedicalRecordFacade recordFacade) {
 
-        Person patient = choosePatient(sc, facade);
+        Person patient = choosePatient(input, recordFacade);
         if (patient == null) {
             return;
         }
 
-        List<MedicalRecord> records = facade.findMedicalRecords(patient);
+        List<MedicalRecord> records = recordFacade.findMedicalRecords(patient);
         if (records.isEmpty()) {
             System.out.println("No medical records found");
             return;
@@ -855,15 +854,15 @@ public final class Main {
     /**
      * Searches for a patient and lets the user pick one.
      *
-     * @param sc input scanner.
-     * @param facade finds patients by name.
+     * @param input input scanner.
+     * @param recordFacade finds patients by name.
      * @return the chosen patient, or null if none was chosen.
      */
     private static Person choosePatient(
-            Scanner sc, MedicalRecordFacade facade) {
+            Scanner input, MedicalRecordFacade recordFacade) {
 
-        String keyword = ask(sc, "Patient name");
-        List<Person> patients = facade.findPatients(keyword);
+        String keyword = ask(input, "Patient name");
+        List<Person> patients = recordFacade.findPatients(keyword);
 
         if (patients.isEmpty()) {
             System.out.println("No patient found.");
@@ -883,15 +882,16 @@ public final class Main {
                     + " | Contact: " + p.getContactNumber());
         }
 
+        int number;
         try {
-            int number = Integer.parseInt(
-                    ask(sc, "Choose a patient number").trim());
-
-            if (number >= 1 && number <= patients.size()) {
-                return patients.get(number - 1);
-            }
+            number = Integer.parseInt(
+                    ask(input, "Choose a patient number").trim());
         } catch (NumberFormatException e) {
-            // Non-numeric input falls through to the message below
+            number = 0; // treated as an invalid choice
+        }
+
+        if (number >= 1 && number <= patients.size()) {
+            return patients.get(number - 1);
         }
 
         System.out.println("Invalid choice");
@@ -901,12 +901,12 @@ public final class Main {
     /**
      * Reads a value entered by the user.
      *
-     * @param sc scanner receiving the input.
+     * @param input scanner receiving the input.
      * @param label prompt displayed to the user.
      * @return entered text.
      */
-    private static String ask(Scanner sc, String label) {
+    private static String ask(Scanner input, String label) {
         System.out.print(label + ": ");
-        return sc.nextLine();
+        return input.nextLine();
     }
 }
