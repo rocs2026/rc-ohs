@@ -1,6 +1,7 @@
 package com.rocs.rc.ohs.app.facade.filter.impl;
 
 import com.rocs.rc.ohs.app.facade.filter.FilterFacade;
+import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.data.dao.filter.FilterDao;
 import com.rocs.rc.ohs.data.dao.filter.impl.FilterDaoImpl;
@@ -66,5 +67,21 @@ public class FilterFacadeImpl implements FilterFacade {
     @Override
     public List<MedicalRecord> findByAllergy(String allergy) {
         return filterDao.filterMedicalRecords(null, null, allergy);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<MedicalRecord> findByStudentNumber(String studentNumber) {
+        return filterDao.findByStudentNumber(studentNumber);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Consultation> findConsultationsByPatientId(String patientId) {
+        return filterDao.findConsultationsByPatientId(patientId);
     }
 }
