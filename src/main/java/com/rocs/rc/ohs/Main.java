@@ -35,7 +35,7 @@ import java.util.Set;
 
 import com.rocs.rc.ohs.app.model.student.Student;
 /**
- * The main entry point of the clinic application.
+ * The main entry point of the Clinic IS application.
  */
 public final class Main {
 
