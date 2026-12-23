@@ -552,9 +552,12 @@ public final class Main {
 
         for (int i = 0; i < patients.size(); i++) {
             Person person = patients.get(i);
+            String middleName = person.getMiddleName() == null
+                    ? "" : person.getMiddleName() + " ";
+
             System.out.println("[" + (i + 1) + "] "
                     + person.getFirstName() + " "
-                    + person.getMiddleName() + " "
+                    + middleName
                     + person.getLastName()
                     + " (ID: " + person.getId() + ")");
         }
