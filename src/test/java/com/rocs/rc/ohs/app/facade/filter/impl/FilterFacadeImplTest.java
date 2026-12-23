@@ -63,7 +63,7 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void PassesOnlyPatientName() {
+    void passesOnlyPatientName() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords("Juan", null, null))
                 .thenReturn(expected);
@@ -75,7 +75,7 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void PassesOnlyMedicalCondition() {
+    void passesOnlyMedicalCondition() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords(null, "Asthma", null))
                 .thenReturn(expected);
@@ -88,7 +88,7 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void Allergy_passesOnlyAllergy() {
+    void passesOnlyAllergy() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords(null, null, "Peanut"))
                 .thenReturn(expected);

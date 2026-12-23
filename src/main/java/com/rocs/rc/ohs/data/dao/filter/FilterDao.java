@@ -13,9 +13,9 @@ public interface FilterDao {
     /**
      * Retrieves the medical records that match all the given criteria.
      * A null or blank criterion is ignored.
-     * @param patientName name of the patient, may be null.
-     * @param medicalCondition medical condition of the patient, may be null.
-     * @param allergy allergy of the patient, may be null.
+     * @param patientName name of the patient, may be null or blank.
+     * @param medicalCondition medical condition of the patient, may be null or blank.
+     * @param allergy allergy of the patient, may be null or blank.
      * @return list of matching {@link MedicalRecord} records,
      *         or an empty list if none match.
      */
