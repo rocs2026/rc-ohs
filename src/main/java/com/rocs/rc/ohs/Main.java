@@ -28,7 +28,7 @@ import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
 import java.time.format.DateTimeFormatter;
 
 /**
- * The main entry point of the clinic application.
+ * The main entry point of the Clinic IS application.
  */
 public final class Main {
 

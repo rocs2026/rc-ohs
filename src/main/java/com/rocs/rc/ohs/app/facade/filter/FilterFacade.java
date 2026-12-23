@@ -24,7 +24,7 @@ public interface FilterFacade {
                                              String allergy);
 
     /**
-     * Searches for records using a patient's first, last or full name.
+     * Finds records by a patient's first, last, or full name.
      * @param patientName name of the patient.
      * @return records of every patient whose name contains the value.
      */

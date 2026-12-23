@@ -6,7 +6,8 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Defines the data access operations for filtering medical records.
+ * Defines the data access operations for searching medical records
+ * and consultation history.
  */
 public interface FilterDao {
 
