@@ -2,11 +2,18 @@ package com.rocs.rc.ohs.app.facade.referral.impl;
 
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
+import com.rocs.rc.ohs.app.model.referral.Referral;
+import com.rocs.rc.ohs.data.dao.referral.ReferralDao;
+import com.rocs.rc.ohs.data.dao.referral.impl.ReferralDaoImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests the validation of the {@link ReferralFacadeImpl} class.
@@ -52,5 +59,44 @@ public class ReferralFacadeImplTest {
         );
 
         assertEquals("Reason for referral is required.", error.getMessage());
+    }
+
+
+    @Test
+    void testViewReferrals() {
+        ReferralFacadeImpl viewFacade = facadeWith(new Referral());
+
+        assertEquals(1, viewFacade.viewReferrals("  2026-0001  ").size());
+        assertTrue(viewFacade.viewReferrals("2026-0002").isEmpty());
+    }
+
+    @Test
+    void testViewReferralsWithInvalidStudentNumber() {
+        ReferralFacadeImpl viewFacade = facadeWith(new Referral());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> viewFacade.viewReferrals(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> viewFacade.viewReferrals(""));
+        assertThrows(IllegalArgumentException.class,
+                () -> viewFacade.viewReferrals("   "));
+    }
+
+    /**
+     * Creates a facade with a fake DAO.
+     *
+     * @param referral The referral of student 2026-0001.
+     * @return The facade to test.
+     */
+    private ReferralFacadeImpl facadeWith(Referral referral) {
+        ReferralDao dao = new ReferralDaoImpl() {
+            @Override
+            public List<Referral> findByStudentNumber(String studentNumber) {
+                return "2026-0001".equals(studentNumber)
+                        ? Collections.singletonList(referral)
+                        : Collections.emptyList();
+            }
+        };
+        return new ReferralFacadeImpl(dao);
     }
 }

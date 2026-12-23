@@ -6,6 +6,7 @@ import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.referral.Referral;
 import com.rocs.rc.ohs.app.model.student.Student;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
+import com.rocs.rc.ohs.data.utils.QueryConstants;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,15 +17,20 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
 
 /**
  * Tests the {@link ReferralDaoImpl} class without a real database.
@@ -163,6 +169,47 @@ public class ReferralDaoImplTest {
                 () -> dao.add(referral));
     }
 
+
+    @Test
+    void testFindByStudentNumber() throws SQLException {
+
+        when(resultSet.next()).thenReturn(true, true, false, false);
+        when(resultSet.getString("id")).thenReturn("1", "2");
+        when(resultSet.getString("patient_id")).thenReturn(JOWAN_ID);
+        when(resultSet.getString("reason_for")).thenReturn(REASON);
+        when(resultSet.getString("referred_to"))
+                .thenReturn(REFERRED_TO, (String) null);
+
+        List<Referral> referrals = dao.findByStudentNumber(JOWAN_NUMBER);
+
+        assertEquals(2, referrals.size());
+        assertEquals("1", referrals.get(0).getId());
+        assertEquals(JOWAN_ID, referrals.get(0).getPatient().getId());
+        assertEquals(REASON, referrals.get(0).getReasonFor());
+        assertEquals(REFERRED_TO, referrals.get(0).getReferredTo());
+        assertNull(referrals.get(1).getReferredTo());
+
+        assertTrue(dao.findByStudentNumber("2026-0002").isEmpty());
+
+        verify(statement).setString(1, JOWAN_NUMBER);
+        verify(statement).setString(1, "2026-0002");
+        verify(connection, times(2)).prepareStatement(
+                QueryConstants.GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT);
+    }
+
+    @Test
+    void testFindByStudentNumberErrors() throws SQLException {
+        assertThrows(IllegalArgumentException.class,
+                () -> dao.findByStudentNumber(null));
+
+        when(connection.prepareStatement(anyString()))
+                .thenThrow(new SQLException("Database error"));
+
+        assertThrows(RuntimeException.class,
+                () -> dao.findByStudentNumber(JOWAN_NUMBER));
+    }
+
+
     private Person person(String id){
         Person patient = new Person();
         patient.setId(id);
@@ -191,6 +238,8 @@ public class ReferralDaoImplTest {
         referral.setReferredTo(REFERRED_TO);
         referral.setReasonFor(REASON);
         return referral;
+
+
 
     }
 }

@@ -144,6 +144,14 @@ public final class QueryConstants {
                     + "personnel_id, referred_to, reason_for) "
                     + "VALUES (?,?,?,?,?,?,?,?,?)";
 
+
+    /** Selects the referrals of the student with a student number. */
+    public static final String GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT =
+            "SELECT r.id, r.patient_id, r.referred_to, r.reason_for "
+                    + "FROM referral r "
+                    + "JOIN student s ON s.person_id = r.patient_id "
+                    + "WHERE s.student_number = ?";
+
     /**
      * Retrieves the student with the given student number,
      * together with the name of the person.

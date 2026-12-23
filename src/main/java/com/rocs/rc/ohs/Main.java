@@ -693,6 +693,7 @@ public final class Main {
         }
     }
 
+
     /**
      * Displays the referrals of a student.
      */
