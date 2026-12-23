@@ -1,51 +1,56 @@
 package com.rocs.rc.ohs.app.facade.referral.impl;
 
-import com.rocs.rc.ohs.app.model.referral.Referral;
-import com.rocs.rc.ohs.data.dao.referral.ReferralDao;
-import com.rocs.rc.ohs.data.dao.referral.impl.ReferralDaoImpl;
+import com.rocs.rc.ohs.app.model.person.Person;
+import com.rocs.rc.ohs.app.model.personnel.Personnel;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import static org.junit.jupiter.api.Assertions.*;
+/**
+ * Tests the validation of the {@link ReferralFacadeImpl} class.
+ */
+public class ReferralFacadeImplTest {
 
-class ReferralFacadeImplTest {
+    /** The ID of Jowan, the student who is given the referral. */
+    private static final String JOWAN_ID =
+            "f04cac48-889d-4a62-9a2b-a274406ece20";
 
-    private ReferralFacadeImpl facadeWith(Referral referral) {
-        ReferralDao dao = new ReferralDaoImpl() {
-            @Override
-            public List<Referral> findByStudentNumber(String studentNumber) {
-                return "2026-0001".equals(studentNumber)
-                        ? Collections.singletonList(referral)
-                        : Collections.emptyList();
-            }
-        };
-        return new ReferralFacadeImpl(dao);
+    /** The ID of the clinic staff who issues the referral. */
+    private static final String PERSONNEL_ID =
+            "64ffaffe-79b5-4690-bbd4-587507b6859c";
+
+    /** The facility the student is referred to. */
+    private static final String REFERRED_TO =
+            "City Health Clinic";
+
+    private ReferralFacadeImpl facade;
+
+    /** Creates the facade before each test. */
+    @BeforeEach
+    void setUp(){
+        facade = new ReferralFacadeImpl();
     }
 
+    // TC5 Cannot be issued when the reason for referral is blank.
     @Test
-    void viewReferrals() {
-        Referral referral = new Referral();
-        referral.setReasonFor("Persistent fever");
-        ReferralFacadeImpl facade = facadeWith(referral);
+    void testIssueWithBlankReason(){
+        Personnel personnel = new Personnel();
+        personnel.setId(PERSONNEL_ID);
 
-        List<Referral> result = facade.viewReferrals("  2026-0001  ");
-        assertEquals(1, result.size());
-        assertEquals("Persistent fever", result.get(0).getReasonFor());
+        Person patient = new Person();
+        patient.setId(JOWAN_ID);
+        patient.setFirstName("Jowan");
+        patient.setMiddleName("Carl");
+        patient.setLastName("Quirona");
 
-        assertTrue(facade.viewReferrals("2026-0002").isEmpty());
-    }
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> facade.issueReferral(personnel, patient,
+                        REFERRED_TO, "")
+        );
 
-    @Test
-    void viewReferralsRejectsInvalidStudentNumber() {
-        ReferralFacadeImpl facade = facadeWith(new Referral());
-
-        assertThrows(IllegalArgumentException.class,
-                () -> facade.viewReferrals(null));
-        assertThrows(IllegalArgumentException.class,
-                () -> facade.viewReferrals(""));
-        assertThrows(IllegalArgumentException.class,
-                () -> facade.viewReferrals("   "));
+        assertEquals("Reason for referral is required.", error.getMessage());
     }
 }

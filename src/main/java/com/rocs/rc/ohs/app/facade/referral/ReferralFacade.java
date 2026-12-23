@@ -1,21 +1,36 @@
 package com.rocs.rc.ohs.app.facade.referral;
 
+import com.rocs.rc.ohs.app.model.person.Person;
+import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.referral.Referral;
-
-import java.util.List;
+import com.rocs.rc.ohs.app.model.student.Student;
 
 /**
- * Defines the referral operations used by the console menu.
+ * Defines the referral operations of the clinic system.
  */
 public interface ReferralFacade {
-
     /**
-     * Retrieves the referrals of the student with the given student number.
+     * Issues a referral after checking the given information. The patient,
+     * consultation, and referred to are not required, if the referral is
+     * being issued during the pre-enrollment.
      *
-     * @param studentNumber The student number of the student.
-     * @return The referrals of the student, or an empty list if there is none.
-     * @throws IllegalArgumentException If the student number is blank.
+     * @param patient The patient given the referral. The id is null for
+     *                pre-enrollee.
+     * @param personnel The clinic staff.
+     * @param referredTo The facility, hospital, or null.
+     * @param reasonFor The reason for the referral.
+     * @return The issued {@link Referral}
+     * @throws IllegalArgumentException If a required value is missing.
      */
-    List<Referral> viewReferrals(String studentNumber)
-            throws IllegalArgumentException;
+    Referral issueReferral(Personnel personnel, Person patient,
+                           String referredTo, String reasonFor)
+                           throws IllegalArgumentException;
+    /**
+     * Retrieves the student with the given student number.
+     * @param studentNumber The student number of the student.
+     * @return The {@link Student}
+     * @throws IllegalArgumentException
+     */
+    Student findStudentByStudentNumber(String studentNumber)
+        throws IllegalArgumentException;
 }

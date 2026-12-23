@@ -134,14 +134,32 @@ public final class QueryConstants {
                     + "join personnel p on p.person_id = pe.id "
                     + "where lower(pe.email) = lower(?))";
 
+    /**
+     * Saves a referral when the clinic staff issues it to patient,
+     * after a consultation or during pre-enrollment.
+     */
+    public static final String ADD_REFERRAL_STATEMENT =
+            "INSERT INTO referral (id, patient_id, patient_first_name, "
+                    + "patient_middle_name, patient_last_name, consultation_id, "
+                    + "personnel_id, referred_to, reason_for) "
+                    + "VALUES (?,?,?,?,?,?,?,?,?)";
 
-    /** Selects the referrals of the student with a student number. */
-    public static final String GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT =
-            "SELECT r.id, r.patient_id, r.referred_to, r.reason_for "
-                    + "FROM referral r "
-                    + "JOIN student s ON s.person_id = r.patient_id "
+    /**
+     * Retrieves the student with the given student number,
+     * together with the name of the person.
+     */
+    public static final String GET_STUDENT_BY_STUDENT_NUMBER_STATEMENT =
+            "SELECT s.id AS student_id, s.student_number, "
+                    + "p.id AS person_id, p.first_name, p.middle_name, "
+                    + "p.last_name FROM student s "
+                    + "JOIN person p ON p.id = s.person_id "
                     + "WHERE s.student_number = ?";
-
+    /**
+     * Retrieves the ID of the latest consultation of a patient.
+     */
+    public static final String GET_CONSULTATION_BY_PATIENT_STATEMENT =
+            "SELECT id FROM consultation WHERE patient_id = ? "
+                    + "ORDER BY consultation_date DESC";
 
     private QueryConstants() {
     }

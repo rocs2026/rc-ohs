@@ -1,25 +1,42 @@
 package com.rocs.rc.ohs.data.dao.referral;
 
 import com.rocs.rc.ohs.app.model.referral.Referral;
-
-import java.util.List;
+import com.rocs.rc.ohs.app.model.student.Student;
 
 
 /**
- * Define the data access for the referrals.
+ * Defines the data access operations for referral.
  */
-
 public interface ReferralDao {
 
     /**
-     * Retrieves the referrals of the student with the given student number.
+     * Saves a new referral.
+     *
+     * @param referral The referral to save.
+     * @return The saved {@link Referral}.
+     * @throws IllegalArgumentException If a required value is null.
+     */
+    Referral add(Referral referral)
+        throws IllegalArgumentException;
+
+    /**
+     * Retrieves the student with the given student number,
+     * so the clinic staff can see who is given the referral.
      *
      * @param studentNumber The student number of the student.
-     * @return The referrals of the student, or an empty list if there is none.
-     * @throws IllegalArgumentException If the student number is null.
+     * @return The {@link Student}, or null if not found.
+     * @throws IllegalArgumentException
      */
-    List<Referral> findByStudentNumber(String studentNumber)
-            throws IllegalArgumentException;
+    Student findStudentByStudentNumber(String studentNumber)
+        throws IllegalArgumentException;
 
+    /**
+     * Retrieves the ID of the consultation of a patient.
+     *
+     * @param patientId The UUID of the patient.
+     * @return The consultation, null if the patient has none.
+     * @throws IllegalArgumentException If the patient ID is null.
+     */
+    String findConsultationByPatientId(String patientId)
+        throws IllegalArgumentException;
 }
-
