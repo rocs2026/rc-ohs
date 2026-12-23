@@ -1,18 +1,15 @@
 package com.rocs.rc.ohs;
 
-import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
 import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
+import com.rocs.rc.ohs.app.facade.filter.FilterFacade;
+import com.rocs.rc.ohs.app.facade.filter.impl.FilterFacadeImpl;
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
 import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
-import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
-import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
 import com.rocs.rc.ohs.app.facade.person.PersonFacade;
 import com.rocs.rc.ohs.app.facade.person.impl.PersonFacadeImpl;
-import com.rocs.rc.ohs.app.facade.referral.ReferralFacade;
-import com.rocs.rc.ohs.app.facade.referral.impl.ReferralFacadeImpl;
 import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
 import com.rocs.rc.ohs.app.model.login.Login;
@@ -21,15 +18,15 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
-import com.rocs.rc.ohs.app.model.referral.Referral;
-
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import com.rocs.rc.ohs.app.model.student.Student;
+import com.rocs.rc.ohs.app.facade.medicine.MedicineStockFacade;
+import com.rocs.rc.ohs.app.facade.medicine.impl.MedicineStockFacadeImpl;
+import java.time.format.DateTimeFormatter;
+
 /**
  * The main entry point of the clinic application.
  */
@@ -47,7 +44,7 @@ public final class Main {
 
     private static MedicineStockFacade medicineStockFacade = new MedicineStockFacadeImpl();
 
-    private static ReferralFacade referralFacade = new ReferralFacadeImpl();
+    private static FilterFacade filterFacade = new FilterFacadeImpl();
 
 
     /**
@@ -173,7 +170,7 @@ public final class Main {
         System.out.println("[1] Medical Records");
         System.out.println("[2] Consultation");
         System.out.println("[3] Medicine Inventory");
-        System.out.println("[4] Referral");
+        System.out.println("[4] Search Filter");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
         System.out.print("Choose: ");
@@ -190,7 +187,7 @@ public final class Main {
                 medicineInventoryMenu(username);
                 break;
             case "4":
-                referral(username);
+                searchFilterMenu(username);
                 break;
             case "x":
                 main(new String[]{});
@@ -200,200 +197,6 @@ public final class Main {
                 break;
         }
     }
-
-    /**
-     * Displays the referral menu.
-     * @param username The staff's username.
-     */
-    private static void referral(String username) {
-        Personnel personnel;
-        try {
-            personnel = loginFacade.findStaffByUsername(username);
-        } catch (IllegalArgumentException ex) {
-            System.out.println("Cannot start");
-            return;
-        }
-        if (personnel == null) {
-            System.out.println("Staff not found.");
-            return;
-        }
-
-        String choice = "";
-        while (!"0".equals(choice)) {
-            System.out.println("---------------------------------------------------");
-            System.out.println("[1] Issue referral using student number");
-            System.out.println("[2] Issue referral using name");
-            System.out.println("[3] Pre-enrollment");
-            System.out.println("[4] View Referrals");
-            System.out.println("[0] Return to Main Menu");
-            System.out.print("Choose: ");
-            choice = sc.nextLine().trim();
-
-            switch (choice) {
-                case "1":
-                case "2":
-                case "3":
-                    issueReferral(personnel, choice);
-                    break;
-                case "4":
-                    viewReferrals();
-                    break;
-                case "0":
-                    break;
-                default:
-                    System.out.println("Invalid Choice.");
-                    break;
-            }
-        }
-        mainMenu(username);
-    }
-
-    /**
-     * Issues a referral based on the selected option.
-     *
-     * @param personnel The staff issuing the referral.
-     * @param choice The selected referral option.
-     */
-    private static void issueReferral(Personnel personnel, String choice) {
-        try {
-            Person patient = null;
-            String referredTo = null;
-
-            switch (choice) {
-                case "1":
-                    patient = findPatientByStudentNumber();
-                    break;
-                case "2":
-                    patient = findPatientByName();
-                    break;
-                default:
-                    patient = preEnrollee();
-                    break;
-            }
-            if (patient == null) {
-                return;
-            }
-            if (!"3".equals(choice)) {
-                System.out.print("Referred to (press enter to skip): ");
-                referredTo = sc.nextLine();
-            }
-            System.out.print("Reason for referral: ");
-            String reasonFor = sc.nextLine();
-
-            referralFacade.issueReferral(personnel, patient, referredTo, reasonFor);
-            System.out.println("Referral issued successfully.");
-        } catch (IllegalArgumentException ex) {
-            System.out.println("Cannot issue referral.");
-        }
-    }
-
-    /**
-     * Finds student using the student number and displays
-     * the student's information.
-     *
-     * @return The {@link Person} associated with the student, null if not found.
-     */
-    private static Person findPatientByStudentNumber() {
-
-        System.out.print("\nStudent number: ");
-        Student student = referralFacade.findStudentByStudentNumber(sc.nextLine());
-        if (student == null) {
-            System.out.println("Student number not found.");
-            return null;
-        }
-        Person patient = student.getPerson();
-        String name = patient.getLastName() + ", " + patient.getFirstName();
-        if (patient.getMiddleName() != null) {
-            name = name + " " + patient.getMiddleName();
-        }
-
-        System.out.println("Student number: " + student.getStudentNumber());
-        System.out.println("Name: " + name);
-        return patient;
-    }
-
-    /**
-     * Finds the firstname, middlename, and lastname.
-     *
-     * @return The match {@link Person}, null if not found.
-     */
-    private static Person findPatientByName() {
-
-        System.out.print("\nFirst name: ");
-        String firstName = sc.nextLine();
-        System.out.print("Middle name (press enter to skip): ");
-        String middleName = sc.nextLine();
-        System.out.print("Last name: ");
-        String lastName = sc.nextLine();
-
-        List<Person> patients = personFacade.findPatientsByName(
-                firstName, middleName, lastName);
-        if (patients.isEmpty()) {
-            System.out.println("No record found.");
-            return null;
-        }
-        if (patients.size() > 1) {
-            return choosePatient(patients);
-        }
-        return patients.get(0);
-    }
-
-    /**
-     * Collects the personal information of a pre-enrollee for issuing a referral.
-     *
-     * @return The {@link Person} containing the pre-enrollee's information.
-     */
-    private static Person preEnrollee() {
-
-        Person patient = new Person();
-        System.out.print("\nFirst name: ");
-        patient.setFirstName(sc.nextLine());
-        System.out.print("Middle name (press enter to skip): ");
-        patient.setMiddleName(sc.nextLine());
-        System.out.print("Last name: ");
-        patient.setLastName(sc.nextLine());
-        return patient;
-    }
-
-
-    /**
-     * Displays the referrals of a patient by name.
-     */
-    private static void viewReferrals() {
-
-        System.out.print("First name: ");
-        String firstName = sc.nextLine();
-        System.out.print("Middle name (leave blank only if none): ");
-        String middleName = sc.nextLine();
-        System.out.print("Last name: ");
-        String lastName = sc.nextLine();
-
-        try {
-            List<Referral> referrals = referralFacade.viewReferrals(
-                    firstName, middleName, lastName);
-
-            if (referrals.isEmpty()) {
-                System.out.println("No referrals found.");
-                return;
-            }
-
-            System.out.println("Referrals");
-
-            for (Referral referral : referrals) {
-                System.out.println("Reason: " + referral.getReasonFor());
-
-                String referredTo = referral.getReferredTo();
-                if (referredTo != null && !referredTo.isBlank()) {
-                    System.out.println("Referred to: " + referredTo);
-                }
-            }
-        } catch (IllegalArgumentException ex) {
-            System.out.println("Invalid input: " + ex.getMessage());
-        } catch (RuntimeException ex) {
-            System.out.println("Something went wrong: " + ex.getMessage());
-        }
-    }
-
 
     /**
      * Displays the medicine inventory options.
@@ -481,10 +284,135 @@ public final class Main {
         System.out.println(stocks.size() + " records found.");
     }
 
+    /**
+     * Displays the search filter options for medical records.
+     *
+     * @param username The username of the logged-in staff.
+     */
+    private static void searchFilterMenu(String username) {
+        try {
+            loginFacade.findStaffByUsername(username);
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Access denied: " + ex.getMessage());
+            mainMenu(username);
+            return;
+        }
+
+        while (true) {
+            System.out.println("--------------------------------------------------");
+            System.out.println("Patient Search");
+            System.out.println("--------------------------------------------------");
+            String input = ask("Enter patient ID or name (0 to go back)")
+                    .trim().replaceAll("\\s+", " ");
+
+            if ("0".equals(input)) {
+                break;
+            }
+            if (input.isEmpty()) {
+                continue;
+            }
+
+            try {
+                searchPatient(input);
+            } catch (RuntimeException ex) {
+                System.out.println("Something went wrong: " + ex.getMessage());
+            }
+        }
+
+        mainMenu(username);
+    }
+
+    /**
+     * Searches by patient ID if the input has a number, otherwise by name.
+     *
+     * @param input The patient ID or name typed by the user.
+     */
+    private static void searchPatient(String input) {
+        if (input.matches(".*\\d.*")) {
+            if (!input.matches("[A-Za-z0-9-]+")) {
+                System.out.println("Invalid search input");
+                return;
+            }
+            printRecords(filterFacade.findByStudentNumber(input));
+            return;
+        }
+
+        if (!input.matches("\\p{L}[\\p{L} .,'-]*")) {
+            System.out.println("Invalid search input");
+            return;
+        }
+        printRecords(filterFacade.filterMedicalRecords(
+                input.replaceAll(" ?, ?", ", "), "", ""));
+    }
+
+    /**
+     * Prints the matching medical records.
+     *
+     * @param records The records to print.
+     */
+    private static void printRecords(List<MedicalRecord> records) {
+        if (records.isEmpty()) {
+            System.out.println("No record found");
+            return;
+        }
+
+        for (MedicalRecord record : records) {
+            Person patient = record.getPatient();
+            String middleName = patient.getMiddleName() == null
+                    ? "" : patient.getMiddleName() + " ";
+
+            System.out.println("Patient: " + patient.getFirstName() + " "
+                    + middleName + patient.getLastName()
+                    + " | Medical Condition: "
+                    + orNone(record.getMedicalConditions())
+                    + " | Allergy: " + orNone(record.getAllergies()));
+            printConsultations(patient.getId());
+        }
+    }
+
+    /**
+     * Prints the consultations of a patient.
+     *
+     * @param patientId The person ID of the patient.
+     */
+    private static void printConsultations(String patientId) {
+        for (Consultation consultation
+                : filterFacade.findConsultationsByPatientId(patientId)) {
+            String date = consultation.getConsultationDate() == null
+                    ? "unknown date"
+                    : consultation.getConsultationDate().toLocalDate()
+                    .toString();
+
+            System.out.println("    Consultation on " + date + ": "
+                    + orNone(consultation.getComplaint()) + ", "
+                    + orNone(consultation.getDiagnosis()));
+        }
+    }
+
+    /**
+     * Replaces a missing value with a readable word.
+     *
+     * @param value The value to check.
+     * @return The value, or "None" if it is null or blank.
+     */
+    private static String orNone(String value) {
+        return value == null || value.trim().isEmpty() ? "None" : value;
+    }
+
+    /**
+     * Asks the user for a value.
+     *
+     * @param label The text shown to the user.
+     * @return The line typed by the user.
+     */
+    private static String ask(String label) {
+        System.out.print(label + ": ");
+        return sc.nextLine();
+    }
+
     private static void medicalRecordsMenu(String username) {
         System.out.println("--------------------------------------------------");
         System.out.println("[1] Update Medical Records");
-        System.out.println("[2] Search Medical Records");
         System.out.println("[0] Previous Menu");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
@@ -494,9 +422,6 @@ public final class Main {
         switch (choice) {
             case "1":
                 updateMedicalRecord();
-                break;
-            case "2":
-                search();
                 break;
             case "0":
                 mainMenu(username);
@@ -690,47 +615,4 @@ public final class Main {
         throw new IllegalArgumentException("Record type must be 1 (Check-up) or 2 (Follow-up).");
     }
 
-    /**
-     * Searches for a patient's medical record using their name or ID.
-     *
-     */
-    public static void search() {
-
-        System.out.print("Enter patient name or ID: ");
-        String keyword = sc.nextLine().trim();
-
-        if (keyword.isEmpty()) {
-            System.out.println("Please enter a search keyword.");
-            return;
-        }
-
-        List<MedicalRecordDTO> records = medicalRecordFacade.search(keyword);
-
-        if (records.isEmpty()) {
-            System.out.println("No patient records found.");
-            return;
-        }
-
-        System.out.println("Patient Medical Record");
-
-        for (MedicalRecordDTO record : records) {
-            System.out.println("Name: " + record.getFirstName()
-                    + " " + (record.getMiddleName() == null
-                    ? " " : record.getMiddleName() + " ")
-                    + record.getLastName());
-
-            System.out.println("Medical Conditions: "
-                    + record.getMedicalConditions());
-
-            System.out.println("Allergies: " + record.getAllergies());
-
-            if (record.getConsultationDate() != null) {
-                System.out.println("Consultation Date: "
-                        + record.getConsultationDate());
-                System.out.println("Complaint: " + record.getComplaint());
-                System.out.println("Diagnosis: " + record.getDiagnosis());
-                System.out.println("Treatment: " + record.getTreatment());
-            }
-        }
-    }
 }
