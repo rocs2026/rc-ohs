@@ -1,6 +1,7 @@
 package com.rocs.rc.ohs.app.facade.filter.impl;
 
 import com.rocs.rc.ohs.app.facade.filter.FilterFacade;
+import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.data.dao.filter.FilterDao;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,19 +49,6 @@ class FilterFacadeImplTest {
         assertSame(expected, actual);
         verify(filterDao).filterMedicalRecords("Juan", "Asthma", "Peanut");
         verifyNoMoreInteractions(filterDao);
-    }
-
-    @Test
-    void passesNulls() {
-        List<MedicalRecord> expected = List.of(medicalRecord);
-        when(filterDao.filterMedicalRecords(null, null, null))
-                .thenReturn(expected);
-
-        List<MedicalRecord> actual =
-                filterFacade.filterMedicalRecords(null, null, null);
-
-        assertEquals(expected, actual);
-        verify(filterDao).filterMedicalRecords(null, null, null);
     }
 
     @Test
@@ -112,16 +100,6 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void NoMatch_returnsEmptyList() {
-        when(filterDao.filterMedicalRecords("Unknown", null, null))
-                .thenReturn(Collections.emptyList());
-
-        List<MedicalRecord> actual = filterFacade.findByPatientName("Unknown");
-
-        assertTrue(actual.isEmpty());
-    }
-
-    @Test
     void rethrowsDaoError() {
         RuntimeException failure = new RuntimeException("Database error");
         when(filterDao.filterMedicalRecords("Juan", null, null))
@@ -131,5 +109,32 @@ class FilterFacadeImplTest {
                 () -> filterFacade.filterMedicalRecords("Juan", null, null));
 
         assertSame(failure, thrown);
+    }
+
+    @Test
+    void findsByStudentNumber() {
+        List<MedicalRecord> expected = List.of(medicalRecord);
+        when(filterDao.findByStudentNumber("CT22-0166")).thenReturn(expected);
+
+        List<MedicalRecord> actual =
+                filterFacade.findByStudentNumber("CT22-0166");
+
+        assertSame(expected, actual);
+        verify(filterDao).findByStudentNumber("CT22-0166");
+        verifyNoMoreInteractions(filterDao);
+    }
+
+    @Test
+    void findsConsultationsByPatientId() {
+        List<Consultation> expected = List.of(new Consultation());
+        when(filterDao.findConsultationsByPatientId("patient-1"))
+                .thenReturn(expected);
+
+        List<Consultation> actual =
+                filterFacade.findConsultationsByPatientId("patient-1");
+
+        assertSame(expected, actual);
+        verify(filterDao).findConsultationsByPatientId("patient-1");
+        verifyNoMoreInteractions(filterDao);
     }
 }

@@ -284,11 +284,6 @@ public final class Main {
         System.out.println(stocks.size() + " records found.");
     }
 
-    /**
-     * Displays the search filter options for medical records.
-     *
-     * @param username The username of the logged-in staff.
-     */
     private static void searchFilterMenu(String username) {
         try {
             loginFacade.findStaffByUsername(username);
@@ -322,11 +317,6 @@ public final class Main {
         mainMenu(username);
     }
 
-    /**
-     * Searches by patient ID if the input has a number, otherwise by name.
-     *
-     * @param input The patient ID or name typed by the user.
-     */
     private static void searchPatient(String input) {
         if (input.matches(".*\\d.*")) {
             if (!input.matches("[A-Za-z0-9-]+")) {
@@ -345,11 +335,6 @@ public final class Main {
                 input.replaceAll(" ?, ?", ", "), "", ""));
     }
 
-    /**
-     * Prints the matching medical records.
-     *
-     * @param records The records to print.
-     */
     private static void printRecords(List<MedicalRecord> records) {
         if (records.isEmpty()) {
             System.out.println("No record found");
@@ -370,11 +355,6 @@ public final class Main {
         }
     }
 
-    /**
-     * Prints the consultations of a patient.
-     *
-     * @param patientId The person ID of the patient.
-     */
     private static void printConsultations(String patientId) {
         for (Consultation consultation
                 : filterFacade.findConsultationsByPatientId(patientId)) {
@@ -389,22 +369,10 @@ public final class Main {
         }
     }
 
-    /**
-     * Replaces a missing value with a readable word.
-     *
-     * @param value The value to check.
-     * @return The value, or "None" if it is null or blank.
-     */
     private static String orNone(String value) {
         return value == null || value.trim().isEmpty() ? "None" : value;
     }
 
-    /**
-     * Asks the user for a value.
-     *
-     * @param label The text shown to the user.
-     * @return The line typed by the user.
-     */
     private static String ask(String label) {
         System.out.print(label + ": ");
         return sc.nextLine();
