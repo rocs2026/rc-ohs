@@ -90,6 +90,9 @@ public class FilterDaoImpl implements FilterDao {
         return records;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<MedicalRecord> findByStudentNumber(String studentNumber) {
         String sql = "select m.id, m.medical_conditions, m.allergies, "
@@ -119,6 +122,9 @@ public class FilterDaoImpl implements FilterDao {
         return records;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Consultation> findConsultationsByPatientId(String patientId) {
         String sql = "select consultation_date, complaint, diagnosis "
