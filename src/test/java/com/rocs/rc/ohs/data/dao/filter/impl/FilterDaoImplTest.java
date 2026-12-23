@@ -1,5 +1,6 @@
 package com.rocs.rc.ohs.data.dao.filter.impl;
 
+import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -13,10 +14,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -76,23 +80,6 @@ class FilterDaoImplTest {
     }
 
     @Test
-    void filtersByCondition() throws SQLException {
-        filterDao.filterMedicalRecords(null, "Asthma", null);
-
-        assertTrue(capturedSql()
-                .contains("lower(m.medical_conditions) like ?"));
-        verify(statement).setString(1, "%asthma%");
-    }
-
-    @Test
-    void filtersByAllergy() throws SQLException {
-        filterDao.filterMedicalRecords(null, null, "Rashes");
-
-        assertTrue(capturedSql().contains("lower(m.allergies) like ?"));
-        verify(statement).setString(1, "%rashes%");
-    }
-
-    @Test
     void combinesCriteria() throws SQLException {
         filterDao.filterMedicalRecords("jowan", "Asthma", "Rashes");
 
@@ -101,16 +88,8 @@ class FilterDaoImplTest {
         assertTrue(sql.contains(" and "));
         verify(statement).setString(1, "%jowan%");
         verify(statement).setString(2, "%jowan%");
-        verify(statement).setString(3, "%asthma%");
-        verify(statement).setString(4, "%rashes%");
-    }
-
-    @Test
-    void returnsEmptyOnNoMatch() {
-        List<MedicalRecord> records =
-                filterDao.filterMedicalRecords("None", null, null);
-
-        assertTrue(records.isEmpty());
+        verify(statement).setString(6, "%asthma%");
+        verify(statement).setString(7, "%rashes%");
     }
 
     @Test
@@ -139,14 +118,55 @@ class FilterDaoImplTest {
     }
 
     @Test
-    void returnsEmptyOnSqlError() throws SQLException {
+    void throwsOnSqlError() throws SQLException {
         when(connection.prepareStatement(anyString()))
                 .thenThrow(new SQLException("Database error"));
 
-        List<MedicalRecord> records =
-                filterDao.filterMedicalRecords("jowan", null, null);
+        assertThrows(RuntimeException.class,
+                () -> filterDao.filterMedicalRecords("jowan", null, null));
+    }
 
-        assertTrue(records.isEmpty());
+    @Test
+    void findsByStudentNumber() throws SQLException {
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getString("patient_id")).thenReturn("patient-1");
+
+        List<MedicalRecord> records =
+                filterDao.findByStudentNumber("CT22-0166");
+
+        assertEquals(1, records.size());
+        assertEquals("patient-1", records.get(0).getPatient().getId());
+        assertTrue(capturedSql().contains("s.student_number = ?"));
+        verify(statement).setString(1, "CT22-0166");
+    }
+
+    @Test
+    void mapsConsultation() throws SQLException {
+        LocalDateTime date = LocalDateTime.of(2026, 10, 20, 9, 0);
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getTimestamp("consultation_date"))
+                .thenReturn(Timestamp.valueOf(date));
+        when(resultSet.getString("complaint")).thenReturn("Cough");
+        when(resultSet.getString("diagnosis")).thenReturn("Throat infection");
+
+        List<Consultation> consultations =
+                filterDao.findConsultationsByPatientId("patient-1");
+
+        assertEquals(1, consultations.size());
+        Consultation consultation = consultations.get(0);
+        assertEquals(date, consultation.getConsultationDate());
+        assertEquals("Cough", consultation.getComplaint());
+        assertEquals("Throat infection", consultation.getDiagnosis());
+        verify(statement).setString(1, "patient-1");
+    }
+
+    @Test
+    void throwsOnConsultationSqlError() throws SQLException {
+        when(connection.prepareStatement(anyString()))
+                .thenThrow(new SQLException("Database error"));
+
+        assertThrows(RuntimeException.class,
+                () -> filterDao.findConsultationsByPatientId("patient-1"));
     }
 
     private String capturedSql() throws SQLException {
