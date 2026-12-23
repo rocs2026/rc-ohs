@@ -37,7 +37,7 @@ public class FilterDaoImpl implements FilterDao {
         List<String> conditions = new ArrayList<>();
         List<String> params = new ArrayList<>();
 
-        // "where 1 = 1" para puwedeng "and" na lang ang idagdag sa bawat filter
+        // Ipunin muna ang conditions; lalagyan lang ng "where" kung may laman
         StringBuilder sql = new StringBuilder(
                 "select m.id, m.medical_conditions, m.allergies, "
                         + "p.id as patient_id, p.first_name, "
