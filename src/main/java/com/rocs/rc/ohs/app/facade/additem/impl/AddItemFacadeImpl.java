@@ -85,7 +85,7 @@ public class AddItemFacadeImpl implements AddItemFacade {
             throw new IllegalArgumentException("Expiration date is required.");
         }
 
-        if (item.getExpirationDate().toLocalDate().isAfter(LocalDate.now())) {
+        if (!item.getExpirationDate().toLocalDate().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException(
                     "Expiration date must be after today.");
         }

@@ -1,10 +1,16 @@
 package com.rocs.rc.ohs;
 
+import com.rocs.rc.ohs.app.facade.additem.AddItemFacade;
+import com.rocs.rc.ohs.app.facade.additem.impl.AddItemFacadeImpl;
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
 import com.rocs.rc.ohs.app.facade.login.impl.LoginFacadeImpl;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.MedicalRecordFacade;
 //import com.rocs.rc.ohs.app.facade.medicalrecord.impl.MedicalRecordFacadeImpl;
 import com.rocs.rc.ohs.app.model.login.Login;
+import com.rocs.rc.ohs.app.model.medicine.Medicine;
+import com.rocs.rc.ohs.app.model.medicine.MedicineCategory;
+import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
+import com.rocs.rc.ohs.app.model.personnel.Personnel;
 //import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 
 // import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
@@ -20,6 +26,8 @@ import com.rocs.rc.ohs.app.model.login.Login;
 // import java.time.format.DateTimeParseException;
 // import java.util.ArrayList;
 // import java.util.List;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 /**
@@ -47,6 +55,7 @@ public final class ClinicApp {
         System.out.println("[1] Login");
 //        System.out.println("[2] Forgot password");
 //        System.out.println("[3] Update medical record:");
+        System.out.println("[4] Add item to the inventory");
         System.out.print("Choose: ");
         String choice = sc.nextLine().trim();
 
@@ -60,6 +69,9 @@ public final class ClinicApp {
 //            case "3":
 //                updateMedicalRecord(sc, new MedicalRecordFacadeImpl());
 //                break;
+            case "4":
+                addItem(sc, new AddItemFacadeImpl());
+                break;
             default:
                 System.out.println("Invalid choice");
                 break;
@@ -273,4 +285,67 @@ public final class ClinicApp {
     //     System.out.print(label + ": ");
     //     return sc.nextLine();
     // }
+
+    /**
+     * Reads the item details and adds item to the inventory.
+     *
+     * @param sc The scanner to read input.
+     * @param addItemFacade The facade used to add items.
+     */
+    private static void addItem(Scanner sc, AddItemFacade addItemFacade) {
+        System.out.println("Add a medicine to the clinic's inventory. ");
+
+        Personnel personnel = new Personnel();
+        personnel.setId(ask(sc, "Your staff ID"));
+
+        Medicine medicine = new Medicine();
+        medicine.setMedicineName(ask(sc, "Medicine name"));
+        medicine.setUnit(ask(sc, "unit for(like tablet or bottle)"));
+
+        String categoryName = ask(sc, "Category (press Enter to skip)");
+        if (categoryName.isBlank()) {
+            MedicineCategory category = new MedicineCategory();
+            category.setCategoryName(categoryName);
+            medicine.setCategory(category);
+        }
+
+        MedicineStock item = new MedicineStock();
+        item.setMedicine(medicine);
+        item.setPersonnel(personnel);
+        item.setBatchNumber(ask(sc, "Batch number"));
+
+        try {
+            item.setQuantityReceived(
+                    Integer.parseInt(ask(sc, "How many were received")));
+        } catch (NumberFormatException ex) {
+            System.out.println("Sorry, the quantity must be a whole number.");
+            return;
+        }
+
+        try {
+            item.setExpirationDate(LocalDate.parse(
+                    ask(sc, "Expiration date (yyyy-MM-dd)")).atStartOfDay());
+        } catch (DateTimeParseException ex) {
+            System.out.println("Sorry, please type the date as the given format like 2027-09-13.");
+            return;
+        }
+
+        if (addItemFacade.addItem(item) == null) {
+            System.out.println("The item was not added. Please check the details given and try again.");
+        } else {
+            System.out.println("Done! Item was successfully added to the inventory.");
+        }
+    }
+
+    /**
+     * Shows a question then reads the answer given.
+     *
+     * @param sc The scanner used to read inputs.
+     * @param question The question shown to the user.
+     * @return The answer once written, without spaces.
+     */
+    private static String ask(Scanner sc, String question) {
+        System.out.println(question + ": ");
+        return sc.nextLine().trim();
+    }
 }
