@@ -38,7 +38,7 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void filtersByAll() {
+    void filtersByAllCriteria() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords("Juan", "Asthma", "Peanut"))
                 .thenReturn(expected);

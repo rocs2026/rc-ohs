@@ -61,7 +61,7 @@ class FilterDaoImplTest {
     }
 
     @Test
-    void skipsBlankCriteria() throws SQLException {
+    void ignoresBlankCriteria() throws SQLException {
         filterDao.filterMedicalRecords("   ", "", null);
 
         String sql = capturedSql();
