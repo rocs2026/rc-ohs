@@ -687,5 +687,85 @@ public final class Main {
             }
         }
     }
+    /**
+     * User input and updates med record if confirmed.
+     *
+     * @param scanner input scanner.
+     * @param recordFacade facade for updating records.
+     */
+    private static void updateMedicalRecord(
+            Scanner scanner, MedicalRecordFacade recordFacade) {
 
+        System.out.print("MEDICAL RECORD ID: ");
+        String id = scanner.nextLine();
+        if (id.isBlank()) {
+            System.out.println("Please enter medical record id");
+            return;
+        }
+
+        System.out.print("MEDICAL CONDITION: ");
+        String medicalConditions = scanner.nextLine();
+        System.out.print("ALLERGIES: ");
+        String allergies = scanner.nextLine();
+
+        System.out.print("Save changes? (Yes/No): ");
+        String choice = scanner.nextLine();
+        if (!"Yes".equalsIgnoreCase(choice)) {
+            System.out.println("Changes discarded.");
+            return;
+        }
+
+        MedicalRecord medicalRecord = new MedicalRecord();
+        medicalRecord.setId(id);
+        medicalRecord.setMedicalConditions(medicalConditions);
+        medicalRecord.setAllergies(allergies);
+
+        if (recordFacade.updateMedicalRecord(medicalRecord)) {
+            System.out.println("Medical record updated.");
+        } else {
+            System.out.println("No medical record found.");
+        }
+    }
+
+    /**
+     * Resets a forgotten password after verifying the email and username.
+     *
+     * @param input scanner used to read input.
+     * @param authFacade facade used for login operations.
+     */
+    private static void forgotPassword(Scanner input, LoginFacade authFacade) {
+        System.out.print("EMAIL: ");
+        String email = input.nextLine().trim();
+        if (email.isEmpty()) {
+            System.out.println("Please enter email");
+            return;
+        }
+
+        System.out.print("USERNAME: ");
+        String username = input.nextLine().trim();
+        if (username.isEmpty()) {
+            System.out.println("Please enter username");
+            return;
+        }
+
+        System.out.print("NEW PASSWORD: ");
+        String newPassword = input.nextLine();
+        if (newPassword.isEmpty()) {
+            System.out.println("Please enter new password");
+            return;
+        }
+
+        System.out.print("CONFIRM PASSWORD: ");
+        String confirm = input.nextLine();
+        if (!newPassword.equals(confirm)) {
+            System.out.println("Passwords do not match");
+            return;
+        }
+
+        if (authFacade.forgotPassword(email, username, newPassword)) {
+            System.out.println("Password updated successfully");
+        } else {
+            System.out.println("Email and username do not match any account");
+        }
+    }
 }

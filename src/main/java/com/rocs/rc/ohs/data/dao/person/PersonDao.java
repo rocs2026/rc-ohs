@@ -18,4 +18,14 @@ public interface PersonDao {
      * @return A list of the persons with that name.
      */
     List<Person> findPatientsByName(String firstName, String lastName);
+
+    /**
+     * Retrieves persons whose names contain the given text.
+     * The search is not case-sensitive.
+     *
+     * @param name the full or partial name to look up.
+     * @return the list of matching persons, or an empty list if there is no match.
+     */
+    List<Person> findByName(String name);
+
 }
