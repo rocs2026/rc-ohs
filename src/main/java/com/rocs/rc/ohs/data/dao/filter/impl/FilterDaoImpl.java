@@ -1,5 +1,6 @@
 package com.rocs.rc.ohs.data.dao.filter.impl;
 
+import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
@@ -9,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,9 +47,14 @@ public class FilterDaoImpl implements FilterDao {
 
         if (hasValue(patientName)) {
             conditions.add("(lower(p.first_name) like ?"
-                    + " or lower(p.last_name) like ?)");
-            params.add(toPattern(patientName));
-            params.add(toPattern(patientName));
+                    + " or lower(p.last_name) like ?"
+                    + " or lower(concat(p.last_name, ', ', p.first_name)) like ?"
+                    + " or lower(concat(p.first_name, ' ', p.last_name)) like ?"
+                    + " or lower(concat(p.first_name, ' ', p.middle_name,"
+                    + " ' ', p.last_name)) like ?)");
+            for (int i = 0; i < 5; i++) {
+                params.add(toPattern(patientName));
+            }
         }
         if (hasValue(medicalCondition)) {
             conditions.add("lower(m.medical_conditions) like ?");
@@ -84,11 +91,78 @@ public class FilterDaoImpl implements FilterDao {
     }
 
     /**
-     * Converts the current row into a medical record.
-     * @param rs result set positioned on a row.
-     * @return the medical record with its patient.
-     * @throws SQLException if a column cannot be read.
+     * Retrieves the medical records of the student with the given number.
+     * @param studentNumber student number, for example 2021-00123.
+     * @return the student's records; empty when the number is unknown
+     *         or the student has no record yet.
+     * @throws RuntimeException if the database query fails.
      */
+    @Override
+    public List<MedicalRecord> findByStudentNumber(String studentNumber) {
+        String sql = "select m.id, m.medical_conditions, m.allergies, "
+                + "p.id as patient_id, p.first_name, "
+                + "p.middle_name, p.last_name "
+                + "from medical_record m "
+                + "join person p on p.id = m.patient_id "
+                + "join student s on s.person_id = p.id "
+                + "where s.student_number = ?";
+
+        List<MedicalRecord> records = new ArrayList<>();
+
+        try (Connection conn = ConnectionHelper.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, studentNumber);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    records.add(toMedicalRecord(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find medical records.", e);
+        }
+        return records;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Consultation> findConsultationsByPatientId(String patientId) {
+        String sql = "select consultation_date, complaint, diagnosis "
+                + "from consultation "
+                + "where patient_id = ? "
+                + "order by consultation_date";
+
+        List<Consultation> consultations = new ArrayList<>();
+
+        try (Connection conn = ConnectionHelper.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, patientId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Consultation consultation = new Consultation();
+                    Timestamp date = rs.getTimestamp("consultation_date");
+                    if (date != null) {
+                        consultation.setConsultationDate(
+                                date.toLocalDateTime());
+                    }
+                    consultation.setComplaint(rs.getString("complaint"));
+                    consultation.setDiagnosis(rs.getString("diagnosis"));
+                    consultations.add(consultation);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find consultations.", e);
+        }
+        return consultations;
+    }
+
     private MedicalRecord toMedicalRecord(ResultSet rs) throws SQLException {
         Person patient = new Person();
         patient.setId(rs.getString("patient_id"));
@@ -104,20 +178,10 @@ public class FilterDaoImpl implements FilterDao {
         return record;
     }
 
-    /**
-     * Check the given criterion has a usable value.
-     * @param value criterion to check.
-     * @return true if criterion is not null and not blank.
-     */
     private boolean hasValue(String value) {
         return value != null && !value.trim().isEmpty();
     }
 
-    /**
-     * Converts the given criterion to a case-insensitive "contains" pattern.
-     * @param value criterion to convert.
-     * @return lowercase pattern wrapped in wildcards.
-     */
     private String toPattern(String value) {
         return "%" + value.trim().toLowerCase() + "%";
     }

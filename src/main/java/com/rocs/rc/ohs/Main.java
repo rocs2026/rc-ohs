@@ -290,46 +290,30 @@ public final class Main {
      * @param username The username of the logged-in staff.
      */
     private static void searchFilterMenu(String username) {
-        String choice = "";
+        try {
+            loginFacade.findStaffByUsername(username);
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Access denied: " + ex.getMessage());
+            mainMenu(username);
+            return;
+        }
 
-        while (!"0".equals(choice)) {
+        while (true) {
             System.out.println("--------------------------------------------------");
-            System.out.println("Search Filter Medical Records");
-            System.out.println("[1] By patient name");
-            System.out.println("[2] By medical condition");
-            System.out.println("[3] By allergy");
-            System.out.println("[4] By all criteria");
-            System.out.println("[0] Previous Menu");
+            System.out.println("Patient Search");
             System.out.println("--------------------------------------------------");
-            choice = ask("Choose").trim();
+            String input = ask("Enter patient ID or name (0 to go back)")
+                    .trim().replaceAll("\\s+", " ");
+
+            if ("0".equals(input)) {
+                break;
+            }
+            if (input.isEmpty()) {
+                continue;
+            }
 
             try {
-                switch (choice) {
-                    case "1":
-                        printRecords(filterFacade.findByPatientName(
-                                ask("Patient name")));
-                        break;
-                    case "2":
-                        printRecords(filterFacade.findByMedicalCondition(
-                                ask("Medical condition")));
-                        break;
-                    case "3":
-                        printRecords(filterFacade.findByAllergy(ask("Allergy")));
-                        break;
-                    case "4":
-                        System.out.println("Press Enter to skip a criterion.");
-                        String name = ask("Patient name");
-                        String condition = ask("Medical condition");
-                        String allergy = ask("Allergy");
-                        printRecords(filterFacade.filterMedicalRecords(
-                                name, condition, allergy));
-                        break;
-                    case "0":
-                        break;
-                    default:
-                        System.out.println("Invalid choice");
-                        break;
-                }
+                searchPatient(input);
             } catch (RuntimeException ex) {
                 System.out.println("Something went wrong: " + ex.getMessage());
             }
@@ -339,22 +323,69 @@ public final class Main {
     }
 
     /**
+     * Searches by patient ID if the input has a number, otherwise by name.
+     *
+     * @param input The patient ID or name typed by the user.
+     */
+    private static void searchPatient(String input) {
+        if (input.matches(".*\\d.*")) {
+            if (!input.matches("[A-Za-z0-9-]+")) {
+                System.out.println("Invalid search input");
+                return;
+            }
+            printRecords(filterFacade.findByStudentNumber(input));
+            return;
+        }
+
+        if (!input.matches("\\p{L}[\\p{L} .,'-]*")) {
+            System.out.println("Invalid search input");
+            return;
+        }
+        printRecords(filterFacade.filterMedicalRecords(
+                input.replaceAll(" ?, ?", ", "), "", ""));
+    }
+
+    /**
      * Prints the matching medical records.
      *
      * @param records The records to print.
      */
     private static void printRecords(List<MedicalRecord> records) {
         if (records.isEmpty()) {
-            System.out.println("No records found");
+            System.out.println("No record found");
             return;
         }
 
         for (MedicalRecord record : records) {
-            System.out.println(record.getPatient().getLastName() + ", "
-                    + record.getPatient().getFirstName()
-                    + " | Condition: "
+            Person patient = record.getPatient();
+            String middleName = patient.getMiddleName() == null
+                    ? "" : patient.getMiddleName() + " ";
+
+            System.out.println("Patient: " + patient.getFirstName() + " "
+                    + middleName + patient.getLastName()
+                    + " | Medical Condition: "
                     + orNone(record.getMedicalConditions())
                     + " | Allergy: " + orNone(record.getAllergies()));
+            printConsultations(patient.getId());
+        }
+    }
+
+    /**
+     * Prints the consultations of a patient.
+     *
+     * @param patientId The person ID of the patient.
+     */
+    private static void printConsultations(String patientId) {
+        for (Consultation consultation
+                : filterFacade.findConsultationsByPatientId(patientId)) {
+            String date = consultation.getConsultationDate() == null
+                    ? "unknown date"
+                    : consultation.getConsultationDate().toLocalDate()
+                    .toString();
+
+            System.out.println("    Consultation on " + date + ": "
+                    + orNone(consultation.getComplaint()) + ", "
+                    + orNone(consultation.getDiagnosis()));
         }
     }
 
