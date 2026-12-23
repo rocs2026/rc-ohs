@@ -20,33 +20,36 @@ import java.util.List;
 public class ReferralDaoImpl implements ReferralDao {
 
 
-    /** {@inheritDoc} */
+    /**
+     * Retrieves the referrals of the student with the given student number.
+     *
+     * @param studentNumber The student number of the student.
+     * @return The referrals of the student, or an empty list if there is none.
+     * @throws IllegalArgumentException If the student number is null.
+     */
     @Override
-    public List<Referral> findByPatientId(String patientId) {
+    public List<Referral> findByStudentNumber(String studentNumber)
+            throws IllegalArgumentException {
+        if (studentNumber == null) {
+            throw new IllegalArgumentException("Student number is required.");
+        }
         List<Referral> referrals = new ArrayList<>();
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     QueryConstants.SELECT_REFERRALS_BY_PATIENT_ID_SQL)) {
-            statement.setString(1, patientId);
+                     QueryConstants.GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT)) {
+            statement.setString(1, studentNumber);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    referrals.add(mapReferral(resultSet));
+                    referrals.add(referralRow(resultSet));
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        } catch (SQLException ex) {
+            throw new RuntimeException("Could not read referrals.", ex);
         }
         return referrals;
     }
 
-    /**
-     * Maps the current row of the result set to a referral.
-     *
-     * @param resultSet the result set positioned at a referral row.
-     * @return the referral of the row.
-     * @throws SQLException if a column cannot be read.
-     */
-    private Referral mapReferral(ResultSet resultSet) throws SQLException {
+    private Referral referralRow(ResultSet resultSet) throws SQLException {
         Referral referral = new Referral();
         referral.setId(resultSet.getString("id"));
         Person patient = new Person();
@@ -57,5 +60,3 @@ public class ReferralDaoImpl implements ReferralDao {
         return referral;
     }
 }
-
-

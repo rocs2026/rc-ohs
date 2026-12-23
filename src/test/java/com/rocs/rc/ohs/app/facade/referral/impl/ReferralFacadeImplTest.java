@@ -2,36 +2,50 @@ package com.rocs.rc.ohs.app.facade.referral.impl;
 
 import com.rocs.rc.ohs.app.model.referral.Referral;
 import com.rocs.rc.ohs.data.dao.referral.ReferralDao;
+import com.rocs.rc.ohs.data.dao.referral.impl.ReferralDaoImpl;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ReferralFacadeImplTest {
 
-    @Test
-    void viewReferralsReturnsTheReferralsOfTheStudent() {
-        Referral referral = new Referral();
-        referral.setReasonFor("Persistent fever");
-        ReferralDao dao = patientId -> "P1".equals(patientId)
-                ? Collections.singletonList(referral)
-                : Collections.emptyList();
-        ReferralFacadeImpl facade = new ReferralFacadeImpl(dao);
-
-        List<Referral> result = facade.viewReferrals("P1");
-
-        assertEquals(1, result.size());
-        assertEquals("Persistent fever", result.get(0).getReasonFor());
+    private ReferralFacadeImpl facadeWith(Referral referral) {
+        ReferralDao dao = new ReferralDaoImpl() {
+            @Override
+            public List<Referral> findByStudentNumber(String studentNumber) {
+                return "2026-0001".equals(studentNumber)
+                        ? Collections.singletonList(referral)
+                        : Collections.emptyList();
+            }
+        };
+        return new ReferralFacadeImpl(dao);
     }
 
     @Test
-    void viewReferralsReturnsAnEmptyListWhenThereIsNoReferral() {
-        ReferralDao dao = patientId -> Collections.emptyList();
-        ReferralFacadeImpl facade = new ReferralFacadeImpl(dao);
+    void viewReferrals() {
+        Referral referral = new Referral();
+        referral.setReasonFor("Persistent fever");
+        ReferralFacadeImpl facade = facadeWith(referral);
 
-        assertTrue(facade.viewReferrals("P3").isEmpty());
+        List<Referral> result = facade.viewReferrals("  2026-0001  ");
+        assertEquals(1, result.size());
+        assertEquals("Persistent fever", result.get(0).getReasonFor());
+
+        assertTrue(facade.viewReferrals("2026-0002").isEmpty());
+    }
+
+    @Test
+    void viewReferralsRejectsInvalidStudentNumber() {
+        ReferralFacadeImpl facade = facadeWith(new Referral());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> facade.viewReferrals(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> facade.viewReferrals(""));
+        assertThrows(IllegalArgumentException.class,
+                () -> facade.viewReferrals("   "));
     }
 }

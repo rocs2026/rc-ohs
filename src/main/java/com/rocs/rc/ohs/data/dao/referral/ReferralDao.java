@@ -12,12 +12,14 @@ import java.util.List;
 public interface ReferralDao {
 
     /**
-     * Retrieves the referrals of a patient.
+     * Retrieves the referrals of the student with the given student number.
      *
-     * @param patientId the unique ID of the patient.
-     * @return the referrals of the patient. Empty if there are none.
+     * @param studentNumber The student number of the student.
+     * @return The referrals of the student, or an empty list if there is none.
+     * @throws IllegalArgumentException If the student number is null.
      */
-    List<Referral> findByPatientId(String patientId);
+    List<Referral> findByStudentNumber(String studentNumber)
+            throws IllegalArgumentException;
 
 }
 

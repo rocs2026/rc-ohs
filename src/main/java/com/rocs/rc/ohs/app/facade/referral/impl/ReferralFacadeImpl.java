@@ -7,31 +7,36 @@ import com.rocs.rc.ohs.data.dao.referral.impl.ReferralDaoImpl;
 
 import java.util.List;
 
-/**
- * Implements the referral operations used by the console menu.
- */
-public class ReferralFacadeImpl implements ReferralFacade {
-
-    private final ReferralDao referralDao;
-
     /**
-     * Creates a facade that uses the default referral DAO.
+     * Implements the referral operations used by the console menu.
      */
-    public ReferralFacadeImpl() {
-        this(new ReferralDaoImpl());
-    }
+    public class ReferralFacadeImpl implements ReferralFacade {
 
-    /**
-     * Creates a facade that uses the given referral DAO.
-     *
-     * @param newReferralDao the referral DAO.
-     */
-    public ReferralFacadeImpl(ReferralDao newReferralDao) {
-        this.referralDao = newReferralDao;
-    }
+        private final ReferralDao referralDao;
 
-    @Override
-    public List<Referral> viewReferrals(String patientId) {
-        return referralDao.findByPatientId(patientId);
-    }
+        public ReferralFacadeImpl() {
+            this(new ReferralDaoImpl());
+        }
+
+        public ReferralFacadeImpl(ReferralDao referralDao) {
+            this.referralDao = referralDao;
+        }
+
+        /**
+         * Retrieves the referrals of the student with the given student number.
+         *
+         * @param studentNumber The student number of the student.
+         * @return The referrals of the student, or an empty list if there is none.
+         * @throws IllegalArgumentException If the student number is blank.
+         */
+        @Override
+        public List<Referral> viewReferrals(String studentNumber)
+                throws IllegalArgumentException {
+
+            if (studentNumber == null || studentNumber.isBlank()) {
+                throw new IllegalArgumentException("Student number is required.");
+            }
+
+            return referralDao.findByStudentNumber(studentNumber.trim());
+        }
 }

@@ -35,108 +35,69 @@ public class ReferralDaoImplTest {
     @Mock
     private ResultSet resultSet;
 
-    private ReferralDao referralDao;
-
-    @BeforeEach
-    public void setUp() {
-        referralDao = new ReferralDaoImpl();
-    }
+    private final ReferralDao referralDao = new ReferralDaoImpl();
 
     @Test
-    public void testFindByPatientIdSuccess() throws SQLException {
-
+    public void testFindByStudentNumber() throws SQLException {
         try (MockedStatic<ConnectionHelper> mockedConnection =
                      Mockito.mockStatic(ConnectionHelper.class)) {
 
             mockedConnection.when(ConnectionHelper::getConnection)
                     .thenReturn(connection);
-
             when(connection.prepareStatement(
-                    QueryConstants.SELECT_REFERRALS_BY_PATIENT_ID_SQL))
+                    QueryConstants.GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT))
                     .thenReturn(statement);
-
             when(statement.executeQuery()).thenReturn(resultSet);
 
-            when(resultSet.next()).thenReturn(true, false);
 
-            when(resultSet.getString("id")).thenReturn("1");
-            when(resultSet.getString("patient_id")).thenReturn("2");
+            when(resultSet.next()).thenReturn(true, true, false, false);
+            when(resultSet.getString("id")).thenReturn("1", "2");
+            when(resultSet.getString("patient_id")).thenReturn("10");
+            when(resultSet.getString("reason_for")).thenReturn("Fever");
             when(resultSet.getString("referred_to"))
-                    .thenReturn("General Hospital");
-            when(resultSet.getString("reason_for"))
-                    .thenReturn("Further medical evaluation");
+                    .thenReturn("General Hospital", (String) null);
 
             List<Referral> referrals =
-                    referralDao.findByPatientId("2");
+                    referralDao.findByStudentNumber("2026-0001");
 
-            assertNotNull(referrals);
-            assertEquals(1, referrals.size());
-
-            Referral referral = referrals.get(0);
-
-            assertEquals("1", referral.getId());
-            assertEquals("2", referral.getPatient().getId());
-
+            assertEquals(2, referrals.size());
+            assertEquals("1", referrals.get(0).getId());
+            assertEquals("10", referrals.get(0).getPatient().getId());
+            assertEquals("Fever", referrals.get(0).getReasonFor());
             assertEquals("General Hospital",
-                    referral.getReferredTo());
+                    referrals.get(0).getReferredTo());
+            assertEquals("2", referrals.get(1).getId());
+            assertNull(referrals.get(1).getReferredTo());
 
-            assertEquals("Further medical evaluation",
-                    referral.getReasonFor());
+            assertTrue(referralDao.findByStudentNumber("2026-0002")
+                    .isEmpty());
 
-            verify(statement).setString(1, "2");
-            verify(statement).executeQuery();
+            verify(statement).setString(1, "2026-0001");
+            verify(statement).setString(1, "2026-0002");
         }
     }
 
     @Test
-    public void testFindByPatientIdNoReferrals() throws SQLException {
+    public void testFindByStudentNumberErrors() throws SQLException {
+
+        assertThrows(IllegalArgumentException.class,
+                () -> referralDao.findByStudentNumber(null));
+
 
         try (MockedStatic<ConnectionHelper> mockedConnection =
                      Mockito.mockStatic(ConnectionHelper.class)) {
 
             mockedConnection.when(ConnectionHelper::getConnection)
                     .thenReturn(connection);
-
             when(connection.prepareStatement(
-                    QueryConstants.SELECT_REFERRALS_BY_PATIENT_ID_SQL))
-                    .thenReturn(statement);
-
-            when(statement.executeQuery()).thenReturn(resultSet);
-
-            when(resultSet.next()).thenReturn(false);
-
-            List<Referral> referrals =
-                    referralDao.findByPatientId("5");
-
-            assertNotNull(referrals);
-            assertTrue(referrals.isEmpty());
-
-            verify(statement).setString(1, "5");
-            verify(statement).executeQuery();
-        }
-    }
-
-    @Test
-    public void testFindByPatientIdSQLException() throws SQLException {
-
-        try (MockedStatic<ConnectionHelper> mockedConnection =
-                     Mockito.mockStatic(ConnectionHelper.class)) {
-
-            mockedConnection.when(ConnectionHelper::getConnection)
-                    .thenReturn(connection);
-
-            when(connection.prepareStatement(
-                    QueryConstants.SELECT_REFERRALS_BY_PATIENT_ID_SQL))
+                    QueryConstants.GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT))
                     .thenThrow(new SQLException("Database error"));
 
-            List<Referral> referrals =
-                    referralDao.findByPatientId("2");
+            RuntimeException ex = assertThrows(RuntimeException.class,
+                    () -> referralDao.findByStudentNumber("2026-0001"));
 
-            assertNotNull(referrals);
-            assertTrue(referrals.isEmpty());
-
-            verify(connection).prepareStatement(
-                    QueryConstants.SELECT_REFERRALS_BY_PATIENT_ID_SQL);
+            assertEquals("Could not read referrals.", ex.getMessage());
+            assertTrue(ex.getCause() instanceof SQLException);
         }
     }
 }

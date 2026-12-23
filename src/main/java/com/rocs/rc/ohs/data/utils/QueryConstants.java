@@ -135,10 +135,12 @@ public final class QueryConstants {
                     + "where lower(pe.email) = lower(?))";
 
 
-    /** Selects the referrals of a patient. */
-    public static final String SELECT_REFERRALS_BY_PATIENT_ID_SQL =
-            "SELECT id, patient_id, consultation_id, personnel_id, "
-                    + "referred_to, reason_for FROM referral WHERE patient_id = ?";
+    /** Selects the referrals of the student with a student number. */
+    public static final String GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT =
+            "SELECT r.id, r.patient_id, r.referred_to, r.reason_for "
+                    + "FROM referral r "
+                    + "JOIN student s ON s.person_id = r.patient_id "
+                    + "WHERE s.student_number = ?";
 
 
     private QueryConstants() {

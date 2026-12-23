@@ -10,10 +10,12 @@ import java.util.List;
 public interface ReferralFacade {
 
     /**
-     * Retrieves the referrals of a student.
+     * Retrieves the referrals of the student with the given student number.
      *
-     * @param patientId the ID of the student.
-     * @return the referrals of the student, or an empty list if there is none.
+     * @param studentNumber The student number of the student.
+     * @return The referrals of the student, or an empty list if there is none.
+     * @throws IllegalArgumentException If the student number is blank.
      */
-    List<Referral> viewReferrals(String patientId);
+    List<Referral> viewReferrals(String studentNumber)
+            throws IllegalArgumentException;
 }
