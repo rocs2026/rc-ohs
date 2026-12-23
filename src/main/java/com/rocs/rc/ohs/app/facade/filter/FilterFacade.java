@@ -13,12 +13,11 @@ public interface FilterFacade {
     /**
      * Retrieves the medical records that match all the given criteria.
      * A null or blank criterion is ignored.
-     * @param patientName name of the patient, may be null or blank.
-     * @param medicalCondition medical condition of the patient, may be null or blank.
-     * @param allergy allergy of the patient, may be null or blank.
+     * @param patientName name of the patient, may be null.
+     * @param medicalCondition medical condition of the patient, may be null.
+     * @param allergy allergy of the patient, may be null.
      * @return list of matching {@link MedicalRecord} records,
      *         or an empty list if none match.
-     * @throws RuntimeException if the database query fails.
      */
     List<MedicalRecord> filterMedicalRecords(String patientName,
                                              String medicalCondition,
@@ -46,16 +45,17 @@ public interface FilterFacade {
     List<MedicalRecord> findByAllergy(String allergy);
 
     /**
-     * Finds the records of one student.
-     * @param studentNumber number of the student.
-     * @return medical records of that student.
+     * Gets the records that belong to one student.
+     * @param studentNumber student number, for example 2021-00123.
+     * @return the student's records; empty when the number is unknown
+     *         or the student has no record yet.
      */
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
     /**
-     * Gets the consultation history, oldest first.
+     * Gets the consultation history of one patient, oldest first.
      * @param patientId person ID of the patient.
-     * @return consultations of that patient.
+     * @return the consultations; empty when the patient has none.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }
