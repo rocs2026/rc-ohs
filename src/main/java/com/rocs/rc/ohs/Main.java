@@ -21,6 +21,7 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
+import com.rocs.rc.ohs.app.model.referral.Referral;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -439,6 +440,7 @@ public final class Main {
         System.out.println("--------------------------------------------------");
         System.out.println("[1] Update Medical Records");
         System.out.println("[2] Search Medical Records");
+        System.out.println("[3] View Referrals");
         System.out.println("[0] Previous Menu");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
@@ -451,6 +453,9 @@ public final class Main {
                 break;
             case "2":
                 search();
+                break;
+            case "3":
+                viewReferrals();
                 break;
             case "0":
                 mainMenu(username);
@@ -688,4 +693,38 @@ public final class Main {
         }
     }
 
+
+    /**
+     * Displays the referrals of a student.
+     */
+    private static void viewReferrals() {
+
+        System.out.print("STUDENT NUMBER: ");
+        String studentNumber = sc.nextLine().trim();
+
+        try {
+            List<Referral> referrals =
+                    referralFacade.viewReferrals(studentNumber);
+
+            if (referrals.isEmpty()) {
+                System.out.println("No referrals found.");
+                return;
+            }
+
+            System.out.println("Referrals");
+
+            for (Referral referral : referrals) {
+                System.out.println("Reason: " + referral.getReasonFor());
+
+                String referredTo = referral.getReferredTo();
+                if (referredTo != null && !referredTo.isBlank()) {
+                    System.out.println("Referred to: " + referredTo);
+                }
+            }
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Invalid input: " + ex.getMessage());
+        } catch (RuntimeException ex) {
+            System.out.println("Something went wrong: " + ex.getMessage());
+        }
+    }
 }
