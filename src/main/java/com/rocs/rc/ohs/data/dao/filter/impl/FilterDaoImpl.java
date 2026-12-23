@@ -90,13 +90,6 @@ public class FilterDaoImpl implements FilterDao {
         return records;
     }
 
-    /**
-     * Retrieves the medical records of the student with the given number.
-     * @param studentNumber student number, for example 2021-00123.
-     * @return the student's records; empty when the number is unknown
-     *         or the student has no record yet.
-     * @throws RuntimeException if the database query fails.
-     */
     @Override
     public List<MedicalRecord> findByStudentNumber(String studentNumber) {
         String sql = "select m.id, m.medical_conditions, m.allergies, "
@@ -126,9 +119,6 @@ public class FilterDaoImpl implements FilterDao {
         return records;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<Consultation> findConsultationsByPatientId(String patientId) {
         String sql = "select consultation_date, complaint, diagnosis "

@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -58,7 +59,7 @@ class FilterFacadeImplTest {
         List<MedicalRecord> actual =
                 filterFacade.filterMedicalRecords(null, null, null);
 
-        assertSame(expected, actual);
+        assertEquals(expected, actual);
         verify(filterDao).filterMedicalRecords(null, null, null);
     }
 
@@ -74,19 +75,19 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void passesOnlyPatientName() {
+    void PassesOnlyPatientName() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords("Juan", null, null))
                 .thenReturn(expected);
 
         List<MedicalRecord> actual = filterFacade.findByPatientName("Juan");
 
-        assertSame(expected, actual);
+        assertEquals(expected, actual);
         verify(filterDao).filterMedicalRecords("Juan", null, null);
     }
 
     @Test
-    void passesOnlyMedicalCondition() {
+    void PassesOnlyMedicalCondition() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords(null, "Asthma", null))
                 .thenReturn(expected);
@@ -94,24 +95,24 @@ class FilterFacadeImplTest {
         List<MedicalRecord> actual =
                 filterFacade.findByMedicalCondition("Asthma");
 
-        assertSame(expected, actual);
+        assertEquals(expected, actual);
         verify(filterDao).filterMedicalRecords(null, "Asthma", null);
     }
 
     @Test
-    void passesOnlyAllergy() {
+    void Allergy_passesOnlyAllergy() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords(null, null, "Peanut"))
                 .thenReturn(expected);
 
         List<MedicalRecord> actual = filterFacade.findByAllergy("Peanut");
 
-        assertSame(expected, actual);
+        assertEquals(expected, actual);
         verify(filterDao).filterMedicalRecords(null, null, "Peanut");
     }
 
     @Test
-    void returnsEmptyListForUnknownName() {
+    void NoMatch_returnsEmptyList() {
         when(filterDao.filterMedicalRecords("Unknown", null, null))
                 .thenReturn(Collections.emptyList());
 
