@@ -24,16 +24,17 @@ public interface FilterDao {
                                              String allergy);
 
     /**
-     * Finds the records of one student.
-     * @param studentNumber number of the student.
-     * @return medical records of that student.
+     * Retrieves the medical records of the student with the given number.
+     * @param studentNumber student number, for example 2021-00123.
+     * @return the student's records; empty when the number is unknown
+     *         or the student has no record yet.
      */
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
     /**
-     * Gets the consultation history, oldest first.
+     * Gets the consultation history of one patient, oldest first.
      * @param patientId person ID of the patient.
-     * @return consultations of that patient.
+     * @return the consultations; empty when the patient has none.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }
