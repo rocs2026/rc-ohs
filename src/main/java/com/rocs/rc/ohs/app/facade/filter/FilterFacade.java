@@ -45,17 +45,16 @@ public interface FilterFacade {
     List<MedicalRecord> findByAllergy(String allergy);
 
     /**
-     * Gets the records that belong to one student.
-     * @param studentNumber student number, for example 2021-00123.
-     * @return the student's records; empty when the number is unknown
-     *         or the student has no record yet.
+     * Finds the records of one student.
+     * @param studentNumber number of the student.
+     * @return medical records of that student.
      */
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
     /**
-     * Gets the consultation history of one patient, oldest first.
+     * Gets the consultation history, oldest first.
      * @param patientId person ID of the patient.
-     * @return the consultations; empty when the patient has none.
+     * @return consultations of that patient.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }
