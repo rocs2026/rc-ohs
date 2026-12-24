@@ -5,6 +5,7 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.filter.FilterDao;
+import com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -37,13 +38,9 @@ public class FilterDaoImpl implements FilterDao {
         List<String> conditions = new ArrayList<>();
         List<String> params = new ArrayList<>();
 
-        // Ipunin muna ang conditions; lalagyan lang ng "where" kung may laman
+        // "where 1 = 1" para puwedeng "and" na lang ang idagdag sa bawat filter
         StringBuilder sql = new StringBuilder(
-                "select m.id, m.medical_conditions, m.allergies, "
-                        + "p.id as patient_id, p.first_name, "
-                        + "p.middle_name, p.last_name "
-                        + "from medical_record m "
-                        + "join person p on p.id = m.patient_id");
+                QueryConstants.SELECT_FILTERED_MEDICAL_RECORD);
 
         if (hasValue(patientName)) {
             conditions.add("(lower(p.first_name) like ?"
@@ -95,18 +92,11 @@ public class FilterDaoImpl implements FilterDao {
      */
     @Override
     public List<MedicalRecord> findByStudentNumber(String studentNumber) {
-        String sql = "select m.id, m.medical_conditions, m.allergies, "
-                + "p.id as patient_id, p.first_name, "
-                + "p.middle_name, p.last_name "
-                + "from medical_record m "
-                + "join person p on p.id = m.patient_id "
-                + "join student s on s.person_id = p.id "
-                + "where s.student_number = ?";
-
         List<MedicalRecord> records = new ArrayList<>();
 
         try (Connection conn = ConnectionHelper.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+             PreparedStatement stmt = conn.prepareStatement(
+                     QueryConstants.FIND_MEDICAL_RECORD_BY_STUDENT_NUMBER)) {
 
             stmt.setString(1, studentNumber);
 
@@ -127,15 +117,11 @@ public class FilterDaoImpl implements FilterDao {
      */
     @Override
     public List<Consultation> findConsultationsByPatientId(String patientId) {
-        String sql = "select consultation_date, complaint, diagnosis "
-                + "from consultation "
-                + "where patient_id = ? "
-                + "order by consultation_date";
-
         List<Consultation> consultations = new ArrayList<>();
 
         try (Connection conn = ConnectionHelper.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+             PreparedStatement stmt = conn.prepareStatement(
+                     QueryConstants.SELECT_CONSULTATION_HISTORY_BY_PATIENT)) {
 
             stmt.setString(1, patientId);
 

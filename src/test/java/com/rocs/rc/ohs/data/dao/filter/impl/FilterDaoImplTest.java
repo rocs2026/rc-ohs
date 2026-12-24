@@ -61,7 +61,7 @@ class FilterDaoImplTest {
     }
 
     @Test
-    void ignoresBlankCriteria() throws SQLException {
+    void skipsBlankCriteria() throws SQLException {
         filterDao.filterMedicalRecords("   ", "", null);
 
         String sql = capturedSql();
@@ -90,6 +90,9 @@ class FilterDaoImplTest {
         assertTrue(sql.contains(" and "));
         verify(statement).setString(1, "%jowan%");
         verify(statement).setString(2, "%jowan%");
+        verify(statement).setString(3, "%jowan%");
+        verify(statement).setString(4, "%jowan%");
+        verify(statement).setString(5, "%jowan%");
         verify(statement).setString(6, "%asthma%");
         verify(statement).setString(7, "%rashes%");
     }

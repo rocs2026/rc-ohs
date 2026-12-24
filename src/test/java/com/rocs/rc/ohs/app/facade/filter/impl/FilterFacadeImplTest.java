@@ -38,7 +38,7 @@ class FilterFacadeImplTest {
     }
 
     @Test
-    void filtersByAllCriteria() {
+    void filtersByAll() {
         List<MedicalRecord> expected = List.of(medicalRecord);
         when(filterDao.filterMedicalRecords("Juan", "Asthma", "Peanut"))
                 .thenReturn(expected);
@@ -60,6 +60,7 @@ class FilterFacadeImplTest {
                 filterFacade.filterMedicalRecords("Pedro", "Diabetes", "Seafood");
 
         assertTrue(actual.isEmpty());
+        verify(filterDao).filterMedicalRecords("Pedro", "Diabetes", "Seafood");
     }
 
     @Test
