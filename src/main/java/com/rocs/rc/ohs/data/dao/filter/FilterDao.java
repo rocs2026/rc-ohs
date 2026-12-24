@@ -18,7 +18,7 @@ public interface FilterDao {
      * @param allergy allergy of the patient, may be null or blank.
      * @return list of matching {@link MedicalRecord} records,
      *         or an empty list if none match.
-     * @throws RuntimeException if the database query fails.
+     * @throws RuntimeException if the filter query fails.
      */
     List<MedicalRecord> filterMedicalRecords(String patientName,
                                              String medicalCondition,
@@ -28,6 +28,7 @@ public interface FilterDao {
      * Finds the records of one student.
      * @param studentNumber number of the student.
      * @return medical records of that student.
+     * @throws RuntimeException when the student number lookup cannot run.
      */
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
@@ -35,6 +36,7 @@ public interface FilterDao {
      * Gets the consultation history, oldest first.
      * @param patientId person ID of the patient.
      * @return consultations of that patient.
+     * @throws RuntimeException if the consultation history cannot be read.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }
