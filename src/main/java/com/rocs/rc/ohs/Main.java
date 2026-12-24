@@ -35,7 +35,7 @@ import java.util.Set;
 
 import com.rocs.rc.ohs.app.model.student.Student;
 /**
- * The main entry point of the Clinic IS application.
+ * The main entry point of the clinic application.
  */
 public final class Main {
 
@@ -744,6 +744,8 @@ public final class Main {
             choice = sc.nextLine().trim();
             if ("1".equals(choice)) {
                 recordConsultation(staff);
+            } else if (!"0".equals(choice)) {
+                System.out.println("Invalid choice");
             }
         }
     }
