@@ -739,7 +739,7 @@ public final class Main {
         String choice = "";
         while (!"0".equals(choice)) {
             System.out.println("[1] Record a consultation");
-            System.out.println("[0] Exit");
+            System.out.println("[0] Previous Menu");
             System.out.print("Choose: ");
             choice = sc.nextLine().trim();
             if ("1".equals(choice)) {
@@ -748,6 +748,8 @@ public final class Main {
                 System.out.println("Invalid choice");
             }
         }
+
+        mainMenu(username);
     }
 
     private static void recordConsultation(Personnel staff) {
@@ -844,7 +846,6 @@ public final class Main {
             Person person = patients.get(i);
             String middleName = person.getMiddleName() == null
                     ? "" : person.getMiddleName() + " ";
-
             System.out.println("[" + (i + 1) + "] "
                     + person.getFirstName() + " "
                     + middleName
