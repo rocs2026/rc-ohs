@@ -23,7 +23,7 @@ public class FilterDaoImpl implements FilterDao {
     /**
      * Retrieves the medical records that match the given criteria.
      * A null or blank criterion is ignored.
-     * @param patientName first or last name of the patient, may be null.
+     * @param patientName first, last or full name of the patient, may be null.
      * @param medicalCondition medical condition of the patient, may be null.
      * @param allergy allergy of the patient, may be null.
      * @return list of matching {@link MedicalRecord} records,
@@ -38,7 +38,6 @@ public class FilterDaoImpl implements FilterDao {
         List<String> conditions = new ArrayList<>();
         List<String> params = new ArrayList<>();
 
-        // "where 1 = 1" para puwedeng "and" na lang ang idagdag sa bawat filter
         StringBuilder sql = new StringBuilder(
                 QueryConstants.SELECT_FILTERED_MEDICAL_RECORD);
 

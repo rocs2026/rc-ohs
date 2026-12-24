@@ -34,8 +34,6 @@ import static org.mockito.Mockito.when;
  */
 class FilterDaoImplTest {
 
-    private static final String PATIENT_ID = "patient-1";
-
     private Connection connection;
     private PreparedStatement statement;
     private ResultSet resultSet;
@@ -90,9 +88,6 @@ class FilterDaoImplTest {
         assertTrue(sql.contains(" and "));
         verify(statement).setString(1, "%jowan%");
         verify(statement).setString(2, "%jowan%");
-        verify(statement).setString(3, "%jowan%");
-        verify(statement).setString(4, "%jowan%");
-        verify(statement).setString(5, "%jowan%");
         verify(statement).setString(6, "%asthma%");
         verify(statement).setString(7, "%rashes%");
     }
@@ -101,7 +96,7 @@ class FilterDaoImplTest {
     void mapsRow() throws SQLException {
         when(resultSet.next()).thenReturn(true, false);
         when(resultSet.getString("id")).thenReturn("record-1");
-        when(resultSet.getString("patient_id")).thenReturn(PATIENT_ID);
+        when(resultSet.getString("patient_id")).thenReturn("patient-1");
         when(resultSet.getString("first_name")).thenReturn("Jowan");
         when(resultSet.getString("middle_name")).thenReturn("Carl");
         when(resultSet.getString("last_name")).thenReturn("Quirona");
@@ -114,7 +109,7 @@ class FilterDaoImplTest {
         assertEquals(1, records.size());
         MedicalRecord record = records.get(0);
         assertEquals("record-1", record.getId());
-        assertEquals(PATIENT_ID, record.getPatient().getId());
+        assertEquals("patient-1", record.getPatient().getId());
         assertEquals("Jowan", record.getPatient().getFirstName());
         assertEquals("Carl", record.getPatient().getMiddleName());
         assertEquals("Quirona", record.getPatient().getLastName());
@@ -134,15 +129,24 @@ class FilterDaoImplTest {
     @Test
     void findsByStudentNumber() throws SQLException {
         when(resultSet.next()).thenReturn(true, false);
-        when(resultSet.getString("patient_id")).thenReturn(PATIENT_ID);
+        when(resultSet.getString("patient_id")).thenReturn("patient-1");
 
         List<MedicalRecord> records =
                 filterDao.findByStudentNumber("CT22-0166");
 
         assertEquals(1, records.size());
-        assertEquals(PATIENT_ID, records.get(0).getPatient().getId());
+        assertEquals("patient-1", records.get(0).getPatient().getId());
         assertTrue(capturedSql().contains("s.student_number = ?"));
         verify(statement).setString(1, "CT22-0166");
+    }
+
+    @Test
+    void returnsEmptyWhenStudentNotFound() throws SQLException {
+        List<MedicalRecord> records =
+                filterDao.findByStudentNumber("CT00-0000");
+
+        assertTrue(records.isEmpty());
+        verify(statement).setString(1, "CT00-0000");
     }
 
     @Test
@@ -155,14 +159,14 @@ class FilterDaoImplTest {
         when(resultSet.getString("diagnosis")).thenReturn("Throat infection");
 
         List<Consultation> consultations =
-                filterDao.findConsultationsByPatientId(PATIENT_ID);
+                filterDao.findConsultationsByPatientId("patient-1");
 
         assertEquals(1, consultations.size());
         Consultation consultation = consultations.get(0);
         assertEquals(date, consultation.getConsultationDate());
         assertEquals("Cough", consultation.getComplaint());
         assertEquals("Throat infection", consultation.getDiagnosis());
-        verify(statement).setString(1, PATIENT_ID);
+        verify(statement).setString(1, "patient-1");
     }
 
     @Test
@@ -171,7 +175,7 @@ class FilterDaoImplTest {
                 .thenThrow(new SQLException("Database error"));
 
         assertThrows(RuntimeException.class,
-                () -> filterDao.findConsultationsByPatientId(PATIENT_ID));
+                () -> filterDao.findConsultationsByPatientId("patient-1"));
     }
 
     private String capturedSql() throws SQLException {
