@@ -81,6 +81,14 @@ public class FilterFacadeImpl implements FilterFacade {
      * {@inheritDoc}
      */
     @Override
+    public String findStudentNumber(String patientId) {
+        return filterDao.findStudentNumber(patientId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public List<Consultation> findConsultationsByPatientId(String patientId) {
         return filterDao.findConsultationsByPatientId(patientId);
     }

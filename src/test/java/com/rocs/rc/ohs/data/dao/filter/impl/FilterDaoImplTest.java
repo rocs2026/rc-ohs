@@ -60,6 +60,7 @@ class FilterDaoImplTest {
         connectionHelper.close();
     }
 
+    /** Blank criteria add no condition to the query. */
     @Test
     void skipsBlankCriteria() throws SQLException {
         filterDao.filterMedicalRecords("   ", "", null);
@@ -70,6 +71,7 @@ class FilterDaoImplTest {
         verify(statement, never()).setString(anyInt(), anyString());
     }
 
+    /** The name is trimmed and matched without case. */
     @Test
     void filtersByName() throws SQLException {
         filterDao.filterMedicalRecords("  JoWan  ", null, null);
@@ -81,6 +83,7 @@ class FilterDaoImplTest {
         verify(statement).setString(2, "%jowan%");
     }
 
+    /** All given criteria are applied together. */
     @Test
     void combinesCriteria() throws SQLException {
         filterDao.filterMedicalRecords("jowan", "Asthma", "Rashes");
@@ -94,6 +97,7 @@ class FilterDaoImplTest {
         verify(statement).setString(7, "%rashes%");
     }
 
+    /** A result row is mapped to a medical record. */
     @Test
     void mapsRow() throws SQLException {
         when(resultSet.next()).thenReturn(true, false);
@@ -119,6 +123,7 @@ class FilterDaoImplTest {
         assertEquals("Rashes", record.getAllergies());
     }
 
+    /** A database error while filtering is rethrown. */
     @Test
     void throwsOnSqlError() throws SQLException {
         when(connection.prepareStatement(anyString()))
@@ -128,6 +133,7 @@ class FilterDaoImplTest {
                 () -> filterDao.filterMedicalRecords("jowan", null, null));
     }
 
+    /** The record is looked up by exact student number. */
     @Test
     void findsByStudentNumber() throws SQLException {
         when(resultSet.next()).thenReturn(true, false);
@@ -142,6 +148,7 @@ class FilterDaoImplTest {
         verify(statement).setString(1, "CT22-0166");
     }
 
+    /** A result row is mapped to a consultation. */
     @Test
     void mapsConsultation() throws SQLException {
         LocalDateTime date = LocalDateTime.of(2026, 10, 20, 9, 0);
@@ -162,6 +169,7 @@ class FilterDaoImplTest {
         verify(statement).setString(1, "patient-1");
     }
 
+    /** A database error on consultations is rethrown. */
     @Test
     void throwsOnConsultationSqlError() throws SQLException {
         when(connection.prepareStatement(anyString()))

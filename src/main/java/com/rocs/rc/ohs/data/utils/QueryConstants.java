@@ -188,6 +188,12 @@ public final class QueryConstants {
                     + "where patient_id = ? "
                     + "order by consultation_date";
 
+    /**
+     * Finds the student number of a patient.
+     */
+    public static final String FIND_STUDENT_NUMBER_BY_PATIENT =
+            "select student_number from student where person_id = ?";
+
     private QueryConstants() {
     }
 }

@@ -132,14 +132,14 @@ class FilterFacadeImplTest {
     @Test
     void findsConsultationsByPatientId() {
         List<Consultation> expected = List.of(new Consultation());
-        when(filterDao.findConsultationsByPatientId("patient"))
+        when(filterDao.findConsultationsByPatientId("patient-1"))
                 .thenReturn(expected);
 
         List<Consultation> actual =
-                filterFacade.findConsultationsByPatientId("patient");
+                filterFacade.findConsultationsByPatientId("patient-1");
 
         assertSame(expected, actual);
-        verify(filterDao).findConsultationsByPatientId("patient");
+        verify(filterDao).findConsultationsByPatientId("patient-1");
         verifyNoMoreInteractions(filterDao);
     }
 }
