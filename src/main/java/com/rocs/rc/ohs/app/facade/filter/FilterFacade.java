@@ -6,61 +6,54 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Defines the operations for filtering medical records.
+ * Provides the operations for searching and filtering medical records.
  */
 public interface FilterFacade {
 
     /**
-     * Retrieves the medical records that match all the given criteria.
-     * A null or blank criterion is ignored.
-     * @param patientName name of the patient, may be null or blank.
-     * @param medicalCondition medical condition of the patient, may be null or blank.
-     * @param allergy allergy of the patient, may be null or blank.
-     * @return list of matching {@link MedicalRecord} records,
-     *         or an empty list if none match.
-     * @throws RuntimeException if the records cannot be filtered.
+     * Filters medical records using every criterion provided.
+     * Criteria that are null or blank are skipped.
+     * @param patientName patient name to match, may be null.
+     * @param medicalCondition medical condition to match, may be null.
+     * @param allergy allergy to match, may be null.
+     * @return matching {@link MedicalRecord} records, or an empty list if none.
      */
     List<MedicalRecord> filterMedicalRecords(String patientName,
                                              String medicalCondition,
                                              String allergy);
 
     /**
-     * Searches for records using a patient's first, last or full name.
-     * @param patientName name of the patient.
-     * @return records of every patient whose name contains the value.
-     * @throws RuntimeException if searching by name fails.
+     * Searches medical records by first, last, or full name.
+     * @param patientName full or partial patient name.
+     * @return records of patients whose name contains the value.
      */
     List<MedicalRecord> findByPatientName(String patientName);
 
     /**
-     * Looks up records by a condition written in them.
-     * @param medicalCondition medical condition to search for.
+     * Searches medical records by medical condition.
+     * @param medicalCondition condition to look for.
      * @return records that mention the condition.
-     * @throws RuntimeException if the condition lookup cannot be completed.
      */
     List<MedicalRecord> findByMedicalCondition(String medicalCondition);
 
     /**
-     * Lists the records that note a particular allergy.
-     * @param allergy allergy to search for.
+     * Searches medical records by allergy.
+     * @param allergy allergy to look for.
      * @return records that mention the allergy.
-     * @throws RuntimeException when the allergy search hits a database error.
      */
     List<MedicalRecord> findByAllergy(String allergy);
 
     /**
-     * Finds the records of one student.
-     * @param studentNumber number of the student.
-     * @return medical records of that student.
-     * @throws RuntimeException when the student's records cannot be read.
+     * Retrieves the medical records of a student.
+     * @param studentNumber student number to search for.
+     * @return medical records of the matching student.
      */
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
     /**
-     * Gets the consultation history, oldest first.
+     * Retrieves the consultation history of a patient, oldest first.
      * @param patientId person ID of the patient.
-     * @return consultations of that patient.
-     * @throws RuntimeException if loading the history fails.
+     * @return consultations of the patient.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }

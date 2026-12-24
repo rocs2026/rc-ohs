@@ -5,7 +5,7 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.filter.FilterDao;
-import com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants;
+import com.rocs.rc.ohs.data.utils.QueryConstants;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Implements the data access operations for filtering medical records.
@@ -164,6 +165,6 @@ public class FilterDaoImpl implements FilterDao {
     }
 
     private String toPattern(String value) {
-        return "%" + value.trim().toLowerCase() + "%";
+        return "%" + value.trim().toLowerCase(Locale.ROOT) + "%";
     }
 }

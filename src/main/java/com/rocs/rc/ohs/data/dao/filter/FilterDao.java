@@ -6,37 +6,33 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Defines the data access operations for filtering medical records.
+ * Provides database access for searching and filtering medical records.
  */
 public interface FilterDao {
 
     /**
-     * Retrieves the medical records that match all the given criteria.
-     * A null or blank criterion is ignored.
-     * @param patientName name of the patient, may be null or blank.
-     * @param medicalCondition medical condition of the patient, may be null or blank.
-     * @param allergy allergy of the patient, may be null or blank.
-     * @return list of matching {@link MedicalRecord} records,
-     *         or an empty list if none match.
-     * @throws RuntimeException if the filter query fails.
+     * Filters medical records using every criterion provided.
+     * Criteria that are null or blank are skipped.
+     * @param patientName patient name to match, may be null.
+     * @param medicalCondition medical condition to match, may be null.
+     * @param allergy allergy to match, may be null.
+     * @return matching {@link MedicalRecord} records, or an empty list if none.
      */
     List<MedicalRecord> filterMedicalRecords(String patientName,
                                              String medicalCondition,
                                              String allergy);
 
     /**
-     * Finds the records of one student.
-     * @param studentNumber number of the student.
-     * @return medical records of that student.
-     * @throws RuntimeException when the student number lookup cannot run.
+     * Retrieves the medical records of a student.
+     * @param studentNumber student number to search for.
+     * @return medical records of the matching student.
      */
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
     /**
-     * Gets the consultation history, oldest first.
+     * Retrieves the consultation history of a patient, oldest first.
      * @param patientId person ID of the patient.
-     * @return consultations of that patient.
-     * @throws RuntimeException if the consultation history cannot be read.
+     * @return consultations of the patient.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }
