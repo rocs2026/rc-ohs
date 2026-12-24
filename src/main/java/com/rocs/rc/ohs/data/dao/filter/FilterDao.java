@@ -30,6 +30,13 @@ public interface FilterDao {
     List<MedicalRecord> findByStudentNumber(String studentNumber);
 
     /**
+     * Finds the student number of a patient.
+     * @param patientId person ID of the patient.
+     * @return the student number, or null if the patient is not a student.
+     */
+    String findStudentNumber(String patientId);
+
+    /**
      * Retrieves the consultation history of a patient, oldest first.
      * @param patientId person ID of the patient.
      * @return consultations of the patient.

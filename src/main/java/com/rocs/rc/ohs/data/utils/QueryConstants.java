@@ -144,15 +144,6 @@ public final class QueryConstants {
                     + "personnel_id, referred_to, reason_for) "
                     + "VALUES (?,?,?,?,?,?,?,?,?)";
 
-
-    public static final String GET_REFERRALS_BY_PATIENT_NAME_STATEMENT =
-            "SELECT id, patient_id, referred_to, reason_for "
-                    + "FROM referral "
-                    + "WHERE patient_first_name = ? "
-                    + "AND COALESCE(patient_middle_name, ' ') LIKE ? "
-                    + "AND patient_last_name = ?";
-
-
     /**
      * Retrieves the student with the given student number,
      * together with the name of the person.
@@ -169,6 +160,39 @@ public final class QueryConstants {
     public static final String GET_CONSULTATION_BY_PATIENT_STATEMENT =
             "SELECT id FROM consultation WHERE patient_id = ? "
                     + "ORDER BY consultation_date DESC";
+
+    /**
+     * Selects medical records with their patient, used by the search filter.
+     */
+    public static final String SELECT_FILTERED_MEDICAL_RECORD =
+            "select m.id, m.medical_conditions, m.allergies, "
+                    + "p.id as patient_id, p.first_name, "
+                    + "p.middle_name, p.last_name "
+                    + "from medical_record m "
+                    + "join person p on p.id = m.patient_id";
+
+    /**
+     * Finds the medical records of the student with the given number.
+     */
+    public static final String FIND_MEDICAL_RECORD_BY_STUDENT_NUMBER =
+            SELECT_FILTERED_MEDICAL_RECORD
+                    + " join student s on s.person_id = p.id "
+                    + "where s.student_number = ?";
+
+    /**
+     * Finds the consultation history of a patient, oldest first.
+     */
+    public static final String SELECT_CONSULTATION_HISTORY_BY_PATIENT =
+            "select consultation_date, complaint, diagnosis "
+                    + "from consultation "
+                    + "where patient_id = ? "
+                    + "order by consultation_date";
+
+    /**
+     * Finds the student number of a patient.
+     */
+    public static final String FIND_STUDENT_NUMBER_BY_PATIENT =
+            "select student_number from student where person_id = ?";
 
     private QueryConstants() {
     }

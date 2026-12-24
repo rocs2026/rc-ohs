@@ -27,8 +27,11 @@ import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 import com.rocs.rc.ohs.app.model.student.Student;
 /**
@@ -444,7 +447,8 @@ public final class Main {
     }
 
     /**
-     * Displays the patient search for staff.
+     * Displays the record filters. The selected filters are kept
+     * until they are changed, cleared, or the staff leaves this menu.
      *
      * @param username The username of the logged-in staff.
      */
@@ -457,24 +461,49 @@ public final class Main {
             return;
         }
 
-        while (true) {
-            System.out.println("--------------------------------------------------");
-            System.out.println("Patient Search");
-            System.out.println("--------------------------------------------------");
-            String input = ask("Enter patient ID or name (0 to go back)")
-                    .trim().replaceAll("\\s+", " ");
+        String[] filters = {"", "", "", ""};
+        showFilteredRecords(filters);
 
-            if ("0".equals(input)) {
-                break;
-            }
-            if (input.isEmpty()) {
-                continue;
-            }
+        String choice = "";
+        while (!"0".equals(choice)) {
+            System.out.println("--------------------------------------------------");
+            System.out.println("Search Filter");
+            System.out.println("[1] Filter by name");
+            System.out.println("[2] Filter by student number");
+            System.out.println("[3] Filter by medical condition");
+            System.out.println("[4] Filter by allergy");
+            System.out.println("[5] Filter by multiple criteria");
+            System.out.println("[6] Clear all filters");
+            System.out.println("[0] Previous Menu");
+            System.out.println("--------------------------------------------------");
+            choice = ask("Choose").trim();
 
-            try {
-                searchPatient(input);
-            } catch (RuntimeException ex) {
-                System.out.println("Something went wrong: " + ex.getMessage());
+            switch (choice) {
+                case "1":
+                    setFilter(filters, 0, "Patient name", "\\p{L}[\\p{L} .,'-]*");
+                    break;
+                case "2":
+                    setFilter(filters, 1, "Student number", "(?=.*\\d)[A-Za-z0-9-]+");
+                    break;
+                case "3":
+                    setFilter(filters, 2, "Medical condition", "\\p{L}[\\p{L}\\p{N} .,'()-]*");
+                    break;
+                case "4":
+                    setFilter(filters, 3, "Allergy", "\\p{L}[\\p{L}\\p{N} .,'()-]*");
+                    break;
+                case "5":
+                    applyFilters(filters);
+                    break;
+                case "6":
+                    Arrays.fill(filters, "");
+                    System.out.println("Filters cleared.");
+                    showFilteredRecords(filters);
+                    break;
+                case "0":
+                    break;
+                default:
+                    System.out.println("Invalid choice");
+                    break;
             }
         }
 
@@ -482,26 +511,88 @@ public final class Main {
     }
 
     /**
-     * Searches by student number or patient name.
+     * Lets the staff choose which criteria to filter by, then applies
+     * them together. Nothing is applied if any input is invalid.
      *
-     * @param input The student number or name to search.
+     * @param filters Name, student number, condition and allergy.
      */
-    private static void searchPatient(String input) {
-        if (input.matches(".*\\d.*")) {
-            if (!input.matches("[A-Za-z0-9-]+")) {
-                System.out.println("Invalid search input");
-                return;
-            }
-            printRecords(filterFacade.findByStudentNumber(input));
+    private static void applyFilters(String[] filters) {
+        String[] labels = {"Patient name", "Student number",
+                "Medical condition", "Allergy"};
+        String text = "\\p{L}[\\p{L}\\p{N} .,'()-]*";
+        String[] patterns = {"\\p{L}[\\p{L} .,'-]*",
+                "(?=.*\\d)[A-Za-z0-9-]+", text, text};
+
+        System.out.println("[1] Name  [2] Student number"
+                + "  [3] Medical condition  [4] Allergy");
+        String choices = ask("Select filters (example: 1,4)").trim();
+        if (!choices.matches("[1-4](\\s*[, ]\\s*[1-4])*")) {
+            System.out.println("Invalid selection. Filter not applied.");
             return;
         }
 
-        if (!input.matches("\\p{L}[\\p{L} .,'-]*")) {
-            System.out.println("Invalid search input");
+        String[] selected = filters.clone();
+        for (int i = 0; i < labels.length; i++) {
+            if (!choices.contains(String.valueOf(i + 1))) {
+                continue;
+            }
+            String value = ask(labels[i]).trim().replaceAll("\\s+", " ");
+            if (!value.matches(patterns[i])) {
+                System.out.println("Invalid " + labels[i].toLowerCase()
+                        + ". Filter not applied.");
+                return;
+            }
+            selected[i] = value.replaceAll(" ?, ?", ", ");
+        }
+
+        System.arraycopy(selected, 0, filters, 0, filters.length);
+        showFilteredRecords(filters);
+    }
+
+    /**
+     * Reads a filter value and applies it only if it is valid.
+     *
+     * @param filters The selected filters.
+     * @param index The position of the filter to set.
+     * @param label The name of the filter.
+     * @param pattern The pattern that a valid value matches.
+     */
+    private static void setFilter(String[] filters, int index, String label,
+                                  String pattern) {
+        String value = ask(label).trim().replaceAll("\\s+", " ");
+
+        if (!value.matches(pattern)) {
+            System.out.println("Invalid " + label.toLowerCase()
+                    + ". Filter not applied.");
             return;
         }
-        printRecords(filterFacade.filterMedicalRecords(
-                input.replaceAll(" ?, ?", ", "), "", ""));
+        filters[index] = value.replaceAll(" ?, ?", ", ");
+        showFilteredRecords(filters);
+    }
+
+    /**
+     * Prints the records that satisfy all the selected filters.
+     *
+     * @param filters Name, student number, condition and allergy.
+     */
+    private static void showFilteredRecords(String[] filters) {
+        try {
+            List<MedicalRecord> records = new ArrayList<>(
+                    filterFacade.filterMedicalRecords(
+                            filters[0], filters[2], filters[3]));
+
+            if (!filters[1].isEmpty()) {
+                Set<String> ids = new HashSet<>();
+                for (MedicalRecord record
+                        : filterFacade.findByStudentNumber(filters[1])) {
+                    ids.add(record.getId());
+                }
+                records.removeIf(record -> !ids.contains(record.getId()));
+            }
+            printRecords(records);
+        } catch (RuntimeException ex) {
+            System.out.println("Something went wrong: " + ex.getMessage());
+        }
     }
 
     /**
@@ -511,7 +602,7 @@ public final class Main {
      */
     private static void printRecords(List<MedicalRecord> records) {
         if (records.isEmpty()) {
-            System.out.println("No record found");
+            System.out.println("No matching records found.");
             return;
         }
 
@@ -522,6 +613,8 @@ public final class Main {
 
             System.out.println("Patient: " + patient.getFirstName() + " "
                     + middleName + patient.getLastName()
+                    + " | Student number: "
+                    + orNone(filterFacade.findStudentNumber(patient.getId()))
                     + " | Medical Condition: "
                     + orNone(record.getMedicalConditions())
                     + " | Allergy: " + orNone(record.getAllergies()));

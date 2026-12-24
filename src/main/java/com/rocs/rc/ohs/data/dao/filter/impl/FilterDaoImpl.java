@@ -116,6 +116,26 @@ public class FilterDaoImpl implements FilterDao {
      * {@inheritDoc}
      */
     @Override
+    public String findStudentNumber(String patientId) {
+        try (Connection conn = ConnectionHelper.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                     QueryConstants.FIND_STUDENT_NUMBER_BY_PATIENT)) {
+
+            stmt.setString(1, patientId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getString("student_number") : null;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find student number.", e);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public List<Consultation> findConsultationsByPatientId(String patientId) {
         List<Consultation> consultations = new ArrayList<>();
 
