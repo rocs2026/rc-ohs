@@ -6,8 +6,7 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Defines the data access operations for searching medical records
- * and consultation history.
+ * Defines the data access operations for filtering medical records.
  */
 public interface FilterDao {
 
@@ -19,6 +18,7 @@ public interface FilterDao {
      * @param allergy allergy of the patient, may be null or blank.
      * @return list of matching {@link MedicalRecord} records,
      *         or an empty list if none match.
+     * @throws RuntimeException if the database query fails.
      */
     List<MedicalRecord> filterMedicalRecords(String patientName,
                                              String medicalCondition,
