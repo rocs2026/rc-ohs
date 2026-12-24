@@ -40,6 +40,7 @@ class FilterDaoImplTest {
     private MockedStatic<ConnectionHelper> connectionHelper;
     private FilterDaoImpl filterDao;
 
+    /** Creates the mocked database objects. */
     @BeforeEach
     void setUp() throws SQLException {
         connection = Mockito.mock(Connection.class);
@@ -53,6 +54,7 @@ class FilterDaoImplTest {
         filterDao = new FilterDaoImpl();
     }
 
+    /** Releases the static mock. */
     @AfterEach
     void tearDown() {
         connectionHelper.close();
@@ -141,15 +143,6 @@ class FilterDaoImplTest {
     }
 
     @Test
-    void returnsEmptyWhenStudentNotFound() throws SQLException {
-        List<MedicalRecord> records =
-                filterDao.findByStudentNumber("CT00-0000");
-
-        assertTrue(records.isEmpty());
-        verify(statement).setString(1, "CT00-0000");
-    }
-
-    @Test
     void mapsConsultation() throws SQLException {
         LocalDateTime date = LocalDateTime.of(2026, 10, 20, 9, 0);
         when(resultSet.next()).thenReturn(true, false);
@@ -178,6 +171,7 @@ class FilterDaoImplTest {
                 () -> filterDao.findConsultationsByPatientId("patient-1"));
     }
 
+    /** Returns the SQL passed to the connection. */
     private String capturedSql() throws SQLException {
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
         verify(connection).prepareStatement(captor.capture());

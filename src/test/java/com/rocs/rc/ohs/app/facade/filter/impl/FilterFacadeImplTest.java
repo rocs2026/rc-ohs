@@ -13,7 +13,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -73,8 +72,9 @@ class FilterFacadeImplTest {
 
         List<MedicalRecord> actual = filterFacade.findByPatientName("Juan");
 
-        assertEquals(expected, actual);
+        assertSame(expected, actual);
         verify(filterDao).filterMedicalRecords("Juan", null, null);
+        verifyNoMoreInteractions(filterDao);
     }
 
     @Test
@@ -86,8 +86,9 @@ class FilterFacadeImplTest {
         List<MedicalRecord> actual =
                 filterFacade.findByMedicalCondition("Asthma");
 
-        assertEquals(expected, actual);
+        assertSame(expected, actual);
         verify(filterDao).filterMedicalRecords(null, "Asthma", null);
+        verifyNoMoreInteractions(filterDao);
     }
 
     @Test
@@ -98,8 +99,9 @@ class FilterFacadeImplTest {
 
         List<MedicalRecord> actual = filterFacade.findByAllergy("Peanut");
 
-        assertEquals(expected, actual);
+        assertSame(expected, actual);
         verify(filterDao).filterMedicalRecords(null, null, "Peanut");
+        verifyNoMoreInteractions(filterDao);
     }
 
     @Test
@@ -130,14 +132,14 @@ class FilterFacadeImplTest {
     @Test
     void findsConsultationsByPatientId() {
         List<Consultation> expected = List.of(new Consultation());
-        when(filterDao.findConsultationsByPatientId("patient-1"))
+        when(filterDao.findConsultationsByPatientId("patient"))
                 .thenReturn(expected);
 
         List<Consultation> actual =
-                filterFacade.findConsultationsByPatientId("patient-1");
+                filterFacade.findConsultationsByPatientId("patient");
 
         assertSame(expected, actual);
-        verify(filterDao).findConsultationsByPatientId("patient-1");
+        verify(filterDao).findConsultationsByPatientId("patient");
         verifyNoMoreInteractions(filterDao);
     }
 }
