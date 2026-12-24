@@ -1,0 +1,7 @@
+# Local credentials for GitHub Packages.
+# Copy this file to `github.properties` (same folder) and fill in your real values.
+# Do NOT commit `github.properties` with a real token.
+# For GitHub Actions, use RELEASE_ACTOR / RELEASE_TOKEN repository secrets instead.
+
+github.user=YOUR_GITHUB_USERNAME
+github.token=YOUR_GITHUB_CLASSIC_PAT

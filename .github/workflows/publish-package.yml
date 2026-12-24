@@ -1,0 +1,82 @@
+name: Publish package to GitHub Packages
+
+on:
+  push:
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+
+      - name: Install Ant/Ivy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ant
+          mkdir -p "$HOME/.ant/lib"
+          wget -O "$HOME/.ant/lib/ivy-2.5.2.jar" https://repo.maven.apache.org/maven2/org/apache/ivy/ivy/2.5.2/ivy-2.5.2.jar
+
+      - name: Compute RC version with commit hash
+        id: version
+        env:
+          GITHUB_ACTOR: ${{ secrets.RELEASE_ACTOR }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          # Base is the last official release recorded by `ant publish-release`,
+          # not the bumped next-release version. Fall back to version if absent.
+          BASE_VERSION="$(grep '^release.version=' build.properties | cut -d= -f2)"
+          if [ -z "$BASE_VERSION" ]; then
+            BASE_VERSION="$(grep '^version=' build.properties | cut -d= -f2)"
+          fi
+          # Next RC number follows whatever is already published (local or CI).
+          mkdir -p build/tools
+          javac -d build/tools .github/tools/RcNumberResolver.java
+          GROUP="$(grep '^artifact.group=' build.properties | cut -d= -f2)"
+          ARTIFACT="$(grep '^artifact.name=' build.properties | cut -d= -f2)"
+          RC_NUMBER="$(java -cp build/tools RcNumberResolver "$BASE_VERSION" "$GROUP.$ARTIFACT")"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          VERSION="${BASE_VERSION}-rc.${RC_NUMBER}+${SHORT_SHA}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing version: $VERSION"
+
+      - name: Apply version to build files
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          sed -i "s|^version=.*|version=$VERSION|" build.properties
+          sed -i "s|revision=\"[^\"]*\"|revision=\"$VERSION\"|" ivy.xml
+          grep '^version=' build.properties
+          grep 'revision=' ivy.xml | head -n 1
+
+      - name: Validate publishing credentials
+        env:
+          RELEASE_ACTOR: ${{ secrets.RELEASE_ACTOR }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_ACTOR" ]; then
+            echo "::error::RELEASE_ACTOR is empty. Add the GitHub username as a repository secret."
+            exit 1
+          fi
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::RELEASE_TOKEN is empty. Add a classic PAT with write:packages as a repository secret."
+            exit 1
+          fi
+
+      - name: Publish to GitHub Packages
+        env:
+          # Publishing to a different private package-host repo requires a classic PAT.
+          # The built-in GITHUB_TOKEN cannot publish to rocs2026/rc-ohs-packages.
+          GITHUB_ACTOR: ${{ secrets.RELEASE_ACTOR }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: ant -lib "$HOME/.ant/lib" publish-github

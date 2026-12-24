@@ -4,6 +4,18 @@
          xmlns:ivy="antlib:org.apache.ivy.ant">
 
     <property file="build.properties"/>
+    <property environment="env"/>
+    <!-- RC base is the last official release, not the bumped next version. -->
+    <condition property="rc.base.version" value="${release.version}" else="${version}">
+        <isset property="release.version"/>
+    </condition>
+    <!-- Resolve the next RC number from GitHub Packages only for local publishes;
+         in CI the workflow has already put the full RC version into ${version}. -->
+    <condition property="local.rc.detect" value="true">
+        <not><contains string="${version}" substring="-rc."/></not>
+    </condition>
+    <!-- Local GitHub credentials; ignored in GitHub Actions when secrets are used. -->
+    <property file="github.properties"/>
     <!--    Build properties-->
     <property   name="build.dir"          location="build"/>
     <property   name="classes.dir"        location="${build.dir}/classes"/>
@@ -257,5 +269,132 @@
               overwrite="true"/>
         <echo>Published ${artifact.group}:${artifact.name}:${version} to ${m2.dir}</echo>
     </target>
+
+    <!-- =================================================================== -->
+    <!-- PUBLISH TARGETS - choose the command that matches the release type  -->
+    <!--   ant publish-release  -> official release (from build.properties)  -->
+    <!--   ant publish-rc       -> release candidate: <base>-rc.<N>+<hash>  -->
+    <!-- CI uses publish-github (an alias of publish-rc) and seds the        -->
+    <!-- computed RC version into build.properties; compute-rc-version       -->
+    <!-- detects an existing -rc. suffix so it is never appended twice.     -->
+    <!-- =================================================================== -->
+
+    <!-- Official release: uses ${version} from build.properties (default 1.0.0).
+         Override for a one-off release with ant '-Dversion=1.0.1' publish-release.
+         After a successful publish, PATCH is incremented in both local descriptors. -->
+    <target name="publish-release" depends="build-jar"
+            description="Publish OFFICIAL RELEASE to GitHub Packages">
+        <publish-to-github pubversion="${version}"/>
+        <antcall target="bump-release-version"/>
+    </target>
+
+    <target name="compile-tools">
+        <mkdir dir="${build.dir}/tools"/>
+        <javac srcdir=".github/tools" destdir="${build.dir}/tools"
+               includes="VersionBumper.java,RcNumberResolver.java" includeantruntime="false"/>
+    </target>
+
+    <target name="bump-release-version" depends="compile-tools"
+            description="Increment PATCH in build.properties and ivy.xml after a release">
+        <java classname="VersionBumper" classpath="${build.dir}/tools" dir="${basedir}" fork="true">
+            <arg value="${version}"/>
+        </java>
+    </target>
+
+    <!-- Local only: ask GitHub Packages for the highest rc.N of this base and add 1,
+         so a local publish follows the CI automation instead of resetting to 0. -->
+    <target name="resolve-rc-number" depends="compile-tools" if="local.rc.detect">
+        <java classname="RcNumberResolver" classpath="${build.dir}/tools" dir="${basedir}"
+              fork="true" outputproperty="resolved.rc.number">
+            <arg value="${rc.base.version}"/>
+            <arg value="${artifact.group}.${artifact.name}"/>
+        </java>
+        <echo>Resolved next local RC number: ${resolved.rc.number}</echo>
+    </target>
+
+    <!-- Release candidate: <base>-rc.<N>+<short-commit-hash> -->
+    <target name="publish-rc" depends="compute-rc-version, build-jar"
+            description="Publish RELEASE CANDIDATE to GitHub Packages">
+        <publish-to-github pubversion="${rc.version}"/>
+    </target>
+
+    <!-- Backward-compatible entry point used by .github/workflows/publish-package.yml -->
+    <target name="publish-github" depends="publish-rc"
+            description="Publish to GitHub Packages (release candidate)"/>
+
+    <target name="compute-rc-version" depends="resolve-rc-number">
+        <!-- N: next published RC number locally; GITHUB_RUN_NUMBER in CI;
+             explicit -Drc.number=N still wins. -->
+        <condition property="rc.number" value="${resolved.rc.number}">
+            <and>
+                <isset property="resolved.rc.number"/>
+                <not><isset property="rc.number"/></not>
+            </and>
+        </condition>
+        <condition property="rc.number" value="${env.GITHUB_RUN_NUMBER}">
+            <and>
+                <isset property="env.GITHUB_RUN_NUMBER"/>
+                <not><isset property="rc.number"/></not>
+            </and>
+        </condition>
+        <condition property="rc.number" value="0">
+            <not><isset property="rc.number"/></not>
+        </condition>
+        <exec executable="git" outputproperty="rc.sha" failifexecutionfails="false">
+            <arg value="rev-parse"/>
+            <arg value="--short=7"/>
+            <arg value="HEAD"/>
+        </exec>
+        <condition property="rc.sha" value="unknown">
+            <not><isset property="rc.sha"/></not>
+        </condition>
+        <!-- In CI the version already contains the suffix; do not add it twice. -->
+        <condition property="rc.version" value="${version}"
+                   else="${rc.base.version}-rc.${rc.number}+${rc.sha}">
+            <contains string="${version}" substring="-rc."/>
+        </condition>
+        <echo>Publishing release candidate: ${rc.version}</echo>
+    </target>
+
+    <macrodef name="publish-to-github">
+        <attribute name="pubversion"/>
+        <sequential>
+            <condition property="github.user" value="${env.GITHUB_ACTOR}">
+                <isset property="env.GITHUB_ACTOR"/>
+            </condition>
+            <condition property="github.token" value="${env.GITHUB_TOKEN}">
+                <isset property="env.GITHUB_TOKEN"/>
+            </condition>
+            <fail unless="github.user" message="Missing github.user. Set GITHUB_ACTOR or pass -Dgithub.user=YOUR_GITHUB_USERNAME"/>
+            <fail unless="github.token" message="Missing github.token. Set GITHUB_TOKEN or pass -Dgithub.token=YOUR_GITHUB_TOKEN"/>
+            <ivy:settings id="github.settings" file="ivysettings-github.xml"/>
+            <!-- makepom reads the version from ivy.xml. Patch a temporary copy so the
+                 generated POM version always matches the published artifact path. -->
+            <copy file="ivy.xml" tofile="${build.dir}/ivy-publish.xml" overwrite="true"/>
+            <replaceregexp file="${build.dir}/ivy-publish.xml"
+                           match="revision=&quot;[^&quot;]*&quot;"
+                           replace="revision=&quot;@{pubversion}&quot;"/>
+            <ivy:makepom settingsRef="github.settings"
+                         ivyfile="${build.dir}/ivy-publish.xml"
+                         pomfile="${dist.dir}/${artifact.name}-@{pubversion}.pom"
+                         conf="compile,runtime">
+                <mapping conf="compile" scope="compile"/>
+                <mapping conf="runtime" scope="runtime"/>
+            </ivy:makepom>
+            <!-- build-jar names the JAR with ${version}; match it to the published version. -->
+            <copy file="${dist.dir}/${artifact.name}-${version}.jar"
+                  tofile="${dist.dir}/${artifact.name}-@{pubversion}.jar"
+                  overwrite="true"/>
+            <ivy:publish settingsRef="github.settings"
+                         resolver="github"
+                         pubrevision="@{pubversion}"
+                         overwrite="true"
+                         publishivy="false"
+                         forcedeliver="true">
+                <artifacts pattern="${dist.dir}/[artifact]-[revision].[ext]"/>
+            </ivy:publish>
+            <echo>Published ${artifact.group}:${artifact.name}:@{pubversion} to GitHub Packages (${github.repository})</echo>
+        </sequential>
+    </macrodef>
 
 </project>
