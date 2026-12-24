@@ -27,7 +27,7 @@ public class FilterFacadeImpl implements FilterFacade {
 
     /**
      * Creates a facade that uses the given data access object.
-     * @param filter data access object that receives the calls.
+     * @param filter data access object to delegate to.
      */
     public FilterFacadeImpl(FilterDao filter) {
         this.filterDao = filter;

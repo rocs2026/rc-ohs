@@ -18,13 +18,14 @@ public interface FilterFacade {
      * @param allergy allergy of the patient, may be null or blank.
      * @return list of matching {@link MedicalRecord} records,
      *         or an empty list if none match.
+     * @throws RuntimeException if the database query fails.
      */
     List<MedicalRecord> filterMedicalRecords(String patientName,
                                              String medicalCondition,
                                              String allergy);
 
     /**
-     * Finds records by a patient's first, last, or full name.
+     * Searches for records using a patient's first, last or full name.
      * @param patientName name of the patient.
      * @return records of every patient whose name contains the value.
      */
