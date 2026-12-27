@@ -357,15 +357,21 @@ public final class Main {
      */
     private static void viewReferrals() {
 
+        System.out.print("First name: ");
+        String firstName = sc.nextLine();
+        System.out.print("Middle name (leave blank only if none): ");
+        String middleName = sc.nextLine();
+        System.out.print("Last name: ");
+        String lastName = sc.nextLine();
+
         try {
-            Person patient = findPatientByName();
-            if (patient == null) {
+            List<Referral> referrals = referralFacade.viewReferrals(
+                    firstName, middleName, lastName);
+
+            if (referrals.isEmpty()) {
+                System.out.println("No referrals found.");
                 return;
             }
-            List<Referral> referrals = referralFacade.viewReferrals(
-                    patient.getFirstName(),
-                    patient.getMiddleName(),
-                    patient.getLastName());
 
             System.out.println("Referrals");
 
@@ -383,7 +389,6 @@ public final class Main {
             System.out.println("Something went wrong: " + ex.getMessage());
         }
     }
-
 
 
     /**
