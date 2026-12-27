@@ -224,6 +224,7 @@ public final class Main {
             System.out.println("[1] Issue referral using student number");
             System.out.println("[2] Issue referral using name");
             System.out.println("[3] Pre-enrollment");
+            System.out.println("[4] View Referrals");
             System.out.println("[0] Return to Main Menu");
             System.out.print("Choose: ");
             choice = sc.nextLine().trim();
@@ -233,6 +234,9 @@ public final class Main {
                 case "2":
                 case "3":
                     issueReferral(personnel, choice);
+                    break;
+                case "4":
+                    viewReferrals();
                     break;
                 case "0":
                     break;
@@ -481,7 +485,6 @@ public final class Main {
         System.out.println("--------------------------------------------------");
         System.out.println("[1] Update Medical Records");
         System.out.println("[2] Search Medical Records");
-        System.out.println("[3] View Referrals");
         System.out.println("[0] Previous Menu");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
@@ -494,9 +497,6 @@ public final class Main {
                 break;
             case "2":
                 search();
-                break;
-            case "3":
-                viewReferrals();
                 break;
             case "0":
                 mainMenu(username);
