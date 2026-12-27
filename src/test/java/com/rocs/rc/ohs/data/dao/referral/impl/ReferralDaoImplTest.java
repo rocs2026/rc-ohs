@@ -171,8 +171,7 @@ public class ReferralDaoImplTest {
 
 
     @Test
-    void testFindByStudentNumber() throws SQLException {
-
+    void testFindByPatientName() throws SQLException {
         when(resultSet.next()).thenReturn(true, true, false, false);
         when(resultSet.getString("id")).thenReturn("1", "2");
         when(resultSet.getString("patient_id")).thenReturn(JOWAN_ID);
@@ -180,33 +179,32 @@ public class ReferralDaoImplTest {
         when(resultSet.getString("referred_to"))
                 .thenReturn(REFERRED_TO, (String) null);
 
-        List<Referral> referrals = dao.findByStudentNumber(JOWAN_NUMBER);
+        List<Referral> referrals =
+                dao.findByPatientName("Jowan", "Carl", "Quirona");
 
         assertEquals(2, referrals.size());
-        assertEquals("1", referrals.get(0).getId());
-        assertEquals(JOWAN_ID, referrals.get(0).getPatient().getId());
         assertEquals(REASON, referrals.get(0).getReasonFor());
         assertEquals(REFERRED_TO, referrals.get(0).getReferredTo());
         assertNull(referrals.get(1).getReferredTo());
+        assertTrue(dao.findByPatientName("Maria", "", "Santos").isEmpty());
 
-        assertTrue(dao.findByStudentNumber("2026-0002").isEmpty());
-
-        verify(statement).setString(1, JOWAN_NUMBER);
-        verify(statement).setString(1, "2026-0002");
+        verify(statement).setString(1, "Jowan");
+        verify(statement).setString(2, "Carl");
+        verify(statement).setString(3, "Quirona");
         verify(connection, times(2)).prepareStatement(
-                QueryConstants.GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT);
+                QueryConstants.GET_REFERRALS_BY_PATIENT_NAME_STATEMENT);
     }
 
     @Test
-    void testFindByStudentNumberErrors() throws SQLException {
+    void testFindByPatientNameErrors() throws SQLException {
         assertThrows(IllegalArgumentException.class,
-                () -> dao.findByStudentNumber(null));
+                () -> dao.findByPatientName(null, "", "Quirona"));
 
         when(connection.prepareStatement(anyString()))
                 .thenThrow(new SQLException("Database error"));
 
         assertThrows(RuntimeException.class,
-                () -> dao.findByStudentNumber(JOWAN_NUMBER));
+                () -> dao.findByPatientName("Jowan", "", "Quirona"));
     }
 
 

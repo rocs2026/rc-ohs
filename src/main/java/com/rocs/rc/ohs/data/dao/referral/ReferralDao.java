@@ -44,12 +44,14 @@ public interface ReferralDao {
 
 
     /**
-     * Retrieves the referrals of the student with the given student number.
+     * Retrieves the referrals of the patient with the given name.
      *
-     * @param studentNumber The student number of the student.
-     * @return The referrals of the student, or an empty list if there is none.
-     * @throws IllegalArgumentException If the student number is null.
+     * @param firstName The first name of the patient.
+     * @param middleName The middle name, or an empty text if none.
+     * @param lastName The last name of the patient.
+     * @return The referrals of the patient, or an empty list if there is none.
+     * @throws IllegalArgumentException If a name value is null.
      */
-    List<Referral> findByStudentNumber(String studentNumber)
-            throws IllegalArgumentException;
+    List<Referral> findByPatientName(String firstName, String middleName,
+                                     String lastName) throws IllegalArgumentException;
 }

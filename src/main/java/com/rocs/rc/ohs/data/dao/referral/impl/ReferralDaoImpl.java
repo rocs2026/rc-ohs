@@ -139,23 +139,27 @@ public class ReferralDaoImpl implements ReferralDao {
 
 
     /**
-     * Retrieves the referrals of the student with the given student number.
+     * Retrieves the referrals of the patient with the given name.
      *
-     * @param studentNumber The student number of the student.
-     * @return The referrals of the student, or an empty list if there is none.
-     * @throws IllegalArgumentException If the student number is null.
+     * @param firstName The first name of the patient.
+     * @param middleName The middle name, or an empty text if none.
+     * @param lastName The last name of the patient.
+     * @return The referrals of the patient, or an empty list if there is none.
+     * @throws IllegalArgumentException If a name value is null.
      */
     @Override
-    public List<Referral> findByStudentNumber(String studentNumber)
-            throws IllegalArgumentException {
-        if (studentNumber == null) {
-            throw new IllegalArgumentException("Student number is required.");
+    public List<Referral> findByPatientName(String firstName, String middleName,
+                                            String lastName) throws IllegalArgumentException {
+        if (firstName == null || middleName == null || lastName == null) {
+            throw new IllegalArgumentException("Patient name is required.");
         }
         List<Referral> referrals = new ArrayList<>();
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     QueryConstants.GET_REFERRALS_BY_STUDENT_NUMBER_STATEMENT)) {
-            statement.setString(1, studentNumber);
+                     QueryConstants.GET_REFERRALS_BY_PATIENT_NAME_STATEMENT)) {
+            statement.setString(1, firstName);
+            statement.setString(2, middleName);
+            statement.setString(3, lastName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     referrals.add(referralRow(resultSet));

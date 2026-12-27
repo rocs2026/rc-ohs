@@ -350,6 +350,42 @@ public final class Main {
         patient.setLastName(sc.nextLine());
         return patient;
     }
+
+
+    /**
+     * Displays the referrals of a patient by name.
+     */
+    private static void viewReferrals() {
+
+        try {
+            Person patient = findPatientByName();
+            if (patient == null) {
+                return;
+            }
+            List<Referral> referrals = referralFacade.viewReferrals(
+                    patient.getFirstName(),
+                    patient.getMiddleName(),
+                    patient.getLastName());
+
+            System.out.println("Referrals");
+
+            for (Referral referral : referrals) {
+                System.out.println("Reason: " + referral.getReasonFor());
+
+                String referredTo = referral.getReferredTo();
+                if (referredTo != null && !referredTo.isBlank()) {
+                    System.out.println("Referred to: " + referredTo);
+                }
+            }
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Invalid input: " + ex.getMessage());
+        } catch (RuntimeException ex) {
+            System.out.println("Something went wrong: " + ex.getMessage());
+        }
+    }
+
+
+
     /**
      * Displays the medicine inventory options.
      *
@@ -690,41 +726,6 @@ public final class Main {
                 System.out.println("Diagnosis: " + record.getDiagnosis());
                 System.out.println("Treatment: " + record.getTreatment());
             }
-        }
-    }
-
-
-    /**
-     * Displays the referrals of a student.
-     */
-    private static void viewReferrals() {
-
-        System.out.print("STUDENT NUMBER: ");
-        String studentNumber = sc.nextLine().trim();
-
-        try {
-            List<Referral> referrals =
-                    referralFacade.viewReferrals(studentNumber);
-
-            if (referrals.isEmpty()) {
-                System.out.println("No referrals found.");
-                return;
-            }
-
-            System.out.println("Referrals");
-
-            for (Referral referral : referrals) {
-                System.out.println("Reason: " + referral.getReasonFor());
-
-                String referredTo = referral.getReferredTo();
-                if (referredTo != null && !referredTo.isBlank()) {
-                    System.out.println("Referred to: " + referredTo);
-                }
-            }
-        } catch (IllegalArgumentException ex) {
-            System.out.println("Invalid input: " + ex.getMessage());
-        } catch (RuntimeException ex) {
-            System.out.println("Something went wrong: " + ex.getMessage());
         }
     }
 }

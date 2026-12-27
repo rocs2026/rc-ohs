@@ -66,35 +66,37 @@ public class ReferralFacadeImplTest {
     void testViewReferrals() {
         ReferralFacadeImpl viewFacade = facadeWith(new Referral());
 
-        assertEquals(1, viewFacade.viewReferrals("  2026-0001  ").size());
-        assertTrue(viewFacade.viewReferrals("2026-0002").isEmpty());
+        assertEquals(1, viewFacade
+                .viewReferrals(" Jowan ", null, " Quirona ").size());
+        assertTrue(viewFacade
+                .viewReferrals("Maria", "", "Santos").isEmpty());
     }
 
     @Test
-    void testViewReferralsWithInvalidStudentNumber() {
+    void testViewReferralsWithInvalidName() {
         ReferralFacadeImpl viewFacade = facadeWith(new Referral());
 
         assertThrows(IllegalArgumentException.class,
-                () -> viewFacade.viewReferrals(null));
+                () -> viewFacade.viewReferrals(null, "", "Quirona"));
         assertThrows(IllegalArgumentException.class,
-                () -> viewFacade.viewReferrals(""));
-        assertThrows(IllegalArgumentException.class,
-                () -> viewFacade.viewReferrals("   "));
+                () -> viewFacade.viewReferrals("Jowan", "", "  "));
     }
 
     /**
      * Creates a facade with a fake DAO.
      *
-     * @param referral The referral of student 2026-0001.
+     * @param referral The referral of Jowan Quirona.
      * @return The facade to test.
      */
     private ReferralFacadeImpl facadeWith(Referral referral) {
         ReferralDao dao = new ReferralDaoImpl() {
             @Override
-            public List<Referral> findByStudentNumber(String studentNumber) {
-                return "2026-0001".equals(studentNumber)
-                        ? Collections.singletonList(referral)
-                        : Collections.emptyList();
+            public List<Referral> findByPatientName(String firstName,
+                                                    String middleName, String lastName) {
+                if ("Jowan".equals(firstName) && "Quirona".equals(lastName)) {
+                    return List.of(referral);
+                }
+                return List.of();
             }
         };
         return new ReferralFacadeImpl(dao);

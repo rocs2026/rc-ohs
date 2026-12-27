@@ -38,12 +38,14 @@ public interface ReferralFacade {
 
 
     /**
-     * Retrieves the referrals of the student with the given student number.
+     * Retrieves the referrals of the patient with the given name.
      *
-     * @param studentNumber The student number of the student.
-     * @return The referrals of the student, or an empty list if there is none.
-     * @throws IllegalArgumentException If the student number is blank.
+     * @param firstName The first name of the patient.
+     * @param middleName The middle name, can be blank.
+     * @param lastName The last name of the patient.
+     * @return The referrals of the patient, or an empty list if there is none.
+     * @throws IllegalArgumentException If the first or last name is blank.
      */
-    List<Referral> viewReferrals(String studentNumber)
-            throws IllegalArgumentException;
+    List<Referral> viewReferrals(String firstName, String middleName,
+                                 String lastName) throws IllegalArgumentException;
 }
