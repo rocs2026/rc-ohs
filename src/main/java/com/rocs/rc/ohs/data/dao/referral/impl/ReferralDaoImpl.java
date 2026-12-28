@@ -158,7 +158,6 @@ public class ReferralDaoImpl implements ReferralDao {
              PreparedStatement statement = connection.prepareStatement(
                      QueryConstants.GET_REFERRALS_BY_PATIENT_NAME_STATEMENT)) {
             statement.setString(1, firstName);
-//            statement.setString(2, middleName);
             statement.setString(2, middleName.isEmpty() ? "%" : middleName);
             statement.setString(3, lastName);
             try (ResultSet resultSet = statement.executeQuery()) {
