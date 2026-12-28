@@ -2,20 +2,24 @@ package com.rocs.rc.ohs.app.facade.medicalrecord.impl;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
+import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.data.dao.medicalrecord.MedicalRecordDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -199,5 +203,99 @@ public class MedicalRecordFacadeImplTest {
         medicalRecordFacade.updateMedicalRecord(record);
 
         verify(medicalRecordDao).updateMedicalRecord(record);
+    }
+
+    @Test
+    void updateMissingIdThrows() {
+        MedicalRecord noId = new MedicalRecord();
+        MedicalRecord blankId = new MedicalRecord();
+        blankId.setId(" ");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> medicalRecordFacade.updateMedicalRecord(null));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> medicalRecordFacade.updateMedicalRecord(noId));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> medicalRecordFacade.updateMedicalRecord(blankId));
+
+        verifyNoInteractions(medicalRecordDao);
+    }
+
+    /**
+     * Checks DAO arguments.
+     */
+    @Test
+    void addTrims() {
+        Person patient = new Person();
+
+        when(medicalRecordDao.addMedicalRecord(any(MedicalRecord.class)))
+                .thenReturn(true);
+
+        assertTrue(medicalRecordFacade.addMedicalRecord(
+                patient, " Asthma ", " Peanuts "));
+
+        ArgumentCaptor<MedicalRecord> captor =
+                ArgumentCaptor.forClass(MedicalRecord.class);
+
+        verify(medicalRecordDao).addMedicalRecord(captor.capture());
+
+        assertSame(patient, captor.getValue().getPatient());
+        assertEquals("Asthma", captor.getValue().getMedicalConditions());
+        assertEquals("Peanuts", captor.getValue().getAllergies());
+    }
+
+    @Test
+    void addDaoFails() {
+        when(medicalRecordDao.addMedicalRecord(any(MedicalRecord.class)))
+                .thenReturn(false);
+
+        assertFalse(medicalRecordFacade.addMedicalRecord(
+                new Person(), "Asthma", "Peanuts"));
+    }
+
+    @Test
+    void addMissingInput() {
+        Person patient = new Person();
+
+        assertFalse(medicalRecordFacade.addMedicalRecord(
+                null, "Asthma", "Peanuts"));
+
+        assertFalse(medicalRecordFacade.addMedicalRecord(
+                patient, " ", "Peanuts"));
+
+        assertFalse(medicalRecordFacade.addMedicalRecord(
+                patient, "Asthma", null));
+
+        verifyNoInteractions(medicalRecordDao);
+    }
+
+    /**
+     * Finds by patient full name.
+     */
+    @Test
+    void findByFullName() {
+        Person patient = new Person();
+        patient.setId("patient-001");
+        patient.setFirstName("Juan");
+        patient.setLastName("Cruz");
+
+        MedicalRecord record = new MedicalRecord();
+        record.setPatient(patient);
+
+        List<MedicalRecord> records = List.of(record);
+
+        when(medicalRecordDao.findByPatientName("Juan Cruz"))
+                .thenReturn(records);
+
+        assertEquals(records, medicalRecordFacade.findMedicalRecords(patient));
+    }
+
+    @Test
+    void findNullEmpty() {
+        assertTrue(medicalRecordFacade.findMedicalRecords(null).isEmpty());
+
+        verifyNoInteractions(medicalRecordDao);
     }
 }
