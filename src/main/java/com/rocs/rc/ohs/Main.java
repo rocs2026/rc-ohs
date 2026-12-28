@@ -21,6 +21,7 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
+import com.rocs.rc.ohs.app.model.referral.Referral;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -223,6 +224,7 @@ public final class Main {
             System.out.println("[1] Issue referral using student number");
             System.out.println("[2] Issue referral using name");
             System.out.println("[3] Pre-enrollment");
+            System.out.println("[4] View Referrals");
             System.out.println("[0] Return to Main Menu");
             System.out.print("Choose: ");
             choice = sc.nextLine().trim();
@@ -232,6 +234,9 @@ public final class Main {
                 case "2":
                 case "3":
                     issueReferral(personnel, choice);
+                    break;
+                case "4":
+                    viewReferrals();
                     break;
                 case "0":
                     break;
@@ -349,6 +354,47 @@ public final class Main {
         patient.setLastName(sc.nextLine());
         return patient;
     }
+
+
+    /**
+     * Displays the referrals of a patient by name.
+     */
+    private static void viewReferrals() {
+
+        System.out.print("First name: ");
+        String firstName = sc.nextLine();
+        System.out.print("Middle name (leave blank only if none): ");
+        String middleName = sc.nextLine();
+        System.out.print("Last name: ");
+        String lastName = sc.nextLine();
+
+        try {
+            List<Referral> referrals = referralFacade.viewReferrals(
+                    firstName, middleName, lastName);
+
+            if (referrals.isEmpty()) {
+                System.out.println("No referrals found.");
+                return;
+            }
+
+            System.out.println("Referrals");
+
+            for (Referral referral : referrals) {
+                System.out.println("Reason: " + referral.getReasonFor());
+
+                String referredTo = referral.getReferredTo();
+                if (referredTo != null && !referredTo.isBlank()) {
+                    System.out.println("Referred to: " + referredTo);
+                }
+            }
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Invalid input: " + ex.getMessage());
+        } catch (RuntimeException ex) {
+            System.out.println("Something went wrong: " + ex.getMessage());
+        }
+    }
+
+
     /**
      * Displays the medicine inventory options.
      *
@@ -687,5 +733,4 @@ public final class Main {
             }
         }
     }
-
 }

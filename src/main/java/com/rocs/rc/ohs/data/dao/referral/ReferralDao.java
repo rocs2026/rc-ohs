@@ -3,6 +3,8 @@ package com.rocs.rc.ohs.data.dao.referral;
 import com.rocs.rc.ohs.app.model.referral.Referral;
 import com.rocs.rc.ohs.app.model.student.Student;
 
+import java.util.List;
+
 
 /**
  * Defines the data access operations for referral.
@@ -39,4 +41,17 @@ public interface ReferralDao {
      */
     String findConsultationByPatientId(String patientId)
         throws IllegalArgumentException;
+
+
+    /**
+     * Retrieves the referrals of the patient with the given name.
+     *
+     * @param firstName The first name of the patient.
+     * @param middleName The middle name, or an empty text if none.
+     * @param lastName The last name of the patient.
+     * @return The referrals of the patient, or an empty list if there is none.
+     * @throws IllegalArgumentException If a name value is null.
+     */
+    List<Referral> findByPatientName(String firstName, String middleName,
+                                     String lastName) throws IllegalArgumentException;
 }
