@@ -97,6 +97,29 @@ public class ReferralFacadeImpl implements ReferralFacade {
                 studentNumber.trim());
     }
 
+
+    /**
+     * Retrieves the referrals of the patient with the given name.
+     *
+     * @param firstName The first name of the patient.
+     * @param middleName The middle name, can be blank.
+     * @param lastName The last name of the patient.
+     * @return The referrals of the patient, or an empty list if there is none.
+     * @throws IllegalArgumentException If the first or last name is blank.
+     */
+    @Override
+    public List<Referral> viewReferrals(String firstName, String middleName,
+                                        String lastName) throws IllegalArgumentException {
+        if (isBlank(firstName) || isBlank(lastName)) {
+            throw new IllegalArgumentException(
+                    "First name and last name are required.");
+        }
+        String middle = middleName == null ? "" : middleName.trim();
+        return referralDao.findByPatientName(
+                firstName.trim(), middle, lastName.trim());
+    }
+
+
     /**
      * Checks the required values of a referral.
      *

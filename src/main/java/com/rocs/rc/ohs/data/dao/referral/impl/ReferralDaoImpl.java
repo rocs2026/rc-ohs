@@ -12,6 +12,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * JDBC implementation of {@link ReferralDao}.
@@ -133,6 +135,51 @@ public class ReferralDaoImpl implements ReferralDao {
         student.setStudentNumber(resultSet.getString("student_number"));
         student.setPerson(person);
         return student;
+    }
+
+
+    /**
+     * Retrieves the referrals of the patient with the given name.
+     *
+     * @param firstName The first name of the patient.
+     * @param middleName The middle name, or an empty text if none.
+     * @param lastName The last name of the patient.
+     * @return The referrals of the patient, or an empty list if there is none.
+     * @throws IllegalArgumentException If a name value is null.
+     */
+    @Override
+    public List<Referral> findByPatientName(String firstName, String middleName,
+                                            String lastName) throws IllegalArgumentException {
+        if (firstName == null || middleName == null || lastName == null) {
+            throw new IllegalArgumentException("Patient name is required.");
+        }
+        List<Referral> referrals = new ArrayList<>();
+        try (Connection connection = ConnectionHelper.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     QueryConstants.GET_REFERRALS_BY_PATIENT_NAME_STATEMENT)) {
+            statement.setString(1, firstName);
+            statement.setString(2, middleName.isEmpty() ? "%" : middleName);
+            statement.setString(3, lastName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    referrals.add(referralRow(resultSet));
+                }
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException("Could not read referrals.", ex);
+        }
+        return referrals;
+    }
+
+    private Referral referralRow(ResultSet resultSet) throws SQLException {
+        Referral referral = new Referral();
+        referral.setId(resultSet.getString("id"));
+        Person patient = new Person();
+        patient.setId(resultSet.getString("patient_id"));
+        referral.setPatient(patient);
+        referral.setReferredTo(resultSet.getString("referred_to"));
+        referral.setReasonFor(resultSet.getString("reason_for"));
+        return referral;
     }
 
 }
