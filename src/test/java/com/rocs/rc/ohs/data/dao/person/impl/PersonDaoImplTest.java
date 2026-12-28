@@ -14,8 +14,10 @@ import java.sql.SQLException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +31,8 @@ class PersonDaoImplTest {
             "f04cac48-889d-4a62-9a2b-a274406ece20";
 
     private MockedStatic<ConnectionHelper> connectionHelper;
+
+    private Connection connection;
 
     private PreparedStatement statement;
 
@@ -58,6 +62,7 @@ class PersonDaoImplTest {
 
     /**
      * Test find patient by name.
+     *
      * @throws SQLException
      */
     @Test
@@ -72,5 +77,32 @@ class PersonDaoImplTest {
         verify(statement).setString(1, "Jowan");
         verify(statement).setString(2, "Quirona");
         assertEquals(JOWAN_ID, result.get(0).getId());
+    }
+
+    @Test
+    void findByNameMatch() throws SQLException {
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getString("id")).thenReturn(JOWAN_ID);
+
+        List<Person> result = dao.findByName(" Jowan ");
+
+        verify(statement).setString(1, "%jowan%");
+        verify(statement).setString(2, "%jowan%");
+        assertEquals(JOWAN_ID, result.get(0).getId());
+    }
+
+    @Test
+    void findByNameFail() throws SQLException {
+        when(statement.executeQuery())
+                .thenThrow(new SQLException("failed"));
+
+        assertTrue(dao.findByName("Jowan").isEmpty());
+    }
+
+    @Test
+    void findByNameBlank() throws SQLException {
+        assertTrue(dao.findByName(" ").isEmpty());
+
+        verify(statement, never()).executeQuery();
     }
 }

@@ -419,6 +419,7 @@ public final class Main {
         System.out.println("--------------------------------------------------");
         System.out.println("[1] Update Medical Records");
         System.out.println("[2] Search Medical Records");
+        System.out.println("[3] Add Medical Record");
         System.out.println("[0] Previous Menu");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
@@ -432,6 +433,10 @@ public final class Main {
             case "2":
                 search();
                 break;
+            case "3":
+                addMedicalRecord();
+                medicalRecordsMenu(username);
+                break;
             case "0":
                 mainMenu(username);
                 break;
@@ -441,6 +446,60 @@ public final class Main {
             default:
                 System.out.println("Invalid choice");
                 break;
+
+        }
+    }
+
+    /**
+     * Finds a patient and adds a medical record.
+     */
+    private static void addMedicalRecord() {
+
+        System.out.print("\nFirst name: ");
+        String firstName = sc.nextLine();
+        System.out.print("Middle name (press enter to skip): ");
+        String middleName = sc.nextLine();
+        System.out.print("Last name: ");
+        String lastName = sc.nextLine();
+
+        Person patient;
+        try {
+            List<Person> patients = personFacade.findPatientsByName(
+                    firstName, middleName, lastName);
+            if (patients.isEmpty()) {
+                System.out.println("No record found.");
+                return;
+            }
+            patient = patients.size() > 1
+                    ? choosePatient(patients) : patients.get(0);
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Invalid input: " + ex.getMessage());
+            return;
+        }
+
+        String middle = patient.getMiddleName() == null
+                ? "" : patient.getMiddleName() + " ";
+        System.out.println("PATIENT: " + patient.getFirstName() + " "
+                + middle + patient.getLastName());
+
+        System.out.print("MEDICAL CONDITION: ");
+        String medicalConditions = sc.nextLine().trim();
+        if (medicalConditions.isEmpty()) {
+            System.out.println("Please enter medical condition");
+            return;
+        }
+
+        System.out.print("ALLERGIES: ");
+        String allergies = sc.nextLine().trim();
+        if (allergies.isEmpty()) {
+            System.out.println("Please enter allergies (type None if none)");
+            return;
+        }
+
+        if (medicalRecordFacade.addMedicalRecord(patient, medicalConditions, allergies)) {
+            System.out.println("Medical record added.");
+        } else {
+            System.out.println("Medical record not added.");
         }
     }
 
