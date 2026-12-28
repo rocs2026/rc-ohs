@@ -146,13 +146,14 @@ public final class QueryConstants {
 
 
 
-    /** Selects the referrals of the patient with a full name. */
+    /** Selects the referrals of the patient with a name. */
     public static final String GET_REFERRALS_BY_PATIENT_NAME_STATEMENT =
             "SELECT id, patient_id, referred_to, reason_for "
                     + "FROM referral "
                     + "WHERE patient_first_name = ? "
-                    + "AND COALESCE(patient_middle_name, '') = ? "
+                    + "AND COALESCE(patient_middle_name, '-') LIKE ? "
                     + "AND patient_last_name = ?";
+
 
     /**
      * Retrieves the student with the given student number,
