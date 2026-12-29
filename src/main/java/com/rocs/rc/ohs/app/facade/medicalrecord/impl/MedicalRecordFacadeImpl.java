@@ -13,6 +13,7 @@ import java.util.List;
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
+    /** The data access object of the medical records. */
     private final MedicalRecordDao medicalRecordDao;
 
     /**
@@ -46,11 +47,45 @@ public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
     public boolean updateMedicalRecord(MedicalRecord medicalRecord)
             throws IllegalArgumentException {
         if (medicalRecord == null
-            || medicalRecord.getId() == null
-            || medicalRecord.getId().isBlank()) {
+                || medicalRecord.getId() == null
+                || medicalRecord.getId().isBlank()) {
             throw new IllegalArgumentException(
                     "A medical record with an Id is required.");
         }
         return medicalRecordDao.updateMedicalRecord(medicalRecord);
+    }
+
+    @Override
+    public List<MedicalRecord> filterMedicalRecords(String patientName,
+                                                    String medicalCondition,
+                                                    String allergy) {
+        return medicalRecordDao.filterMedicalRecords(
+                patientName, medicalCondition, allergy);
+    }
+
+    @Override
+    public List<MedicalRecord> findByPatientName(String patientName) {
+        return medicalRecordDao.filterMedicalRecords(patientName, null, null);
+    }
+
+    @Override
+    public List<MedicalRecord> findByMedicalCondition(
+            String medicalCondition) {
+        return medicalRecordDao.filterMedicalRecords(null, medicalCondition, null);
+    }
+
+    @Override
+    public List<MedicalRecord> findByAllergy(String allergy) {
+        return medicalRecordDao.filterMedicalRecords(null, null, allergy);
+    }
+
+    @Override
+    public List<MedicalRecord> findByStudentNumber(String studentNumber) {
+        return medicalRecordDao.findByStudentNumber(studentNumber);
+    }
+
+    @Override
+    public String findStudentNumber(String patientId) {
+        return medicalRecordDao.findStudentNumber(patientId);
     }
 }

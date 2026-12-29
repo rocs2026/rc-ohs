@@ -36,4 +36,11 @@ public interface ConsultationDao {
      * @return A list of the stocks of the medicine.
      */
     List<MedicineStock> findStocksByMedicineName(String medicineName);
+
+    /**
+     * Retrieves the consultation history of a patient, oldest first.
+     * @param patientId person ID of the patient.
+     * @return consultations of the patient, or an empty list if none.
+     */
+    List<Consultation> findConsultationsByPatientId(String patientId);
 }

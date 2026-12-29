@@ -15,38 +15,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Test the {@link MedicalRecordFacadeImpl}.
+ * Unit tests for the search and update operations of {@link MedicalRecordFacadeImpl}.
  */
 @ExtendWith(MockitoExtension.class)
 public class MedicalRecordFacadeImplTest {
 
-    /**
-     * Mock DAO used to simulate database operations.
-     */
     @Mock
     private MedicalRecordDao medicalRecordDao;
 
-    /**
-     * Facade being tested.
-     */
     private MedicalRecordFacadeImpl medicalRecordFacade;
 
-    /**
-     * Prepares the facade with mock dao before each test.
-     */
     @BeforeEach
     void setUp() {
         medicalRecordFacade = new MedicalRecordFacadeImpl(medicalRecordDao);
     }
 
-    /**
-     * Tests if the facade returns the matching patient record.
-     */
     @Test
     void testSearchFound() {
         MedicalRecordDTO record = new MedicalRecordDTO();
@@ -57,44 +44,34 @@ public class MedicalRecordFacadeImplTest {
 
         when(medicalRecordDao.search("Jowan")).thenReturn(List.of(record));
 
-        List<MedicalRecordDTO> results = medicalRecordFacade.search("Jowan");
+        List<MedicalRecordDTO> foundRecords = medicalRecordFacade.search("Jowan");
 
-        assertEquals(1, results.size());
-        assertEquals("Jowan", results.get(0).getFirstName());
+        assertEquals(1, foundRecords.size());
+        assertEquals("Jowan", foundRecords.get(0).getFirstName());
 
         verify(medicalRecordDao).search("Jowan");
     }
 
-    /**
-     * Tests if the facade returns an empty list
-     * when no matching patient is found.
-     */
     @Test
     void testSearchEmpty() {
         when(medicalRecordDao.search("Unknown")).thenReturn(List.of());
 
-        List<MedicalRecordDTO> results = medicalRecordFacade.search("Unknown");
+        List<MedicalRecordDTO> unknownRecords = medicalRecordFacade.search("Unknown");
 
-        assertTrue(results.isEmpty());
+        assertTrue(unknownRecords.isEmpty());
         verify(medicalRecordDao).search("Unknown");
     }
 
-    /**
-     * Tests if the facade passes a null keyword to the DAO.
-     */
     @Test
     void testSearchNull() {
         when(medicalRecordDao.search(null)).thenReturn(List.of());
 
-        List<MedicalRecordDTO> results = medicalRecordFacade.search(null);
+        List<MedicalRecordDTO> nullRecords = medicalRecordFacade.search(null);
 
-        assertTrue(results.isEmpty());
+        assertTrue(nullRecords.isEmpty());
         verify(medicalRecordDao).search(null);
     }
 
-    /**
-     * Tests if an exception from the DAO is passed through the facade.
-     */
     @Test
     void testSearchThrowsException() {
         when(medicalRecordDao.search("Jowan"))
@@ -111,9 +88,6 @@ public class MedicalRecordFacadeImplTest {
         return record;
     }
 
-    /**
-     * Returns false if the ID has no match.
-     */
     @Test
     void testUpdateNoId() {
         String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
@@ -121,14 +95,11 @@ public class MedicalRecordFacadeImplTest {
         MedicalRecord record = buildRecord(allisonId, jowanConditions);
         when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(false);
 
-        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+        boolean noIdUpdated = medicalRecordFacade.updateMedicalRecord(record);
 
-        assertFalse(result);
+        assertFalse(noIdUpdated);
     }
 
-    /**
-     * Returns false if name has no match.
-     */
     @Test
     void testUpdateNoName() {
         String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
@@ -136,14 +107,11 @@ public class MedicalRecordFacadeImplTest {
         MedicalRecord record = buildRecord(allisonId, jowanConditions);
         when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(false);
 
-        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+        boolean noNameUpdated = medicalRecordFacade.updateMedicalRecord(record);
 
-        assertFalse(result);
+        assertFalse(noNameUpdated);
     }
 
-    /**
-     * Returns true when update is successful for a single ID.
-     */
     @Test
     void testUpdateIdSucceed() {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
@@ -151,14 +119,11 @@ public class MedicalRecordFacadeImplTest {
         MedicalRecord record = buildRecord(jowanId, jowanConditions);
         when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
 
-        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+        boolean idUpdated = medicalRecordFacade.updateMedicalRecord(record);
 
-        assertTrue(result);
+        assertTrue(idUpdated);
     }
 
-    /**
-     * Returns true when update is successful for single name.
-     */
     @Test
     void testUpdateNameSucceed() {
         String antonioId = "669ce09d-4086-4497-a76e-8cb9afe2b635";
@@ -166,14 +131,11 @@ public class MedicalRecordFacadeImplTest {
         MedicalRecord record = buildRecord(antonioId, antonioConditions);
         when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
 
-        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+        boolean nameUpdated = medicalRecordFacade.updateMedicalRecord(record);
 
-        assertTrue(result);
+        assertTrue(nameUpdated);
     }
 
-    /**
-     * Update works when chosen from multiple search results.
-     */
     @Test
     void testUpdateMultipleResults() {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
@@ -181,14 +143,11 @@ public class MedicalRecordFacadeImplTest {
         MedicalRecord record = buildRecord(jowanId, jowanConditions);
         when(medicalRecordDao.updateMedicalRecord(record)).thenReturn(true);
 
-        boolean result = medicalRecordFacade.updateMedicalRecord(record);
+        boolean chosenUpdated = medicalRecordFacade.updateMedicalRecord(record);
 
-        assertTrue(result);
+        assertTrue(chosenUpdated);
     }
 
-    /**
-     * Verifies that the updated record is passed.
-     */
     @Test
     void testUpdateToDao() {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";

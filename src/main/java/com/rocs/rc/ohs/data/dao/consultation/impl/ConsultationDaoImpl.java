@@ -6,7 +6,7 @@ import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
 import com.rocs.rc.ohs.data.connection.ConnectionHelper;
 import com.rocs.rc.ohs.data.dao.consultation.ConsultationDao;
-import com.rocs.rc.ohs.data.utils.medicalrecord.QueryConstants;
+import com.rocs.rc.ohs.data.utils.QueryConstants;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,7 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * JDBC implementation of {@link ConsultationDao}.
+ * JDBC implementation of {@link ConsultationDao} for consultations
+ * and prescriptions.
  */
 public class ConsultationDaoImpl implements ConsultationDao {
 
@@ -99,5 +100,35 @@ public class ConsultationDaoImpl implements ConsultationDao {
                     "Could not find the medicine: " + ex.getMessage());
         }
         return stocks;
+    }
+
+    @Override
+    public List<Consultation> findConsultationsByPatientId(String patientId) {
+        List<Consultation> consultations = new ArrayList<>();
+
+        try (Connection conn = ConnectionHelper.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                     QueryConstants.SELECT_CONSULTATION_HISTORY_BY_PATIENT)) {
+
+            stmt.setString(1, patientId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Consultation consultation = new Consultation();
+                    Timestamp date = rs.getTimestamp("consultation_date");
+                    if (date != null) {
+                        consultation.setConsultationDate(
+                                date.toLocalDateTime());
+                    }
+                    consultation.setComplaint(rs.getString("complaint"));
+                    consultation.setDiagnosis(rs.getString("diagnosis"));
+                    consultations.add(consultation);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find consultations.", e);
+        }
+        return consultations;
     }
 }
