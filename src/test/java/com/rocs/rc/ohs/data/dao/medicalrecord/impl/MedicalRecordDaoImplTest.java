@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests the search and update operations of {@link MedicalRecordDaoImpl}.
+ * Unit tests for the search and update operations of {@link MedicalRecordDaoImpl}.
  */
 class MedicalRecordDaoImplTest {
 
