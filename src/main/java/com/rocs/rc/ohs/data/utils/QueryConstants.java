@@ -10,8 +10,8 @@ public final class QueryConstants {
      * Finds the ID of medicine listed by name.
      */
     public static final String FIND_MEDICINE_BY_NAME_STATEMENT =
-            "SELECT id FROM medicine " +
-                    "WHERE LOWER(TRIM(medicine_name)) = LOWER(TRIM(?))";
+            "SELECT id FROM medicine "
+            + "WHERE LOWER(TRIM(medicine_name)) = LOWER(TRIM(?))";
 
     /**
      * Saves medicine that is not in list yet.
