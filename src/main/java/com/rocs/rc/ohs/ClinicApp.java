@@ -292,7 +292,7 @@ public final class ClinicApp {
      * @param sc The scanner to read input.
      * @param addItemFacade The facade used to add items.
      */
-    private static void addItem(Scanner sc, AddItemFacade addItemFacade) {
+    static void addItem(Scanner sc, AddItemFacade addItemFacade) {
         System.out.println("Add a medicine to the clinic's inventory. ");
 
         Personnel personnel = new Personnel();

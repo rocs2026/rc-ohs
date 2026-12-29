@@ -1,6 +1,8 @@
 package com.rocs.rc.ohs;
 
 import com.rocs.rc.ohs.app.dto.MedicalRecordDTO;
+import com.rocs.rc.ohs.app.facade.additem.AddItemFacade;
+import com.rocs.rc.ohs.app.facade.additem.impl.AddItemFacadeImpl;
 import com.rocs.rc.ohs.app.facade.consultation.ConsultationFacade;
 import com.rocs.rc.ohs.app.facade.consultation.impl.ConsultationFacadeImpl;
 import com.rocs.rc.ohs.app.facade.login.LoginFacade;
@@ -17,13 +19,16 @@ import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.enums.recordtype.RecordType;
 import com.rocs.rc.ohs.app.model.login.Login;
 import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
+import com.rocs.rc.ohs.app.model.medicine.Medicine;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.app.model.prescription.Prescription;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -47,6 +52,8 @@ public final class Main {
     private static MedicineStockFacade medicineStockFacade = new MedicineStockFacadeImpl();
 
     private static ReferralFacade referralFacade = new ReferralFacadeImpl();
+
+    private static AddItemFacade addItemFacade = new AddItemFacadeImpl();
 
 
     /**
@@ -173,6 +180,7 @@ public final class Main {
         System.out.println("[2] Consultation");
         System.out.println("[3] Medicine Inventory");
         System.out.println("[4] Referral");
+        System.out.println("[5] Add Item");
         System.out.println("[x] Logout");
         System.out.println("--------------------------------------------------");
         System.out.print("Choose: ");
@@ -191,6 +199,8 @@ public final class Main {
             case "4":
                 referral(username);
                 break;
+            case "5":
+                addItemMenu(username);
             case "x":
                 main(new String[]{});
                 break;
@@ -198,6 +208,82 @@ public final class Main {
                 System.out.println("Invalid choice");
                 break;
         }
+    }
+
+    /**
+     * Displays the Add Item menu.
+     *
+     * @param username The logged-in staff's username.
+     */
+    private static void addItemMenu(String username) {
+        String choice = "";
+
+        while (!"0".equals(choice)) {
+            System.out.println("---------------------------------------------------");
+            System.out.println("Add Item");
+            System.out.println("[1] Add new item");
+            System.out.println("[0] Previous menu");
+            System.out.println("---------------------------------------------------");
+            System.out.println("Choose");
+            choice = sc.nextLine().trim();
+
+            if ("1".equals(choice)) {
+                addNewItem(username);
+            } else if (!"0".equals(choice)) {
+                System.out.println("Invalid choice");
+            }
+        }
+        mainMenu(username);
+    }
+
+    /**
+     * Collects details of adding a new item to save into inventory.
+     *
+     * @param username The username of logged-in staff.
+     */
+
+    private static void addNewItem(String username) {
+       try {
+           Personnel staff = loginFacade.findStaffByUsername(username);
+           if (staff == null) {
+               System.out.println("Staff not found.");
+               return;
+           }
+
+           System.out.println("Medicine name: ");
+           String name = sc.nextLine().trim();
+
+           System.out.println("Unit (e.g. tablet, bottle): ");
+           String unit = sc.nextLine().trim();
+
+           System.out.println("Quantity: ");
+           int quantity = Integer.parseInt(sc.nextLine().trim());
+
+           System.out.println("Expiration date (yyyy-MM-dd): ");
+           LocalDate expiration = LocalDate.parse(sc.nextLine().trim());
+
+           Medicine medicine = new Medicine();
+           medicine.setMedicineName(name);
+           medicine.setUnit(unit);
+
+           MedicineStock item = new MedicineStock();
+           item.setMedicine(medicine);
+           item.setPersonnel(staff);
+           item.setQuantityReceived(quantity);
+           item.setExpirationDate(expiration.atStartOfDay());
+
+           if (addItemFacade.addItem(item) != null) {
+               System.out.println("Item added successfully.");
+           } else {
+               System.out.println("Item was not added.");
+           }
+       } catch (NumberFormatException ex) {
+           System.out.println("Quantity must be a whole number.");
+       } catch (DateTimeParseException ex) {
+           System.out.println("Date must be in yyyy-MM-dd format.");
+       } catch (RuntimeException ex) {
+           System.out.println("Something went wrong: " + ex.getMessage());
+       }
     }
 
     /**
