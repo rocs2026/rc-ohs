@@ -136,6 +136,7 @@ public final class Main {
                 break;
             case "5":
                 addItemMenu(username);
+                break;
             case "x":
                 main(new String[]{});
                 break;
