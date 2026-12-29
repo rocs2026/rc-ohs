@@ -112,7 +112,7 @@ class AddItemFacadeImplTest {
 
         MedicineStock blackUnit = validItem();
         blackUnit.getMedicine().setUnit(" ");
-        assertRejected(nullUnit);
+        assertRejected(blackUnit);
     }
 
     //Missing personnel;
@@ -151,7 +151,7 @@ class AddItemFacadeImplTest {
         assertRejected(past);
 
         MedicineStock today = validItem();
-        today.setExpirationDate(LocalDateTime.now().minusDays(1));
+        today.setExpirationDate(LocalDateTime.now();
         assertRejected(today);
     }
 }
