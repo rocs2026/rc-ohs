@@ -25,8 +25,8 @@ public final class QueryConstants {
      */
     public static final String ADD_MEDICINE_STOCK_STATEMENT =
             "INSERT INTO medicine_stock (id, medicine_id, personnel_id,"
-            + "quantity_received, expiration_date)"
-            + "VALUES (?, ?, ?, ?, ?)";
+            + "batch_number, quantity_received, expiration_date)"
+            + "VALUES (?, ?, ?, ?, ?, ?)";
 
     /**
      * Prevents instantiation of this class.
