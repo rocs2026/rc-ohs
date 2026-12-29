@@ -72,5 +72,10 @@
         <dependency     org="com.puppycrawl.tools"
                         name="checkstyle" rev="10.17.0"
                         conf="checkstyle->default"/>
+
+        <!-- Utilities -->
+        <dependency     org="org.apache.commons"
+                        name="commons-lang3"
+                        rev="3.22.0"/>
     </dependencies>
 </ivy-module>
