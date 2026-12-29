@@ -58,7 +58,11 @@
               tofile="${classes.dir}/application.properties"
               overwrite="true"/>
 
-        <javac srcdir="${src.dir}" destdir="${classes.dir}" includeantruntime="false" debug="true"/>
+        <javac srcdir="${src.dir}" destdir="${classes.dir}" includeantruntime="false" debug="true">
+            <classpath>
+                <path refid="compile.path"/>
+            </classpath>
+        </javac>
     </target>
 
     <target name="compile-tests" depends="compile">
