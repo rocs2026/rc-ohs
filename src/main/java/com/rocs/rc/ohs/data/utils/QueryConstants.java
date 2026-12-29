@@ -74,12 +74,24 @@ public final class QueryConstants {
      * Retrieves the prescriptions of a consultation with the name and
      * unit of each medicine.
      */
-    public static final String GET_PRESCRIPTIONS_BY_CONSULTATION_STATEMENT =
-            "SELECT p.id, p.medicine_stock_id, p.personnel_id, "
-                    + "p.quantity_to_dispense, p.dose, p.frequency, "
-                    + "p.instructions, m.medicine_name, m.unit "
-                    + "FROM prescription p "
-                    + "JOIN medicine_stock ms ON ms.id = p.medicine_stock_id "
+    public static final String SEARCH_MEDICINE_STOCK =
+            "SELECT m.medicine_name, mc.category_name, m.unit, "
+                    + "ms.batch_number  , "
+                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
+                    + "ms.expiration_date, ms.status "
+                    + "FROM medicine_stock ms "
+                    + "JOIN medicine m ON m.id = ms.medicine_id "
+                    + "JOIN medicine_category mc "
+                    + "ON mc.id = m.category_id "
+                    + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
+                    + "ORDER BY m.medicine_name";
+    /**
+     * Finds the stocks of the medicine with the given name, the one that
+     * expires first come first, so the staff can prescribe it by name.
+     */
+    public static final String FIND_STOCK_BY_MEDICINE_NAME_STATEMENT =
+            "SELECT ms.id, ms.batch_number, m.medicine_name, m.unit "
+                    + "FROM medicine_stock ms "
                     + "JOIN medicine m ON m.id = ms.medicine_id "
                     + "WHERE p.consultation_id = ? ORDER BY p.id";
 

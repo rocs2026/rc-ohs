@@ -148,6 +148,7 @@ class AddItemDaoImplTest {
         MedicineStock saved;
         try (MockedStatic<ConnectionHelper> helper = mockConnectionHelper(connection)) {
             saved = dao.addItem(newItem());
+            helper.verify(ConnectionHelper::getConnection);
         }
 
         assertNotNull(saved);
@@ -177,6 +178,7 @@ class AddItemDaoImplTest {
         try (MockedStatic<ConnectionHelper> helper =
                      mockConnectionHelper(connection)) {
             saved = dao.addItem(newItem());
+            helper.verify(ConnectionHelper::getConnection);
         }
 
         assertEquals("medicine-7", saved.getMedicine().getId());
@@ -200,6 +202,7 @@ class AddItemDaoImplTest {
         try (MockedStatic<ConnectionHelper> helper =
                      mockConnectionHelper(connection)) {
             saved = dao.addItem(item);
+            helper.verify(ConnectionHelper::getConnection);
         }
 
         assertEquals("stock-1", saved.getId());
@@ -219,6 +222,7 @@ class AddItemDaoImplTest {
         try (MockedStatic<ConnectionHelper> helper =
                      mockConnectionHelper(connection)) {
             assertNull(dao.addItem(newItem()));
+            helper.verify(ConnectionHelper::getConnection);
         }
 
         verify(connection).rollback();

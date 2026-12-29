@@ -1,9 +1,7 @@
 package com.rocs.rc.ohs.app.facade.additem.impl;
 
 import com.rocs.rc.ohs.app.model.medicine.Medicine;
-import com.rocs.rc.ohs.app.model.medicine.MedicineCategory;
 import com.rocs.rc.ohs.app.model.medicine.MedicineStock;
-import com.rocs.rc.ohs.app.model.personnel.Personnel;
 import com.rocs.rc.ohs.data.dao.additem.AddItemDao;
 import org.junit.jupiter.api.Test;
 
@@ -30,21 +28,14 @@ class AddItemFacadeImplTest {
      * @return That returns a valid medicine stock.
      */
     private MedicineStock validItem() {
-//        MedicineCategory category = new MedicineCategory();
-//        category.setCategoryName("Analgesic");
 
         Medicine medicine = new Medicine();
         medicine.setMedicineName("Paracetamol");
-//        medicine.setCategory(category);
         medicine.setUnit("tablet");
 
-//        Personnel personnel = new Personnel();
-//        personnel.setId("personnel-1");
 
         MedicineStock item = new MedicineStock();
         item.setMedicine(medicine);
-        item.setPersonnel(new Personnel());
-//        item.setBatchNumber("B-001");
         item.setQuantityReceived(100);
         item.setExpirationDate(LocalDateTime.now().plusYears(1));
         return item;
@@ -65,7 +56,6 @@ class AddItemFacadeImplTest {
     @Test
     void addItemReturnsTheSavedItemWhenValid() {
         MedicineStock item = validItem();
-        doReturn(item).when(dao).addItem(item);
 
         assertSame(item, facade.addItem(item));
         verify(dao).addItem(item);
@@ -120,6 +110,7 @@ class AddItemFacadeImplTest {
     void addItemRejectsMissingPersonnel() {
         MedicineStock item = validItem();
         item.setPersonnel(null);
+
         assertRejected(item);
     }
 
@@ -132,6 +123,8 @@ class AddItemFacadeImplTest {
 
         MedicineStock negative = validItem();
         negative.setQuantityReceived(-5);
+
+        assertRejected(zero);
         assertRejected(negative);
     }
 
@@ -140,12 +133,15 @@ class AddItemFacadeImplTest {
     void addItemRejectsMissingExpirationDate() {
         MedicineStock item = validItem();
         item.setExpirationDate(null);
+
         assertRejected(item);
     }
 
     //Expiration date is today or already past.
     @Test
     void addItemRejectsExpirationDateThatIsNotAfterToday() {
+        MedicineStock today = validItem();
+        today.setExpirationDate(LocalDateTime.now());
         MedicineStock past = validItem();
         past.setExpirationDate(LocalDateTime.now().minusDays(1));
         assertRejected(past);
@@ -153,5 +149,15 @@ class AddItemFacadeImplTest {
         MedicineStock today = validItem();
         today.setExpirationDate(LocalDateTime.now().minusDays(1));
         assertRejected(today);
+        assertRejected(past);
+    }
+
+    //The DAO that cannot save the item.
+    @Test
+    void addItemReturnsNullWhenTheDaoReturnsNull() {
+        MedicineStock item = validItem();
+        when(dao.addItem(item)).thenReturn(null);
+
+        assertNull(facade.addItem(item));
     }
 }
