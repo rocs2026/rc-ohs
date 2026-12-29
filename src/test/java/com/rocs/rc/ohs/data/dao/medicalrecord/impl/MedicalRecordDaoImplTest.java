@@ -30,46 +30,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests {@link MedicalRecordDaoImpl}.
+ * Tests the search and update operations of {@link MedicalRecordDaoImpl}.
  */
 class MedicalRecordDaoImplTest {
 
-    /**
-     * Holds the static mock used to control database connection creation.
-     */
     private MockedStatic<ConnectionHelper> helper;
 
-    /**
-     * Represents the database connection used during DAO operations.
-     */
     private Connection connection;
 
-    /**
-     * Simulates the prepared SQL statement sent to the database.
-     */
     private PreparedStatement statement;
 
-    /**
-     * Supplies the mocked rows returned by a database query.
-     */
     private ResultSet resultSet;
 
-    /**
-     * Provides access to the search functionality being tested.
-     */
     private MedicalRecordDao dao;
 
-    /**
-     * Provides access to the medical record update implementation.
-     */
     private MedicalRecordDaoImpl medicalRecordDao;
 
-    /**
-     * Prepares the mocked JDBC objects and connects them to the DAO
-     * before each individual test is executed.
-     *
-     * @throws SQLException if preparing the mocked database objects fails
-     */
     @BeforeEach
     void setUp() throws SQLException {
         connection = mock(Connection.class);
@@ -86,23 +62,11 @@ class MedicalRecordDaoImplTest {
         medicalRecordDao = new MedicalRecordDaoImpl(connection);
     }
 
-    /**
-     * Releases the static ConnectionHelper mock after a test finishes
-     * to prevent it from affecting other tests.
-     */
     @AfterEach
     void tearDown() {
         helper.close();
     }
 
-    /**
-     * Builds a sample medical record containing the information
-     * needed by the update test cases.
-     *
-     * @param id the identifier assigned to the medical record
-     * @param conditions the medical conditions to store in the record
-     * @return MedicalRecord object populated with the supplied values
-     */
     private MedicalRecord createMedicalRecord(String id, String conditions) {
         MedicalRecord record = new MedicalRecord();
         record.setId(id);
@@ -110,11 +74,6 @@ class MedicalRecordDaoImplTest {
         return record;
     }
 
-    /**
-     * Verifies that searching with a valid keyword maps all record fields.
-     *
-     * @throws SQLException if a mocked result set operation fails
-     */
     @Test
     void testSearchValidRecord() throws SQLException {
         LocalDateTime date = LocalDateTime.of(2026, 10, 20, 9, 30);
@@ -151,12 +110,6 @@ class MedicalRecordDaoImplTest {
         assertEquals(date, dto.getConsultationDate());
     }
 
-    /**
-     * Confirms that a medical record can still be retrieved
-     * when its patient does not have an associated consultation.
-     *
-     * @throws SQLException if reading the mocked query result fails
-     */
     @Test
     void testSearchWithoutConsultation() throws SQLException {
         when(resultSet.next()).thenReturn(true, false);
@@ -170,12 +123,6 @@ class MedicalRecordDaoImplTest {
         assertNull(recordsWithoutConsultation.get(0).getConsultationDate());
     }
 
-    /**
-     * Checks whether leading and trailing spaces are removed
-     * before the search keyword is used in the SQL parameters.
-     *
-     * @throws SQLException if the mocked SQL parameter operation fails
-     */
     @Test
     void testSearchTrimsKeyword() throws SQLException {
         when(resultSet.next()).thenReturn(false);
@@ -188,11 +135,6 @@ class MedicalRecordDaoImplTest {
         }
     }
 
-    /**
-     * Verifies that searching returns an empty list when no rows match.
-     *
-     * @throws SQLException if the mocked query execution fails
-     */
     @Test
     void testSearchNoResults() throws SQLException {
         when(resultSet.next()).thenReturn(false);
@@ -202,11 +144,6 @@ class MedicalRecordDaoImplTest {
         assertTrue(emptySearchResults.isEmpty());
     }
 
-    /**
-     * Verifies that blank or null keywords return an empty list without querying.
-     *
-     * @throws SQLException if preparing the statement fails
-     */
     @Test
     void testSearchBlankKeyword() throws SQLException {
         List<MedicalRecordDTO> blankResults = dao.search("   ");
@@ -215,11 +152,6 @@ class MedicalRecordDaoImplTest {
         verify(connection, never()).prepareStatement(anyString());
     }
 
-    /**
-     * Verifies that a SQLException is wrapped in a RuntimeException.
-     *
-     * @throws SQLException if configuring the mocked exception fails
-     */
     @Test
     void testSearchSqlException() throws SQLException {
         when(statement.executeQuery())
@@ -228,12 +160,6 @@ class MedicalRecordDaoImplTest {
         assertThrows(RuntimeException.class, () -> dao.search("Jowan"));
     }
 
-    /**
-     * Ensures that updating a medical record returns false
-     * when the database reports that no row was changed.
-     *
-     * @throws SQLException if the mocked update operation fails
-     */
     @Test
     void testUpdateNoId() throws SQLException {
         String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
@@ -247,11 +173,6 @@ class MedicalRecordDaoImplTest {
         assertFalse(updateResultNoId);
     }
 
-    /**
-     * Returns false if name has no match.
-     *
-     * @throws SQLException if executing the mocked update fails
-     */
     @Test
     void testUpdateNoName() throws SQLException {
         String allisonId = "ea67a306-d343-4847-b204-c92f2d4cc9e0";
@@ -265,11 +186,6 @@ class MedicalRecordDaoImplTest {
         assertFalse(updateResultNoName);
     }
 
-    /**
-     * Returns true when update is successful for single ID.
-     *
-     * @throws SQLException if the mocked update statement fails
-     */
     @Test
     void testUpdateIdSucceed() throws SQLException {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
@@ -283,12 +199,6 @@ class MedicalRecordDaoImplTest {
         assertTrue(updateResultSingle);
     }
 
-    /**
-     * Checks that a medical record can be updated using
-     * the supplied patient record identifier.
-     *
-     * @throws SQLException if the database update simulation fails
-     */
     @Test
     void testUpdateNameSucceed() throws SQLException {
         String antonioId = "669ce09d-4086-4497-a76e-8cb9afe2b635";
@@ -298,11 +208,7 @@ class MedicalRecordDaoImplTest {
                 createMedicalRecord(antonioId, antonioConditions));
         assertTrue(updateResultName);
     }
-    /**
-     * Update should work even if chosen from multiple search results.
-     *
-     * @throws SQLException if the database update simulation fails
-     */
+
     @Test
     void testUpdateMultipleResults() throws SQLException {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
@@ -312,11 +218,7 @@ class MedicalRecordDaoImplTest {
                 createMedicalRecord(jowanId, jowanConditions));
         assertTrue(updateResultMultiple);
     }
-    /**
-     * Verifies that update returns false when a SQLException occurs.
-     *
-     * @throws SQLException if configuring the mocked exception fails
-     */
+
     @Test
     void testUpdateSqlException() throws SQLException {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
@@ -327,11 +229,7 @@ class MedicalRecordDaoImplTest {
                 createMedicalRecord(jowanId, jowanConditions));
         assertFalse(updateResultError);
     }
-    /**
-     * Verify that correct values are actually passed to the statement.
-     *
-     * @throws SQLException if verification failed or dropped
-     */
+
     @Test
     void testUpdateStatementParameters() throws SQLException {
         String jowanId = "4e49eb71-3481-476b-b6ba-5662a48df1e5";
