@@ -303,7 +303,7 @@ public final class ClinicApp {
         medicine.setUnit(ask(sc, "unit for(like tablet or bottle)"));
 
         String categoryName = ask(sc, "Category (press Enter to skip)");
-        if (categoryName.isBlank()) {
+        if (!categoryName.isBlank()) {
             MedicineCategory category = new MedicineCategory();
             category.setCategoryName(categoryName);
             medicine.setCategory(category);
