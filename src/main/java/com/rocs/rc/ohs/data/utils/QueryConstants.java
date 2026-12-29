@@ -119,6 +119,4 @@ public final class QueryConstants {
             "SELECT id FROM consultation WHERE patient_id = ? "
                     + "ORDER BY consultation_date DESC";
 
-    private QueryConstants() {
-    }
 }
