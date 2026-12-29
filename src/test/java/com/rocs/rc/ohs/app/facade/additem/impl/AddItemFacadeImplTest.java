@@ -151,7 +151,7 @@ class AddItemFacadeImplTest {
         assertRejected(past);
 
         MedicineStock today = validItem();
-        today.setExpirationDate(LocalDateTime.now();
+        today.setExpirationDate(LocalDateTime.now().minusDays(1);
         assertRejected(today);
     }
 }
