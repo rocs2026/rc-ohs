@@ -177,7 +177,7 @@ public final class QueryConstants {
     public static final String FIND_MEDICAL_RECORD_BY_STUDENT_NUMBER =
             SELECT_FILTERED_MEDICAL_RECORD
                     + " join student s on s.person_id = p.id "
-                    + "where s.student_number = ?";
+                    + "where lower(s.student_number) like ?";
 
     /**
      * Finds the consultation history of a patient, oldest first.
@@ -193,6 +193,16 @@ public final class QueryConstants {
      */
     public static final String FIND_STUDENT_NUMBER_BY_PATIENT =
             "select student_number from student where person_id = ?";
+
+    /**
+     * Retrieves the referrals of the patient with the given name,
+     * including referrals issued during pre-enrollment.
+     */
+    public static final String GET_REFERRALS_BY_PATIENT_NAME_STATEMENT =
+            "SELECT id, patient_id, referred_to, reason_for FROM referral "
+                    + "WHERE patient_first_name = ? "
+                    + "AND COALESCE(patient_middle_name, '') LIKE ? "
+                    + "AND patient_last_name = ?";
 
     private QueryConstants() {
     }

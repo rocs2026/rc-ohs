@@ -16,7 +16,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -144,7 +143,7 @@ public class ReferralDaoImplTest {
 
     // TC-3
     @Test
-    void testSaveCorrectRecord()
+    void testSaveNoVisit()
             throws SQLException{
         Referral referral = newReferral();
         referral.setPatient(person(ALLISON_ID));
@@ -154,14 +153,14 @@ public class ReferralDaoImplTest {
         dao.add(referral);
         verify(statement).setString(2, ALLISON_ID);
         verify(statement, never()).setString(2, JOWAN_ID);
-        verify(statement).setNull(6, Types.VARCHAR);
+        verify(statement).setString(6, null);
         verify(statement).setString(9, ALLISON_REASON);
         verify(statement).executeUpdate();
     }
 
     // TC-5
     @Test
-    void testSaveFailedWithoutReason() {
+    void testNoReason() {
         Referral referral = newReferral();
         referral.setReasonFor(null);
 
@@ -171,7 +170,7 @@ public class ReferralDaoImplTest {
 
 
     @Test
-    void testFindByPatientName() throws SQLException {
+    void testFindByName() throws SQLException {
         when(resultSet.next()).thenReturn(true, true, false, false);
         when(resultSet.getString("id")).thenReturn("1", "2");
         when(resultSet.getString("patient_id")).thenReturn(JOWAN_ID);
@@ -196,7 +195,7 @@ public class ReferralDaoImplTest {
     }
 
     @Test
-    void testFindByPatientNameErrors() throws SQLException {
+    void testNameErrors() throws SQLException {
         assertThrows(IllegalArgumentException.class,
                 () -> dao.findByPatientName(null, "", "Quirona"));
 

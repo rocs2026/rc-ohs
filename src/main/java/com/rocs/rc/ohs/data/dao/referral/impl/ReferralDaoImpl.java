@@ -1,5 +1,6 @@
 package com.rocs.rc.ohs.data.dao.referral.impl;
 
+import com.rocs.rc.ohs.app.model.consultation.Consultation;
 import com.rocs.rc.ohs.app.model.person.Person;
 import com.rocs.rc.ohs.app.model.referral.Referral;
 import com.rocs.rc.ohs.app.model.student.Student;
@@ -11,9 +12,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * JDBC implementation of {@link ReferralDao}.
@@ -31,37 +33,24 @@ public class ReferralDaoImpl implements ReferralDao {
      */
     @Override
     public Referral add(Referral referral)
-        throws IllegalArgumentException {
-        if (referral == null
-                || referral.getPersonnel() == null
-                || referral.getPatientFirstName() == null
-                || referral.getPatientLastName() == null
-                || referral.getReasonFor() == null) {
-            throw new IllegalArgumentException(
-                    "Personnel, first name, last name, and reason for are required.");
+            throws IllegalArgumentException {
+        if (referral == null) {
+            throw new IllegalArgumentException("Referral is required.");
         }
+        requireValues("Personnel, first name, last name, and reason for are required.",
+                referral.getPersonnel(), referral.getPatientFirstName(),
+                referral.getPatientLastName(), referral.getReasonFor());
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(
                      QueryConstants.ADD_REFERRAL_STATEMENT)) {
             statement.setString(1, referral.getId());
-            if (referral.getPatient() == null) {
-                statement.setNull(2, Types.VARCHAR);
-            } else {
-                statement.setString(2, referral.getPatient().getId());
-            }
+            statement.setString(2, Optional.ofNullable(referral.getPatient())
+                    .map(Person::getId).orElse(null));
             statement.setString(3, referral.getPatientFirstName());
-            if (referral.getPatientMiddleName() == null) {
-                statement.setNull(4, Types.VARCHAR);
-            } else {
-                statement.setString(4,
-                        referral.getPatientMiddleName());
-            }
+            statement.setString(4, referral.getPatientMiddleName());
             statement.setString(5, referral.getPatientLastName());
-            if (referral.getConsultation() == null) {
-                statement.setNull(6, Types.VARCHAR);
-            } else {
-                statement.setString(6, referral.getConsultation().getId());
-            }
+            statement.setString(6, Optional.ofNullable(referral.getConsultation())
+                    .map(Consultation::getId).orElse(null));
             statement.setString(7, referral.getPersonnel().getId());
             statement.setString(8, referral.getReferredTo());
             statement.setString(9, referral.getReasonFor());
@@ -83,7 +72,7 @@ public class ReferralDaoImpl implements ReferralDao {
      */
     @Override
     public Student findStudentByStudentNumber(String studentNumber)
-        throws IllegalArgumentException {
+            throws IllegalArgumentException {
         if (studentNumber == null) {
             throw new IllegalArgumentException(
                     "Student number is required.");
@@ -105,7 +94,7 @@ public class ReferralDaoImpl implements ReferralDao {
 
     @Override
     public String findConsultationByPatientId(String patientId)
-        throws IllegalArgumentException {
+            throws IllegalArgumentException {
         if (patientId == null) {
             throw new IllegalArgumentException("Patient ID is required.");
         }
@@ -122,6 +111,12 @@ public class ReferralDaoImpl implements ReferralDao {
             throw new RuntimeException("Could not read consultation", ex);
         }
         return null;
+    }
+
+    private void requireValues(String message, Object... values) {
+        if (Arrays.asList(values).contains(null)) {
+            throw new IllegalArgumentException(message);
+        }
     }
 
     private Student studentRow(ResultSet resultSet) throws SQLException {
@@ -150,9 +145,7 @@ public class ReferralDaoImpl implements ReferralDao {
     @Override
     public List<Referral> findByPatientName(String firstName, String middleName,
                                             String lastName) throws IllegalArgumentException {
-        if (firstName == null || middleName == null || lastName == null) {
-            throw new IllegalArgumentException("Patient name is required.");
-        }
+        requireValues("Patient name is required.", firstName, middleName, lastName);
         List<Referral> referrals = new ArrayList<>();
         try (Connection connection = ConnectionHelper.getConnection();
              PreparedStatement statement = connection.prepareStatement(

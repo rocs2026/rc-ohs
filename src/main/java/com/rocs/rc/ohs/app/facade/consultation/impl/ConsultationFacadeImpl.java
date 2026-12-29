@@ -156,4 +156,9 @@ public class ConsultationFacadeImpl implements ConsultationFacade {
     private String newId() {
         return UUID.randomUUID().toString();
     }
+
+    @Override
+    public List<Consultation> findConsultationsByPatientId(String patientId) {
+        return consultationDao.findConsultationsByPatientId(patientId);
+    }
 }
