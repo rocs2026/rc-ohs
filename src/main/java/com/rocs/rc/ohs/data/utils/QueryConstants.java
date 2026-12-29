@@ -29,7 +29,30 @@ public final class QueryConstants {
             + "VALUES (?, ?, ?, ?, ?, ?)";
 
     /**
-     * Prevents instantiation of this class.
+     * Finds the ID of medicine listed by name,
+     * ignores capital letters and extra space.
+     */
+    public static final String FIND_MEDICINE_BY_NAME_STATEMENT =
+            "SELECT id FROM medicine "
+            + "WHERE LOWER(TRIM(medicine_name)) = LOWER(TRIM(?))";
+
+    /**
+     * Saves medicine that is not in medicine list yet.
+     */
+    public static final String ADD_MEDICINE_STATEMENT =
+            "INSERT INTO medicine (id, medicine_name, category, unit) "
+            + "VALUES (?, ?, ?, ?)";
+
+    /**
+     * Saves medicine stock when staff adds item to inventory.
+     */
+    public static final String ADD_MEDICINE_STOCK_STATEMENT =
+            "INSERT INTO medicine_stock (id, medicine_id, personnel_id, "
+            + "batch_number, quantity_received, expiration_date)"
+            + "VALUES (?, ?, ?, ?, ?, ?)";
+
+    /**
+     * Query to search patient records across names, IDs, and numbers.
      */
     private QueryConstants() {
     }
@@ -71,8 +94,38 @@ public final class QueryConstants {
                     + "instructions) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
     /**
-     * Retrieves the prescriptions of a consultation with the name and
-     * unit of each medicine.
+     * Finds the persons with the given first and last name, so the clinic
+     * staff can pick a patient by name.
+     */
+    public static final String FIND_PERSON_BY_NAME_STATEMENT =
+            "SELECT id, first_name, middle_name, last_name FROM person "
+                    + "WHERE first_name = ? "
+                    + "AND last_name = ?";
+
+    /**
+     * Finds the personnel of the login account with the given username, so
+     * the staff who logged in is the one who handles the consultation.
+     */
+    public static final String FIND_PERSONNEL_BY_USERNAME_STATEMENT =
+            "SELECT pn.id FROM personnel pn "
+                    + "JOIN login l ON l.person_id = pn.person_id "
+                    + "WHERE l.username = ?";
+    /**
+     * Retrieves all medicine stock records.
+     */
+    public static final String SELECT_ALL_MEDICINE_STOCK =
+            "SELECT m.medicine_name, mc.category_name, m.unit, "
+                    + "ms.batch_number, "
+                    + "fn_remaining_stock(ms.id) AS remaining_quantity, "
+                    + "ms.expiration_date, ms.status "
+                    + "FROM medicine_stock ms "
+                    + "JOIN medicine m ON m.id = ms.medicine_id "
+                    + "JOIN medicine_category mc "
+                    + "ON mc.id = m.category_id "
+                    + "ORDER BY m.medicine_name";
+
+    /**
+     * Searches medicine stocks by medicine name.
      */
     public static final String SEARCH_MEDICINE_STOCK =
             "SELECT m.medicine_name, mc.category_name, m.unit, "
@@ -204,6 +257,4 @@ public final class QueryConstants {
                     + "ON mc.id = m.category_id "
                     + "WHERE LOWER(m.medicine_name) LIKE LOWER(?) "
                     + "ORDER BY m.medicine_name";
-
-
 }
