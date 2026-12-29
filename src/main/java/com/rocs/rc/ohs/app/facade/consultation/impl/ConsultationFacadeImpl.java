@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Implements the consultation operations of the clinic system.
+ * Implements the consultation operations and history of the clinic system.
  */
 public class ConsultationFacadeImpl implements ConsultationFacade {
 

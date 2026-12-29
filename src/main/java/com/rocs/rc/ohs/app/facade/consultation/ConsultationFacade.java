@@ -52,7 +52,7 @@ public interface ConsultationFacade {
     /**
      * Retrieves the consultation history of a patient, oldest first.
      * @param patientId person ID of the patient.
-     * @return consultations of the patient.
+     * @return consultations of the patient, or an empty list if none.
      */
     List<Consultation> findConsultationsByPatientId(String patientId);
 }

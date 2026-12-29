@@ -13,6 +13,7 @@ import java.util.List;
  */
 public class MedicalRecordFacadeImpl implements MedicalRecordFacade {
 
+    /** The data access object of the medical records. */
     private final MedicalRecordDao medicalRecordDao;
 
     /**

@@ -17,7 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * JDBC implementation of {@link ConsultationDao}.
+ * JDBC implementation of {@link ConsultationDao} for consultations
+ * and prescriptions.
  */
 public class ConsultationDaoImpl implements ConsultationDao {
 

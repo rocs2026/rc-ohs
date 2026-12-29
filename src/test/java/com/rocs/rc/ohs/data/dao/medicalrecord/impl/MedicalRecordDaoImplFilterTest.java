@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for the filtering in {@link MedicalRecordDaoImpl}.
+ * Unit tests for the record filtering in {@link MedicalRecordDaoImpl}.
  */
 class MedicalRecordDaoImplFilterTest {
 
@@ -120,7 +120,7 @@ class MedicalRecordDaoImplFilterTest {
 
         assertEquals(1, records.size());
         assertEquals("patient-1", records.get(0).getPatient().getId());
-        assertTrue(capturedSql().contains("s.student_number = ?"));
+        assertTrue(capturedSql().contains("lower(s.student_number) like ?"));
         verify(statement).setString(1, "%ct22-0166%");
     }
 

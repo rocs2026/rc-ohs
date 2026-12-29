@@ -5,7 +5,7 @@ import com.rocs.rc.ohs.app.model.medicalrecord.MedicalRecord;
 import java.util.List;
 
 /**
- * Dao for clinic medical records.
+ * Data access object for the clinic medical records.
  */
 public interface MedicalRecordDao {
 

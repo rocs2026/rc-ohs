@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Test the {@link MedicalRecordFacadeImpl}.
+ * Tests the {@link MedicalRecordFacadeImpl}.
  */
 @ExtendWith(MockitoExtension.class)
 public class MedicalRecordFacadeImplTest {
