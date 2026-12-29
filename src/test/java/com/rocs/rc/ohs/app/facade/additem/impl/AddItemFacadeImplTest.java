@@ -73,7 +73,7 @@ class AddItemFacadeImplTest {
         noMedicine.setMedicine(null);
         assertRejected(noMedicine);
 
-        assertRejected(item);
+        assertRejected(validItem());
         MedicineStock nullName = validItem();
         nullName.getMedicine().setMedicineName(null);
         assertRejected(nullName);
