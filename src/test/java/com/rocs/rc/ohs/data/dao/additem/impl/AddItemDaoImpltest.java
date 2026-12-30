@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
  * */
 class AddItemDaoImplTest {
 
-    /** DAI instance being testes. */
+    /** DAO instance being tested. */
     private final AddItemDaoImpl dao = new AddItemDaoImpl();
 
     /**
